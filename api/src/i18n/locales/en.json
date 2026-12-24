@@ -1,0 +1,23 @@
+{
+  "app.name": "MISSOUBLIN",
+  "app.slogan": "Delivery with trust",
+  "error.invalid_credentials": "Incorrect email or password.",
+  "error.missing_token": "Please sign in first.",
+  "error.permission_denied": "You do not have permission to do this.",
+  "error.separation_of_duties": "You cannot approve a request you made yourself.",
+  "error.weak_password": "The password must be at least 12 characters.",
+  "error.email_taken": "This email is already in use.",
+  "error.unsupported_language": "This language is not supported.",
+  "error.no_approval_policy": "No approval policy is configured for this action.",
+  "approval.pending": "Waiting for approval",
+  "approval.approved": "Approved",
+  "approval.rejected": "Rejected",
+  "approval.failed": "Approved but could not be applied",
+  "user.status.active": "Active",
+  "user.status.suspended": "Suspended",
+  "lang.dz": "Algerian Darija",
+  "lang.ar": "Arabic",
+  "lang.fr": "French",
+  "lang.en": "English",
+  "greeting": "Welcome, {name}"
+}

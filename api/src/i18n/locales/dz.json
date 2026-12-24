@@ -1,0 +1,23 @@
+{
+  "app.name": "المسبلين",
+  "app.slogan": "توصيل بالأمانة",
+  "error.invalid_credentials": "الإيمايل ولا كلمة السر غالطين.",
+  "error.missing_token": "دخل لحسابك الأول.",
+  "error.permission_denied": "ما عندكش الصلاحية باش دير هاد الشي.",
+  "error.separation_of_duties": "ما تقدرش توافق على طلب درتو بيدك.",
+  "error.weak_password": "كلمة السر لازم تكون 12 حرف على الأقل.",
+  "error.email_taken": "هاد الإيمايل مستعمل من قبل.",
+  "error.unsupported_language": "هاد اللغة ما هيش مدعومة.",
+  "error.no_approval_policy": "ما كاينش نظام موافقة مضبوط لهاد الإجراء.",
+  "approval.pending": "راهو في انتظار الموافقة",
+  "approval.approved": "تمت الموافقة",
+  "approval.rejected": "مرفوض",
+  "approval.failed": "تمت الموافقة بصح ما تنفذش",
+  "user.status.active": "نشيط",
+  "user.status.suspended": "موقوف",
+  "lang.dz": "الدارجة الجزائرية",
+  "lang.ar": "العربية",
+  "lang.fr": "الفرنسية",
+  "lang.en": "الإنجليزية",
+  "greeting": "مرحبا بيك، {name}"
+}

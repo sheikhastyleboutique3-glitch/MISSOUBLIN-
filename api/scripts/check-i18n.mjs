@@ -1,0 +1,22 @@
+// Fails when any language is missing keys, has extra keys, empty values, or different {placeholders}.
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'i18n', 'locales');
+const REQUIRED = ['dz', 'ar', 'fr', 'en'];
+const files = readdirSync(dir).filter(f => f.endsWith('.json')).map(f => f.replace('.json', ''));
+const problems = [];
+for (const l of REQUIRED) if (!files.includes(l)) problems.push(`missing locale file: ${l}`);
+const data = Object.fromEntries(REQUIRED.filter(l => files.includes(l)).map(l => [l, JSON.parse(readFileSync(join(dir, l + '.json'), 'utf8'))]));
+const ph = s => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
+const base = data.en ?? {};
+for (const [l, d] of Object.entries(data)) {
+  for (const k of Object.keys(base)) {
+    if (!(k in d)) problems.push(`${l}: missing key ${k}`);
+    else if (typeof d[k] !== 'string' || !d[k].trim()) problems.push(`${l}: empty value ${k}`);
+    else if (ph(d[k]) !== ph(base[k])) problems.push(`${l}: placeholder mismatch ${k}`);
+  }
+  for (const k of Object.keys(d)) if (!(k in base)) problems.push(`${l}: extra key ${k}`);
+}
+if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+console.log(`i18n OK: ${REQUIRED.length} languages x ${Object.keys(base).length} keys`);

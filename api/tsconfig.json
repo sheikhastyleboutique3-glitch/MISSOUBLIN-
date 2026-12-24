@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "commonjs",
+    "strict": true, "esModuleInterop": true, "skipLibCheck": true,
+    "experimentalDecorators": true, "emitDecoratorMetadata": true,
+    "strictPropertyInitialization": false,
+    "outDir": "dist", "rootDir": ".", "resolveJsonModule": true, "types": ["node"]
+  },
+  "include": ["src", "test"]
+}

@@ -1,0 +1,23 @@
+{
+  "app.name": "المسبلين",
+  "app.slogan": "توصيل بالأمانة",
+  "error.invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "error.missing_token": "يرجى تسجيل الدخول أولاً.",
+  "error.permission_denied": "ليست لديك صلاحية لتنفيذ هذا الإجراء.",
+  "error.separation_of_duties": "لا يمكنك الموافقة على طلب قدّمته بنفسك.",
+  "error.weak_password": "يجب ألا تقل كلمة المرور عن 12 حرفاً.",
+  "error.email_taken": "هذا البريد الإلكتروني مستخدم بالفعل.",
+  "error.unsupported_language": "هذه اللغة غير مدعومة.",
+  "error.no_approval_policy": "لا توجد سياسة موافقة مضبوطة لهذا الإجراء.",
+  "approval.pending": "بانتظار الموافقة",
+  "approval.approved": "تمت الموافقة",
+  "approval.rejected": "مرفوض",
+  "approval.failed": "تمت الموافقة لكن تعذّر التنفيذ",
+  "user.status.active": "نشط",
+  "user.status.suspended": "موقوف",
+  "lang.dz": "الدارجة الجزائرية",
+  "lang.ar": "العربية",
+  "lang.fr": "الفرنسية",
+  "lang.en": "الإنجليزية",
+  "greeting": "مرحباً، {name}"
+}

@@ -1,0 +1,23 @@
+{
+  "app.name": "MISSOUBLIN",
+  "app.slogan": "Livraison de confiance",
+  "error.invalid_credentials": "E-mail ou mot de passe incorrect.",
+  "error.missing_token": "Veuillez d'abord vous connecter.",
+  "error.permission_denied": "Vous n'avez pas l'autorisation d'effectuer cette action.",
+  "error.separation_of_duties": "Vous ne pouvez pas approuver une demande que vous avez faite vous-même.",
+  "error.weak_password": "Le mot de passe doit contenir au moins 12 caractères.",
+  "error.email_taken": "Cet e-mail est déjà utilisé.",
+  "error.unsupported_language": "Cette langue n'est pas prise en charge.",
+  "error.no_approval_policy": "Aucune politique d'approbation n'est configurée pour cette action.",
+  "approval.pending": "En attente d'approbation",
+  "approval.approved": "Approuvé",
+  "approval.rejected": "Rejeté",
+  "approval.failed": "Approuvé mais non appliqué",
+  "user.status.active": "Actif",
+  "user.status.suspended": "Suspendu",
+  "lang.dz": "Darija algérienne",
+  "lang.ar": "Arabe",
+  "lang.fr": "Français",
+  "lang.en": "Anglais",
+  "greeting": "Bienvenue, {name}"
+}
