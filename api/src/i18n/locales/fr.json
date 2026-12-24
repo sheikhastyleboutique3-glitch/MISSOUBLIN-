@@ -358,5 +358,17 @@
   "error.amendment_pending": "Un avenant est déjà en attente d'approbation.",
   "error.contract_dates_invalid": "La date de fin précède la date de début.",
   "notify.contract_expiring": "Le contrat « {title} » se termine le {date} (dans {days} jours).",
-  "notify.contract_expired": "Le contrat « {title} » a pris fin le {date} (il y a {days} jours)."
+  "notify.contract_expired": "Le contrat « {title} » a pris fin le {date} (il y a {days} jours).",
+  "error.example_not_found": "Cet exemple n'existe pas dans la bibliothèque.",
+  "error.example_already_imported": "Cet exemple a déjà été importé.",
+  "error.obligation_not_found": "Obligation introuvable.",
+  "error.obligation_retired": "L'obligation est clôturée et ne peut plus être modifiée.",
+  "error.nothing_to_update": "Rien à modifier.",
+  "error.obligation_not_draft": "L'obligation n'est pas un brouillon en attente de vérification.",
+  "error.source_ref_required": "La source juridique (texte ou article) est requise avant la vérification.",
+  "error.next_due_required": "Une prochaine échéance est requise.",
+  "error.obligation_not_active": "L'obligation n'est pas active. Elle doit d'abord être vérifiée.",
+  "error.filed_in_future": "La date de dépôt est dans le futur.",
+  "notify.obligation_due": "L'obligation « {title} » est due le {date} (dans {days} jours).",
+  "notify.obligation_overdue": "L'obligation « {title} » est en retard depuis le {date} ({days} jours)."
 }

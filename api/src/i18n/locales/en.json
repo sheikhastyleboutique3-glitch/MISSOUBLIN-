@@ -358,5 +358,17 @@
   "error.amendment_pending": "An amendment is already waiting for approval.",
   "error.contract_dates_invalid": "The end date is before the start date.",
   "notify.contract_expiring": "Contract \"{title}\" ends on {date} ({days} days left).",
-  "notify.contract_expired": "Contract \"{title}\" ended on {date} ({days} days ago)."
+  "notify.contract_expired": "Contract \"{title}\" ended on {date} ({days} days ago).",
+  "error.example_not_found": "That example is not in the library.",
+  "error.example_already_imported": "This example was already imported.",
+  "error.obligation_not_found": "Obligation not found.",
+  "error.obligation_retired": "The obligation is retired and cannot be changed.",
+  "error.nothing_to_update": "There is nothing to update.",
+  "error.obligation_not_draft": "The obligation is not a draft waiting for verification.",
+  "error.source_ref_required": "The legal source (text or article) is required before verification.",
+  "error.next_due_required": "A next due date is required.",
+  "error.obligation_not_active": "The obligation is not active. It must be verified first.",
+  "error.filed_in_future": "The filing date is in the future.",
+  "notify.obligation_due": "Obligation \"{title}\" is due on {date} ({days} days left).",
+  "notify.obligation_overdue": "Obligation \"{title}\" has been overdue since {date} ({days} days)."
 }

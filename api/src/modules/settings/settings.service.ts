@@ -43,6 +43,8 @@ export const SETTING_DEFS: Record<string, Def> = {
   'procurement.price_tolerance_pct': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 100 },
   // Contract expiry warning window (placeholder, management decides).
   'contracts.expiry_alert_days': { default: 30, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 365 },
+  // Compliance reminder window (placeholder, management decides).
+  'compliance.alert_days': { default: 14, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 365 },
   'support.reopen_days': { default: 7, validate: v => typeof v === 'number' && v >= 0 && v <= 90 },
 };
 

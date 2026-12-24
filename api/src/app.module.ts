@@ -67,7 +67,8 @@ import { ProcurementReportsService } from './modules/procurement/procurement-rep
 import { AdminProcurementController } from './procurement.controllers';
 import { LegalContractsService } from './modules/corporate/contracts.service';
 import { AssetsService } from './modules/corporate/assets.service';
-import { AdminContractsController, AdminAssetsController } from './corporate.controllers';
+import { ComplianceService } from './modules/corporate/compliance.service';
+import { AdminContractsController, AdminAssetsController, AdminComplianceController } from './corporate.controllers';
 import { AdminSettlementsController, MerchantSettlementsController, DriverEarningsController } from './settlements.controllers';
 import { ApprovalsService } from './modules/approvals/approvals.service';
 
@@ -76,7 +77,7 @@ export class AppModule {
   static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms(), assistant: AssistantPort = new RuleBasedAssistant()): DynamicModule {
     return {
       module: AppModule,
-      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController],
+      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController],
       providers: [
         { provide: DB, useValue: db },
         { provide: 'JWT_SECRET', useValue: jwtSecret },
@@ -88,7 +89,7 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
         AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, SettingsService,
-        NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, MerchantSettlementsService, DriverSettlementsService, SuppliersService, LegalContractsService, AssetsService, PurchasingService, ReceivingService, SupplierInvoicesService, ProcurementReportsService, JournalService, AccountingService, FinanceOutboxService, TreasuryService, RefundPayoutService, PayrollSetupService, PayrollRunsService, HrAccess, EmployeesService, ContractsService, AttendanceService, LeaveService, RecruitmentService, StockEngine, InventoryService, AdjustmentsService,
+        NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, MerchantSettlementsService, DriverSettlementsService, SuppliersService, LegalContractsService, AssetsService, ComplianceService, PurchasingService, ReceivingService, SupplierInvoicesService, ProcurementReportsService, JournalService, AccountingService, FinanceOutboxService, TreasuryService, RefundPayoutService, PayrollSetupService, PayrollRunsService, HrAccess, EmployeesService, ContractsService, AttendanceService, LeaveService, RecruitmentService, StockEngine, InventoryService, AdjustmentsService,
         OrderStatusService, DriversService, DispatchService, DeliveryService, TrackingService, FleetService,
         CustomersService, MerchantsService, CatalogService, CartService, OrdersService,
       ],
