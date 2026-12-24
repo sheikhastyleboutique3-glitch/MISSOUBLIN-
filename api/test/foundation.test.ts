@@ -52,7 +52,7 @@ describe('authentication', () => {
     expect(afterReplay.status).toBe(401);
   });
   it('rejects JWT_SECRET that is too short', () => {
-    expect(() => new AuthService(t.db, 'short')).toThrow();
+    expect(() => new AuthService(t.db, 'short', null as any)).toThrow();
   });
 });
 

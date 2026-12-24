@@ -19,5 +19,14 @@
   "lang.ar": "العربية",
   "lang.fr": "الفرنسية",
   "lang.en": "الإنجليزية",
-  "greeting": "مرحباً، {name}"
+  "greeting": "مرحباً، {name}",
+  "error.rate_limited": "طلبات كثيرة جداً. يرجى الانتظار ثم المحاولة مجدداً.",
+  "error.invalid_mfa_code": "رمز التحقق غير صحيح.",
+  "error.mfa_already_enabled": "التحقق بخطوتين مفعّل بالفعل.",
+  "error.mfa_not_started": "ابدأ إعداد التحقق بخطوتين أولاً.",
+  "error.unknown_setting": "إعداد غير معروف.",
+  "error.invalid_setting_value": "هذه القيمة غير صالحة لهذا الإعداد.",
+  "error.internal_error": "حدث خطأ. يرجى المحاولة مجدداً.",
+  "error.approval_apply_failed": "تمت الموافقة لكن تعذّر تنفيذ التغيير. سُجّل كفاشل.",
+  "error.approval_not_pending": "تم البت في هذا الطلب مسبقاً."
 }

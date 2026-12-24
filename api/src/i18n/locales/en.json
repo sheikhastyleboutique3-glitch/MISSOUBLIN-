@@ -19,5 +19,14 @@
   "lang.ar": "Arabic",
   "lang.fr": "French",
   "lang.en": "English",
-  "greeting": "Welcome, {name}"
+  "greeting": "Welcome, {name}",
+  "error.rate_limited": "Too many requests. Please wait and try again.",
+  "error.invalid_mfa_code": "The verification code is incorrect.",
+  "error.mfa_already_enabled": "Two-step verification is already on.",
+  "error.mfa_not_started": "Start the two-step setup first.",
+  "error.unknown_setting": "Unknown setting.",
+  "error.invalid_setting_value": "This value is not valid for the setting.",
+  "error.internal_error": "Something went wrong. Please try again.",
+  "error.approval_apply_failed": "Approved, but the change could not be applied. It was recorded as failed.",
+  "error.approval_not_pending": "This request has already been decided."
 }
