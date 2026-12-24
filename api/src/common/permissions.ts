@@ -36,6 +36,7 @@ export const PERMISSIONS: Record<string, string> = {
   'support.supervise': 'Close tickets, handle escalations, see support metrics',
   'support.refund.request': 'Request a refund decision for an order',
   'refunds.approve.l1': 'Approve refund requests (level 1)',
+  'support.kb.manage': 'Write and edit help articles used by the assistant',
   'audit.read': 'Read audit log',
   'approvals.read': 'View approval requests',
   'approvals.approve.l1': 'Approve at level 1',
@@ -57,7 +58,7 @@ export const DEFAULT_ROLES: Record<string, { name: string; permissions: string[]
   warehouse_clerk: { name: 'Warehouse clerk', permissions: ['inventory.read', 'inventory.move'] },
   inventory_controller: { name: 'Inventory controller', permissions: ['inventory.read', 'inventory.manage', 'inventory.adjustments.approve', 'approvals.read'] },
   support_agent: { name: 'Support agent', permissions: ['crm.read', 'crm.write', 'support.read', 'support.work', 'support.refund.request', 'orders.read'] },
-  support_supervisor: { name: 'Support supervisor', permissions: ['crm.read', 'crm.write', 'support.read', 'support.work', 'support.assign', 'support.supervise', 'support.refund.request', 'refunds.approve.l1', 'approvals.read', 'orders.read'] },
+  support_supervisor: { name: 'Support supervisor', permissions: ['crm.read', 'crm.write', 'support.read', 'support.work', 'support.assign', 'support.supervise', 'support.kb.manage', 'support.refund.request', 'refunds.approve.l1', 'approvals.read', 'orders.read'] },
   internal_auditor: { name: 'Internal auditor', permissions: ['org.branches.read', 'org.departments.read', 'identity.users.read', 'audit.read', 'approvals.read', 'merchants.read', 'orders.read', 'inventory.read'] },
   it_admin: { name: 'IT administrator', permissions: ['identity.mfa.reset', 'identity.users.read', 'identity.users.create', 'identity.users.suspend', 'identity.roles.request'] },
 };
