@@ -42,6 +42,12 @@ export async function bootstrapCompany(db: Db, o: { companyName: string; hqName?
     for (const [type, perm] of [['contract_activation', 'hr.contracts.approve'], ['employee_transfer', 'hr.transfer.approve'], ['employee_termination', 'hr.terminate.approve'], ['attendance_correction', 'hr.attendance.approve']]) {
       await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,$2,1,$3,null)`, [c.id, type, perm]);
     }
+    // Payroll approvals: proposals. Rule sets need two different people (they carry legal consequences); the rest need one.
+    await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount, always_escalate) values ($1,'payroll_rule_set',1,'payroll.rules.approve',null,true)`, [c.id]);
+    await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,'payroll_rule_set',2,'approvals.approve.l2',null)`, [c.id]);
+    for (const [type, perm] of [['payroll_run', 'payroll.approve'], ['payroll_adjustment', 'payroll.adjustments.approve'], ['employee_advance', 'payroll.advances.approve']]) {
+      await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,$2,1,$3,null)`, [c.id, type, perm]);
+    }
     const u = (await q.query(
       'insert into users(company_id, email, full_name, password_hash) values ($1,$2,$3,$4) returning id',
       [c.id, o.ownerEmail.trim().toLowerCase(), o.ownerName, hash])).rows[0];

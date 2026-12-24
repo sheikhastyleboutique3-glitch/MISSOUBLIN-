@@ -31,6 +31,11 @@ export const SETTING_DEFS: Record<string, Def> = {
   'hr.late_grace_min': { default: 10, validate: v => typeof v === 'number' && v >= 0 && v <= 120 },
   'hr.weekend_days': { default: [5, 6], validate: v => Array.isArray(v) && v.every(d => Number.isInteger(d) && d >= 0 && d <= 6) },
   'hr.max_correction_days': { default: 14, validate: v => typeof v === 'number' && v >= 0 && v <= 90 },
+  // Payroll policy. All defaults are placeholders for management/accountant to confirm; none is a legal rate.
+  'hr.absence_day_divisor': { default: 30, validate: v => typeof v === 'number' && v >= 1 && v <= 31 },
+  'hr.overtime_multiplier': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 5 },        // 0 = overtime is not paid until configured
+  'hr.monthly_hours_divisor': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 400 },   // 0 = hourly rate not configured
+  'payroll.variance_flag_pct': { default: 20, validate: v => typeof v === 'number' && v >= 0 && v <= 1000 },
   'support.reopen_days': { default: 7, validate: v => typeof v === 'number' && v >= 0 && v <= 90 },
 };
 
