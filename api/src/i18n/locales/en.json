@@ -344,5 +344,19 @@
   "error.invoice_locked": "This invoice can no longer be voided.",
   "error.invoice_not_approved": "The invoice is not approved for payment.",
   "error.supplier_exists": "A supplier with this tax number already exists.",
-  "error.supplier_status_invalid": "This decision does not apply to the supplier's current status."
+  "error.supplier_status_invalid": "This decision does not apply to the supplier's current status.",
+  "error.category_exists": "This asset category already exists.",
+  "error.category_not_found": "Asset category not found.",
+  "error.serial_exists": "An asset with this serial number already exists in the category.",
+  "error.asset_not_found": "Asset not found.",
+  "error.asset_not_available": "The asset is not available for this action in its current status.",
+  "error.asset_not_assigned": "The asset is not assigned to anyone.",
+  "error.asset_not_in_maintenance": "The asset is not in maintenance.",
+  "error.owner_invalid": "The contract owner is not valid or not active.",
+  "error.nothing_to_amend": "Provide a new end date or a new value.",
+  "error.contract_not_active": "The contract is not active.",
+  "error.amendment_pending": "An amendment is already waiting for approval.",
+  "error.contract_dates_invalid": "The end date is before the start date.",
+  "notify.contract_expiring": "Contract \"{title}\" ends on {date} ({days} days left).",
+  "notify.contract_expired": "Contract \"{title}\" ended on {date} ({days} days ago)."
 }

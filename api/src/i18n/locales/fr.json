@@ -344,5 +344,19 @@
   "error.invoice_locked": "Cette facture ne peut plus être annulée.",
   "error.invoice_not_approved": "La facture n'est pas approuvée pour paiement.",
   "error.supplier_exists": "Un fournisseur avec ce numéro fiscal existe déjà.",
-  "error.supplier_status_invalid": "Cette décision ne s'applique pas au statut actuel du fournisseur."
+  "error.supplier_status_invalid": "Cette décision ne s'applique pas au statut actuel du fournisseur.",
+  "error.category_exists": "Cette catégorie d'actifs existe déjà.",
+  "error.category_not_found": "Catégorie d'actifs introuvable.",
+  "error.serial_exists": "Un actif avec ce numéro de série existe déjà dans la catégorie.",
+  "error.asset_not_found": "Actif introuvable.",
+  "error.asset_not_available": "L'actif n'est pas disponible pour cette action dans son état actuel.",
+  "error.asset_not_assigned": "L'actif n'est affecté à personne.",
+  "error.asset_not_in_maintenance": "L'actif n'est pas en maintenance.",
+  "error.owner_invalid": "Le responsable du contrat n'est pas valide ou actif.",
+  "error.nothing_to_amend": "Indiquez une nouvelle date de fin ou une nouvelle valeur.",
+  "error.contract_not_active": "Le contrat n'est pas actif.",
+  "error.amendment_pending": "Un avenant est déjà en attente d'approbation.",
+  "error.contract_dates_invalid": "La date de fin précède la date de début.",
+  "notify.contract_expiring": "Le contrat « {title} » se termine le {date} (dans {days} jours).",
+  "notify.contract_expired": "Le contrat « {title} » a pris fin le {date} (il y a {days} jours)."
 }

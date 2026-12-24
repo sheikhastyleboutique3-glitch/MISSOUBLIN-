@@ -55,6 +55,10 @@ export async function bootstrapCompany(db: Db, o: { companyName: string; hqName?
     // Procurement approvals: proposals. Purchase requests: one approver up to 100,000 DZD, a second above. Invoices and exceptions: one approver.
     await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,'purchase_request',1,'procurement.pr.approve',100000)`, [c.id]);
     await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,'purchase_request',2,'approvals.approve.l2',null)`, [c.id]);
+    // Contracts and asset disposals: one approver each. Management may add levels or amount limits as data.
+    for (const [type, perm] of [['legal_contract', 'contracts.approve'], ['legal_contract_amendment', 'contracts.approve'], ['asset_disposal', 'assets.dispose.approve']]) {
+      await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,$2,1,$3,null)`, [c.id, type, perm]);
+    }
     for (const [type, perm] of [['supplier_invoice', 'procurement.invoice.approve'], ['invoice_exception', 'procurement.invoice.override']]) {
       await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,$2,1,$3,null)`, [c.id, type, perm]);
     }
