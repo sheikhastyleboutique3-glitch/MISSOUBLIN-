@@ -358,5 +358,17 @@
   "error.amendment_pending": "كاين تعديل قيد الموافقة.",
   "error.contract_dates_invalid": "تاريخ النهاية قبل البداية.",
   "notify.contract_expiring": "العقد «{title}» يسالي في {date} (بعد {days} يوم).",
-  "notify.contract_expired": "العقد «{title}» سالا في {date} (من {days} يوم)."
+  "notify.contract_expired": "العقد «{title}» سالا في {date} (من {days} يوم).",
+  "error.example_not_found": "المثال ما كانش في المكتبة.",
+  "error.example_already_imported": "المثال هذا ديجا مستورد.",
+  "error.obligation_not_found": "الالتزام ما كانش.",
+  "error.obligation_retired": "الالتزام تسدّ وما تقدرش تبدلو.",
+  "error.nothing_to_update": "ما كاين والو تبدلو.",
+  "error.obligation_not_draft": "الالتزام ماشي مسودة.",
+  "error.source_ref_required": "لازم تكتب المرجع القانوني قبل التوثيق.",
+  "error.next_due_required": "لازم تحدد تاريخ الاستحقاق الجاي.",
+  "error.obligation_not_active": "الالتزام ماشي مفعّل. لازم توثيقو قبل.",
+  "error.filed_in_future": "تاريخ التقديم في المستقبل.",
+  "notify.obligation_due": "الالتزام «{title}» يستحق في {date} (بعد {days} يوم).",
+  "notify.obligation_overdue": "الالتزام «{title}» فات وقتو من {date} ({days} يوم)."
 }

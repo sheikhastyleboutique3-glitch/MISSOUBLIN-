@@ -358,5 +358,17 @@
   "error.amendment_pending": "يوجد تعديل قيد الاعتماد لهذا العقد.",
   "error.contract_dates_invalid": "تاريخ نهاية العقد قبل تاريخ بدايته.",
   "notify.contract_expiring": "ينتهي العقد «{title}» بتاريخ {date} (بعد {days} يومًا).",
-  "notify.contract_expired": "انتهى العقد «{title}» بتاريخ {date} (منذ {days} يومًا)."
+  "notify.contract_expired": "انتهى العقد «{title}» بتاريخ {date} (منذ {days} يومًا).",
+  "error.example_not_found": "المثال غير موجود في المكتبة.",
+  "error.example_already_imported": "هذا المثال مستورد بالفعل.",
+  "error.obligation_not_found": "الالتزام غير موجود.",
+  "error.obligation_retired": "الالتزام مُنهى ولا يمكن تعديله.",
+  "error.nothing_to_update": "لا توجد حقول للتعديل.",
+  "error.obligation_not_draft": "الالتزام ليس مسودة بانتظار التوثيق.",
+  "error.source_ref_required": "يجب كتابة المرجع القانوني (النص أو المادة) قبل التوثيق.",
+  "error.next_due_required": "يجب تحديد تاريخ الاستحقاق التالي.",
+  "error.obligation_not_active": "الالتزام غير مفعّل. يجب توثيقه أولًا.",
+  "error.filed_in_future": "تاريخ التقديم في المستقبل.",
+  "notify.obligation_due": "يستحق الالتزام «{title}» بتاريخ {date} (بعد {days} يومًا).",
+  "notify.obligation_overdue": "تأخر الالتزام «{title}» منذ {date} ({days} يومًا)."
 }
