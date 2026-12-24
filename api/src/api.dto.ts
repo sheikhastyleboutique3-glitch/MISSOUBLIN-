@@ -91,3 +91,30 @@ export class VehicleDto { @IsIn(['bicycle', 'motorcycle', 'car', 'van']) type: s
 export class VehicleDocDto { @IsIn(['registration', 'insurance', 'permit', 'inspection']) kind: string; @IsOptional() @IsString() @MaxLength(60) number?: string; @IsDateString() expiresOn: string }
 export class VehicleAssignDto { @IsUUID() driverId: string }
 export class MaintenanceDto { @IsIn(['maintenance', 'repair', 'fuel', 'accident', 'inspection']) kind: string; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) cost: number; @IsOptional() @IsInt() @Min(0) odometerKm?: number; @IsOptional() @IsString() @MaxLength(500) notes?: string }
+
+// ---- inventory ----
+export class WarehouseDto { @IsString() @MinLength(2) @MaxLength(30) code: string; @IsString() @MinLength(2) @MaxLength(120) name: string; @IsOptional() @IsUUID() branchId?: string }
+export class LocationCodeDto { @IsString() @MinLength(1) @MaxLength(30) code: string }
+export class ItemDto {
+  @IsString() @MinLength(1) @MaxLength(40) sku: string; @IsString() @MinLength(2) @MaxLength(150) name: string; @IsOptional() @IsString() @MaxLength(60) barcode?: string;
+  @IsOptional() @IsString() @MaxLength(20) unit?: string; @IsOptional() @IsBoolean() trackBatches?: boolean; @IsOptional() @IsBoolean() trackExpiry?: boolean;
+}
+export class LevelsDto { @IsUUID() warehouseId: string; @IsNumber({ maxDecimalPlaces: 3 }) @Min(0) min: number; @IsOptional() @IsNumber({ maxDecimalPlaces: 3 }) @Min(0) max?: number }
+export class ReceiptDto {
+  @IsUUID() warehouseId: string; @IsOptional() @IsUUID() locationId?: string; @IsUUID() itemId: string;
+  @IsNumber({ maxDecimalPlaces: 3 }) @Min(0.001) @Max(1e9) qty: number; @IsNumber({ maxDecimalPlaces: 4 }) @Min(0) @Max(1e9) unitCost: number;
+  @IsOptional() @IsString() @MaxLength(60) batchNo?: string; @IsOptional() @IsDateString() expiresOn?: string; @IsOptional() @IsIn(['receipt', 'return']) kind?: 'receipt' | 'return';
+  @IsString() @MinLength(3) @MaxLength(300) reason: string; @IsOptional() @IsString() @MaxLength(60) refType?: string; @IsOptional() @IsString() @MaxLength(100) refId?: string;
+}
+export class IssueDto { @IsUUID() warehouseId: string; @IsUUID() itemId: string; @IsNumber({ maxDecimalPlaces: 3 }) @Min(0.001) @Max(1e9) qty: number; @IsOptional() @IsUUID() lotId?: string; @IsString() @MinLength(3) @MaxLength(300) reason: string }
+export class TransferDto {
+  @IsUUID() fromWarehouseId: string; @IsUUID() toWarehouseId: string; @IsOptional() @IsUUID() toLocationId?: string; @IsUUID() itemId: string;
+  @IsNumber({ maxDecimalPlaces: 3 }) @Min(0.001) @Max(1e9) qty: number; @IsString() @MinLength(3) @MaxLength(300) reason: string;
+}
+export class AdjustmentDto {
+  @IsUUID() warehouseId: string; @IsUUID() itemId: string; @IsOptional() @IsUUID() lotId?: string; @IsIn(['damage', 'missing', 'correction']) kind: 'damage' | 'missing' | 'correction';
+  @IsNumber({ maxDecimalPlaces: 3 }) @Min(-1e9) @Max(1e9) qtyDelta: number; @IsOptional() @IsNumber({ maxDecimalPlaces: 4 }) @Min(0) unitCost?: number; @IsString() @MinLength(3) @MaxLength(300) reason: string;
+}
+export class StartCountDto { @IsUUID() warehouseId: string }
+export class CountLine { @IsUUID() lotId: string; @IsNumber({ maxDecimalPlaces: 3 }) @Min(0) countedQty: number }
+export class CountLinesDto { @ValidateNested({ each: true }) @Type(() => CountLine) lines: CountLine[] }

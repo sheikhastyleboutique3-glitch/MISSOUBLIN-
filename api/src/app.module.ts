@@ -28,6 +28,10 @@ import { DeliveryService } from './modules/logistics/delivery.service';
 import { TrackingService } from './modules/logistics/tracking.service';
 import { FleetService } from './modules/logistics/fleet.service';
 import { DriverController, TrackingController, AdminLogisticsController } from './logistics.controllers';
+import { StockEngine } from './modules/inventory/stock.engine';
+import { InventoryService } from './modules/inventory/inventory.service';
+import { AdjustmentsService } from './modules/inventory/adjustments.service';
+import { InventoryController } from './inventory.controller';
 import { ApprovalsService } from './modules/approvals/approvals.service';
 
 @Module({})
@@ -35,7 +39,7 @@ export class AppModule {
   static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms()): DynamicModule {
     return {
       module: AppModule,
-      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController],
+      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController],
       providers: [
         { provide: DB, useValue: db },
         { provide: 'JWT_SECRET', useValue: jwtSecret },
@@ -46,6 +50,7 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
         AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, SettingsService,
+        StockEngine, InventoryService, AdjustmentsService,
         OrderStatusService, DriversService, DispatchService, DeliveryService, TrackingService, FleetService,
         CustomersService, MerchantsService, CatalogService, CartService, OrdersService,
       ],

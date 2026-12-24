@@ -30,6 +30,11 @@ export async function bootstrapCompany(db: Db, o: { companyName: string; hqName?
     // Role assignments need one approver with identity.roles.approve (level 1).
     await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,'role_assignment',1,'identity.roles.approve',null)`, [c.id]);
     await seedOrderTransitions(q, c.id);
+    // Inventory adjustments: proposal only. Up to 50,000 DZD one approver, above that a second one. Management should confirm the limit.
+    for (const type of ['inventory_adjustment', 'inventory_count']) {
+      await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,$2,1,'inventory.adjustments.approve',50000)`, [c.id, type]);
+      await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,$2,2,'approvals.approve.l2',null)`, [c.id, type]);
+    }
     const u = (await q.query(
       'insert into users(company_id, email, full_name, password_hash) values ($1,$2,$3,$4) returning id',
       [c.id, o.ownerEmail.trim().toLowerCase(), o.ownerName, hash])).rows[0];

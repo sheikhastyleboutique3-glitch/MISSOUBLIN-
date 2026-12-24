@@ -17,7 +17,7 @@ Labels: Not started, In development, Implemented (code + tests, not yet verified
 | Delivery lifecycle (accept, pickup scan, delivery code, failure, COD collection) | Implemented | Cash is recorded per delivery and stays "unsettled" until the treasury module (Phase 6) records the handover. |
 | Reviews | Implemented | One review per completed order; average shown in marketplace search. No moderation yet. |
 | Fleet (vehicles, documents and expiry list, driver assignment, maintenance and costs) | Implemented | Expiry reminders are a query only; notifications need the workflow engine (Phase 8). Cost per delivery needs a vehicle-to-delivery link (not modeled). |
-| Warehouses and inventory | Not started | Phase 3b. |
+| Warehouses and inventory (warehouses by branch, locations, items with barcode, batch/expiry lots, receipts, issues FEFO, atomic transfers, damage/missing/correction by approval, stock counts with approval, min/max, expiry, valuation) | Implemented | Valuation = each lot at its own receipt cost (no averaging). Transfers are instant (no in-transit state). Counts do not freeze stock movements while counting; variances are applied as deltas. The 50,000 DZD one-approver limit is a **proposal** stored as editable policy data. Purchase receipts will link to procurement in Phase 6; merchant product stock stays separate. |
 | Merchant settlements, refunds | Not started | Phase 6. |
 | All web/mobile UIs | Not started | API only so far. |
 
