@@ -190,3 +190,19 @@ export class AdvanceDto { @IsIn(['screening', 'interview', 'offer']) stage: 'scr
 export class InterviewDto { @IsDateString() scheduledAt: string; @IsUUID() interviewerId: string }
 export class EvaluationDto { @IsInt() @Min(1) @Max(5) score: number; @IsString() @MinLength(5) @MaxLength(2000) evaluation: string }
 export class HireDecisionDto { @IsIn(['hire', 'reject']) decision: 'hire' | 'reject'; @IsString() @MinLength(3) @MaxLength(500) reason: string; @IsOptional() @Matches(DATE) hireDate?: string; @IsOptional() @IsUUID() positionId?: string }
+
+// ---- payroll ----
+export class RuleSetDto { @IsString() @MinLength(3) @MaxLength(120) name: string; @Matches(DATE) effectiveFrom: string; @IsOptional() @IsString() @MaxLength(1000) legalNote?: string }
+export class BracketDto { @IsOptional() @IsNumber() @Min(0) upTo: number | null; @IsNumber() @Min(0) @Max(100) rate: number }
+export class RuleDto {
+  @IsString() @Matches(/^[a-z][a-z0-9_]{1,40}$/) code: string; @IsString() @MinLength(2) @MaxLength(100) label: string;
+  @IsIn(['earning', 'deduction', 'employer_cost']) kind: string; @IsIn(['percent', 'fixed', 'brackets']) calc: string;
+  @IsOptional() @IsNumber() @Min(0) value?: number; @IsOptional() @ValidateNested({ each: true }) @Type(() => BracketDto) brackets?: BracketDto[];
+  @IsOptional() @IsIn(['gross', 'base_salary']) baseFrom?: 'gross' | 'base_salary'; @IsOptional() @IsString({ each: true }) subtract?: string[];
+  @IsOptional() @IsNumber() @Min(0) min?: number; @IsOptional() @IsNumber() @Min(0) max?: number; @IsOptional() @IsBoolean() statutory?: boolean; @IsOptional() @IsString() @MaxLength(300) legalReference?: string;
+}
+export class PayrollAdjustmentDto { @IsUUID() employeeId: string; @Matches(DATE) periodStart: string; @IsIn(['bonus', 'commission', 'deduction', 'reimbursement']) kind: string; @IsString() @MinLength(3) @MaxLength(150) label: string; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @Max(1e9) amount: number }
+export class AdvanceDto2 { @IsUUID() employeeId: string; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @Max(1e9) amount: number; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) installment: number; @IsString() @MinLength(5) @MaxLength(300) reason: string }
+export class RunDto { @Matches(DATE) periodStart: string }
+export class NoteDto2 { @IsOptional() @IsString() @MaxLength(500) note?: string }
+export class PayDto { @IsIn(['bank_transfer', 'cash', 'cheque']) method: string; @IsString() @MinLength(3) @MaxLength(100) reference: string; @Matches(DATE) paidOn: string }

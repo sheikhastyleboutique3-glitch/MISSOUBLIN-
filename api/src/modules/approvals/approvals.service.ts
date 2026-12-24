@@ -9,26 +9,29 @@ export type ApprovalRequest = {
   reason: string | null; requested_by: string; status: string;
 };
 /** Runs inside the deciding transaction once the last level approves. If it throws, nothing is applied. */
+/** Runs before a decision is recorded; throw (e.g. ForbiddenException) to refuse an approver for a business reason. */
+export type ApprovalGuard = (q: Queryable, req: ApprovalRequest, actorId: string) => Promise<void>;
 export type ApprovalHandler = (q: Queryable, req: ApprovalRequest) => Promise<void>;
 
 @Injectable()
 export class ApprovalsService {
   private handlers = new Map<string, ApprovalHandler>();
   private rejectHandlers = new Map<string, ApprovalHandler>();
+  private guards = new Map<string, ApprovalGuard>();
   constructor(@Inject(DB) private readonly db: Db, private readonly authz: AuthzService, private readonly audit: AuditService) {}
 
   /** `onReject` runs in the deciding transaction when the request is rejected at any level. */
-  register(type: string, h: ApprovalHandler, onReject?: ApprovalHandler) { this.handlers.set(type, h); if (onReject) this.rejectHandlers.set(type, onReject); }
+  register(type: string, h: ApprovalHandler, onReject?: ApprovalHandler, guard?: ApprovalGuard) { this.handlers.set(type, h); if (onReject) this.rejectHandlers.set(type, onReject); if (guard) this.guards.set(type, guard); }
 
   /** Creates the request and its steps from policy. Fails closed when no policy exists. */
   async request(q: Queryable, actor: AuthUser, type: string, payload: unknown, opts: { amount?: number; reason?: string } = {}) {
-    const pol = (await q.query<{ level: number; required_permission: string; up_to_amount: string | null }>(
-      'select level, required_permission, up_to_amount from approval_policies where company_id = $1 and type = $2 order by level',
+    const pol = (await q.query<{ level: number; required_permission: string; up_to_amount: string | null; always_escalate: boolean }>(
+      'select level, required_permission, up_to_amount, always_escalate from approval_policies where company_id = $1 and type = $2 order by level',
       [actor.companyId, type])).rows;
     if (!pol.length) throw new BadRequestException({ code: 'no_approval_policy', type });
     const amount = opts.amount ?? 0;
     const needed: typeof pol = [];
-    for (const p of pol) { needed.push(p); if (p.up_to_amount === null || Number(p.up_to_amount) >= amount) break; }
+    for (const p of pol) { needed.push(p); if (!p.always_escalate && (p.up_to_amount === null || Number(p.up_to_amount) >= amount)) break; }
     const req = (await q.query(
       `insert into approval_requests(company_id,type,payload,amount,reason,requested_by) values ($1,$2,$3,$4,$5,$6) returning *`,
       [actor.companyId, type, JSON.stringify(payload), opts.amount ?? null, opts.reason ?? null, actor.id])).rows[0];
@@ -58,6 +61,7 @@ export class ApprovalsService {
         if (!step) throw new BadRequestException({ code: 'approval_not_pending' });
         await this.authz.assertAny(actor.id, step.required_permission, q);
         if (steps.some(s => s.decided_by === actor.id)) throw new ForbiddenException({ code: 'separation_of_duties' });
+        const guard = this.guards.get(req.type); if (guard) await guard(q, req, actor.id);
         await q.query('update approval_steps set decided_by=$2, decision=$3, comment=$4, decided_at=now() where id=$1', [step.id, actor.id, decision, comment ?? null]);
 
         let status = 'pending';

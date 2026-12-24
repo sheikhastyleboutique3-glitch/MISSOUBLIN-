@@ -24,8 +24,10 @@ const srcDir = join(dir, '..', '..');
 const walk = d => rd(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.ts') ? [p] : []; });
 const used = new Set();
 for (const f of walk(srcDir)) for (const line of readFileSync(f, 'utf8').split('\n')) {
-  if (!/\bcode:/.test(line) || /^\s*(\/\/|\*)/.test(line)) continue;
-  for (const m of line.slice(line.indexOf('code:')).matchAll(/'([a-z]+(?:_[a-z0-9]+)+)'/g)) used.add(m[1]); // also catches ternaries like code: a ? 'x_y' : 'z_w'
+  if (/^\s*(\/\/|\*)/.test(line)) continue;
+  // error codes are thrown inside an exception: `new SomethingException({ code: 'x_y' })`, possibly with a ternary
+  if (/\bcode:/.test(line) && /(Exception|PermissionDenied)\(/.test(line)) for (const m of line.slice(line.indexOf('code:')).matchAll(/'([a-z]+(?:_[a-z0-9]+)+)'/g)) used.add(m[1]);
+  if (f.endsWith('rules.engine.ts')) for (const m of line.matchAll(/return [^;]*?'([a-z]+(?:_[a-z0-9]+)+)'/g)) used.add(m[1]); // validateRuleDef returns codes that the service throws
 }
 for (const c of used) if (!(`error.${c}` in base)) problems.push(`error code without translation: ${c}`);
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
