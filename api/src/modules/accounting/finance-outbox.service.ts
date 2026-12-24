@@ -6,6 +6,7 @@ import { AuthzService } from '../identity/authz.service';
 import { AuthUser } from '../identity/auth.service';
 import { SettingsService } from '../settings/settings.service';
 import { JournalService, LineIn } from './journal.service';
+import { receiptValues } from '../procurement/util';
 
 /** Business modules call enqueue() inside their own transaction; the accountant posts later with process(). */
 @Injectable()
@@ -54,6 +55,18 @@ export class FinanceOutboxService {
         { accountId: bank, creditCents: net, memo: `Net pay, ${r.payment_reference}` },
       ];
       return { date: await this.dateOf(q, companyId, ev.payload.at), memo: `Payroll ${String(r.period_start).slice(0, 7)} paid`, sourceType: 'payroll_paid', lines };
+    }
+    if (ev.type === 'goods_receipt') {
+      // Stock lines go to the inventory asset, service/expense lines to their expense account; the other side is "goods received not invoiced" until the supplier invoice arrives.
+      const values = await receiptValues(q, ev.ref_id);
+      const byAccount = new Map<string, number>(); let total = 0;
+      for (const v of values) {
+        const acc = v.itemId ? await m('inventory_asset') : v.expenseAccountId!;
+        byAccount.set(acc, (byAccount.get(acc) ?? 0) + v.cents); total += v.cents;
+      }
+      const lines: LineIn[] = [...[...byAccount].filter(([, c]) => c > 0).map(([accountId, c]) => ({ accountId, debitCents: c, memo: `Goods received, ${ev.payload.grnNo}` })), { accountId: await m('goods_received_not_invoiced'), creditCents: total, memo: `Received not invoiced, ${ev.payload.grnNo}` }];
+      if (total <= 0) block('nothing_to_post');
+      return { date: await this.dateOf(q, companyId, ev.payload.at), memo: `Goods receipt ${ev.payload.grnNo}`, sourceType: 'goods_receipt', lines };
     }
     throw new ConflictException({ code: 'unknown_event_type' });
   }
