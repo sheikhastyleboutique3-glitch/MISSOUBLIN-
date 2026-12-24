@@ -69,3 +69,25 @@ export class MerchantDecisionDto {
   @IsIn(['approved', 'rejected', 'suspended']) status: 'approved' | 'rejected' | 'suspended'; @IsString() @MinLength(3) @MaxLength(500) reason: string;
   @IsOptional() @IsNumber() @Min(0) @Max(100) commissionRate?: number;
 }
+
+// ---- logistics ----
+export class RegisterDriverDto {
+  @IsString() @MinLength(2) @MaxLength(120) fullName: string; @IsString() @MaxLength(30) phone: string; @IsOptional() @IsEmail() email?: string;
+  @IsString() @MaxLength(200) password: string; @IsIn(['bicycle', 'motorcycle', 'car', 'van']) vehicleType: string;
+}
+export class DriverDecisionDto {
+  @IsIn(['approved', 'rejected', 'suspended']) status: 'approved' | 'rejected' | 'suspended'; @IsString() @MinLength(3) @MaxLength(500) reason: string;
+  @IsOptional() @IsUUID() zoneId?: string; @IsOptional() @IsInt() @Min(1) @Max(20) maxActive?: number;
+}
+export class ZoneDto { @IsString() @MinLength(2) @MaxLength(80) name: string; @IsString({ each: true }) @MaxLength(80, { each: true }) wilayas: string[] }
+export class AvailabilityDto { @IsIn(['offline', 'available']) availability: 'offline' | 'available' }
+export class LocationDto { @IsNumber() @Min(-90) @Max(90) lat: number; @IsNumber() @Min(-180) @Max(180) lng: number }
+export class PickupDto { @IsString() @MaxLength(30) trackingNo: string; @IsOptional() @IsNumber() @Min(-90) @Max(90) lat?: number; @IsOptional() @IsNumber() @Min(-180) @Max(180) lng?: number }
+export class DeliverDto { @IsString() @Matches(/^\d{4}$/) code: string; @IsOptional() @IsNumber() @Min(-90) @Max(90) lat?: number; @IsOptional() @IsNumber() @Min(-180) @Max(180) lng?: number }
+export class ReasonOnlyDto { @IsString() @MinLength(3) @MaxLength(500) reason: string; @IsOptional() @IsNumber() lat?: number; @IsOptional() @IsNumber() lng?: number }
+export class AssignDto { @IsOptional() @IsUUID() driverId?: string; @IsOptional() @IsString() @MaxLength(500) reason?: string }
+export class ReviewDto { @IsInt() @Min(1) @Max(5) rating: number; @IsOptional() @IsString() @MaxLength(1000) comment?: string }
+export class VehicleDto { @IsIn(['bicycle', 'motorcycle', 'car', 'van']) type: string; @IsString() @MinLength(3) @MaxLength(30) plate: string; @IsOptional() @IsString() @MaxLength(100) makeModel?: string; @IsOptional() @IsInt() @Min(0) mileageKm?: number }
+export class VehicleDocDto { @IsIn(['registration', 'insurance', 'permit', 'inspection']) kind: string; @IsOptional() @IsString() @MaxLength(60) number?: string; @IsDateString() expiresOn: string }
+export class VehicleAssignDto { @IsUUID() driverId: string }
+export class MaintenanceDto { @IsIn(['maintenance', 'repair', 'fuel', 'accident', 'inspection']) kind: string; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) cost: number; @IsOptional() @IsInt() @Min(0) odometerKm?: number; @IsOptional() @IsString() @MaxLength(500) notes?: string }

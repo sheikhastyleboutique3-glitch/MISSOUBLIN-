@@ -11,7 +11,14 @@ Labels: Not started, In development, Implemented (code + tests, not yet verified
 | Cart and checkout (COD only) | Implemented | Coupons/discounts: discount stays 0. VAT rate setting defaults to 0 until the accountant confirms the legal rate. |
 | Orders (configurable transitions, events, stock restore) | Implemented | Driver steps (out_for_delivery, delivered, failed) exist in the graph but have no endpoints until Phase 3. COD collection not recorded yet. |
 | Online payments (CIB, Edahabia, BaridiMob) | Requires external integration | Not started. Nothing simulated. |
+| Drivers (register, approval, zones, availability, location) | Implemented | **Identity documents and driving licence upload not started** (needs file storage); approval is a manual staff decision for now. Only the latest position is kept, no location history. |
+| Dispatch (board, manual + automatic assignment, override reason, unassign, delayed list) | Implemented | Auto ranking: same zone, then nearest, then fewest active deliveries. Not modeled yet: parcel size/vehicle capacity, estimated travel time. |
+| Parcels and tracking (unique random tracking no., append-only events, public tracking) | Implemented | QR/barcode scanning is represented by sending the scanned tracking number; no camera UI yet. |
+| Delivery lifecycle (accept, pickup scan, delivery code, failure, COD collection) | Implemented | Cash is recorded per delivery and stays "unsettled" until the treasury module (Phase 6) records the handover. |
+| Reviews | Implemented | One review per completed order; average shown in marketplace search. No moderation yet. |
+| Fleet (vehicles, documents and expiry list, driver assignment, maintenance and costs) | Implemented | Expiry reminders are a query only; notifications need the workflow engine (Phase 8). Cost per delivery needs a vehicle-to-delivery link (not modeled). |
+| Warehouses and inventory | Not started | Phase 3b. |
 | Merchant settlements, refunds | Not started | Phase 6. |
 | All web/mobile UIs | Not started | API only so far. |
 
-Scenario A (customer order): steps 1-7 covered by automated tests (register, language, merchant, cart, checkout, merchant receives and accepts). Steps 8-16 (dispatch, delivery, payment record, settlement, review) are NOT done. Scenario A is NOT passed.
+Scenario A (customer order): steps 1-13, 15 and 16 are covered by one automated end-to-end test chain (register, merchant accepts, dispatch assigns, driver picks up and delivers with the customer code, order completes, payment/cash records update, customer reviews, staff and merchant read the history). Step 14 (merchant settlement calculation) is NOT implemented (Phase 6), and no UI exists. Scenario A is NOT passed yet.

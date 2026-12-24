@@ -44,6 +44,8 @@ export class ShopController {
   checkout(@CurrentUser() u: AuthUser, @Headers('idempotency-key') key: string, @Body() b: D.CheckoutDto) { return this.orders.checkout(u, key, b); }
   @UserTypes('customer') @Get('orders') myOrders(@CurrentUser() u: AuthUser) { return this.orders.listForCustomer(u); }
   @UserTypes('customer') @Get('orders/:id') myOrder(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.orders.getForCustomer(u, id); }
+  @UserTypes('customer') @Post('orders/:id/review') @HttpCode(201)
+  review(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ReviewDto) { return this.orders.review(u, id, b.rating, b.comment); }
   @UserTypes('customer') @Post('orders/:id/transition') @HttpCode(200)
   myTransition(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.TransitionDto) { return this.orders.transition(u, id, b.to, b.reason); }
 }

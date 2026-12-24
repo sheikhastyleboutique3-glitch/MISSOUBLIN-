@@ -6,11 +6,12 @@ import { AuditService } from '../audit/audit.service';
 import { AuthzService } from '../identity/authz.service';
 import { AuthUser } from '../identity/auth.service';
 import { MerchantsService } from '../merchants/merchants.service';
+import { OrderStatusService } from './order-status.service';
+import { randomInt } from 'crypto';
 import { SettingsService } from '../settings/settings.service';
 
 const FOOD_CATEGORIES = new Set(['restaurants', 'fast_food', 'cafes', 'bakeries']);
 const MIN_SCHEDULE_LEAD_MS = 15 * 60_000;
-const RESTORE_STOCK_ON = new Set(['cancelled', 'rejected']);
 
 /** Default order status graph, seeded per company and editable as data. */
 export const DEFAULT_TRANSITIONS: [string, string, string, boolean][] = [
@@ -21,6 +22,7 @@ export const DEFAULT_TRANSITIONS: [string, string, string, boolean][] = [
   ['ready', 'out_for_delivery', 'driver', false], ['ready', 'cancelled', 'staff', true],
   ['out_for_delivery', 'delivered', 'driver', false], ['out_for_delivery', 'delivery_failed', 'driver', true],
   ['delivered', 'completed', 'system', false],
+  ['delivery_failed', 'ready', 'staff', true], ['delivery_failed', 'cancelled', 'staff', true],
 ];
 export async function seedOrderTransitions(q: Queryable, companyId: string) {
   for (const [f, t, k, r] of DEFAULT_TRANSITIONS)
@@ -30,7 +32,7 @@ export async function seedOrderTransitions(q: Queryable, companyId: string) {
 @Injectable()
 export class OrdersService {
   constructor(@Inject(DB) private readonly db: Db, private readonly authz: AuthzService, private readonly audit: AuditService,
-    private readonly merchants: MerchantsService, private readonly settings: SettingsService) {}
+    private readonly merchants: MerchantsService, private readonly settings: SettingsService, private readonly status: OrderStatusService) {}
 
   // ================= checkout =================
   async checkout(u: AuthUser, idempotencyKey: string, d: { addressId: string; branchId?: string; scheduledFor?: string; notes?: string; paymentMethod: 'cod' }) {
@@ -102,10 +104,10 @@ export class OrdersService {
     const type = scheduledFor ? 'scheduled' : FOOD_CATEGORIES.has(m.category) ? 'food' : 'retail';
     const snapshot = { label: addr.label, wilaya: addr.wilaya, commune: addr.commune, street: addr.street, details: addr.details, lat: addr.lat, lng: addr.lng };
     const order = (await q.query(
-      `insert into orders(company_id,order_no,customer_id,merchant_id,merchant_branch_id,type,scheduled_for,subtotal,delivery_fee,tax_total,total,delivery_address,notes,payment_method,idempotency_key)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'cod',$14) returning *`,
+      `insert into orders(company_id,order_no,customer_id,merchant_id,merchant_branch_id,type,scheduled_for,subtotal,delivery_fee,tax_total,total,delivery_address,notes,payment_method,idempotency_key,delivery_code)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'cod',$14,$15) returning *`,
       [u.companyId, `ORD-${String(no).padStart(8, '0')}`, u.id, merchantId, branch.id, type, scheduledFor, fromCents(subtotal), fromCents(delivery), fromCents(tax), fromCents(total),
-        JSON.stringify(snapshot), d.notes ?? null, key])).rows[0];
+        JSON.stringify(snapshot), d.notes ?? null, key, String(randomInt(0, 10000)).padStart(4, '0')])).rows[0];
 
     for (const l of priced) {
       let deducted: 'product' | 'variant' | null = null;
@@ -148,42 +150,32 @@ export class OrdersService {
       if (!kinds.length && u.type === 'staff') throw new PermissionDenied('orders.manage');
       if (!kinds.length) throw new NotFoundException({ code: 'order_not_found' }); // do not reveal other people's orders
 
-      const rule = (await q.query(
-        `select actor_kind, requires_reason from order_transitions where company_id=$1 and from_status=$2 and to_status=$3 and actor_kind = any($4::text[])`,
-        [u.companyId, o.status, to, kinds])).rows[0];
-      if (!rule) throw new ConflictException({ code: 'invalid_transition', from: o.status, to });
-      if (rule.requires_reason && (!reason || reason.trim().length < 3)) throw new BadRequestException({ code: 'reason_required' });
-
-      await q.query('update orders set status=$2 where id=$1', [o.id, to]);
-      await q.query('insert into order_events(order_id,from_status,to_status,actor_id,actor_kind,reason) values ($1,$2,$3,$4,$5,$6)', [o.id, o.status, to, u.id, rule.actor_kind, reason ?? null]);
-
-      if (RESTORE_STOCK_ON.has(to)) {
-        const items = (await q.query('select product_id, variant_id, qty, stock_deducted from order_items where order_id=$1', [o.id])).rows;
-        for (const i of items) {
-          if (i.stock_deducted === 'variant') await q.query('update product_variants set stock_qty = stock_qty + $2 where id=$1', [i.variant_id, i.qty]);
-          else if (i.stock_deducted === 'product') await q.query('update products set stock_qty = stock_qty + $2 where id=$1', [i.product_id, i.qty]);
-        }
-        const pay = (await q.query(`update payments set status='void', updated_at=now() where order_id=$1 and status='pending' returning id`, [o.id])).rows[0];
-        if (pay) await q.query(`insert into payment_events(payment_id,from_status,to_status,actor_id) values ($1,'pending','void',$2)`, [pay.id, u.id]);
-      }
-      await this.audit.log(q, { companyId: u.companyId, actorId: u.id, action: 'order.status', entityType: 'order', entityId: o.id, before: { status: o.status }, after: { status: to }, reason });
+      const rule = await this.status.requireRule(q, u.companyId, o.status, to, kinds);
+      await this.status.apply(q, o, to, u.id, rule.actor_kind, reason, rule.requires_reason);
       return { id: o.id, status: to };
     });
   }
 
   // ================= reads =================
-  private async detail(orderId: string) {
+  /** The delivery code is a secret between the customer and the driver: only the customer ever sees it. */
+  private async detail(orderId: string, audience: 'customer' | 'merchant' | 'staff') {
     const o = (await this.db.query('select * from orders where id=$1', [orderId])).rows[0];
     const items = (await this.db.query('select name, unit_price, qty, line_total from order_items where order_id=$1 order by id', [orderId])).rows;
     const events = (await this.db.query('select from_status, to_status, actor_kind, reason, created_at from order_events where order_id=$1 order by id', [orderId])).rows;
     const payment = (await this.db.query('select provider, amount, currency, status from payments where order_id=$1', [orderId])).rows[0];
-    return { ...o, items, events, payment };
+    const parcel = (await this.db.query('select id, tracking_no, status from parcels where order_id=$1', [orderId])).rows[0];
+    const tracking = parcel ? (await this.db.query('select status, actor_kind, note, created_at from tracking_events where parcel_id=$1 order by id', [parcel.id])).rows : [];
+    const review = (await this.db.query('select rating, comment from order_reviews where order_id=$1', [orderId])).rows[0] ?? null;
+    const out: any = { ...o, items, events, payment, parcel: parcel ? { tracking_no: parcel.tracking_no, status: parcel.status } : null, tracking, review };
+    if (audience !== 'customer') delete out.delivery_code;
+    if (audience === 'merchant') delete out.customer_id;
+    return out;
   }
 
   async getForCustomer(u: AuthUser, id: string) {
     const r = await this.db.query('select 1 from orders where id=$1 and customer_id=$2', [id, u.id]);
     if (!r.rowCount) throw new NotFoundException({ code: 'order_not_found' });
-    return this.detail(id);
+    return this.detail(id, 'customer');
   }
   async listForCustomer(u: AuthUser) {
     return (await this.db.query('select id, order_no, status, total, currency, created_at from orders where customer_id=$1 order by created_at desc limit 100', [u.id])).rows;
@@ -197,9 +189,7 @@ export class OrdersService {
     const c = await this.merchants.context(u);
     const r = await this.db.query('select 1 from orders where id=$1 and merchant_id=$2', [id, c.merchantId]);
     if (!r.rowCount) throw new NotFoundException({ code: 'order_not_found' });
-    const d: any = await this.detail(id);
-    delete d.customer_id; // merchants see the delivery address snapshot, not the customer account
-    return d;
+    return this.detail(id, 'merchant'); // merchants see the delivery address snapshot, not the customer account
   }
   async listForStaff(u: AuthUser, status?: string) {
     await this.authz.assert(u.id, 'orders.read');
@@ -210,6 +200,17 @@ export class OrdersService {
     await this.authz.assert(u.id, 'orders.read');
     const r = await this.db.query('select 1 from orders where id=$1 and company_id=$2', [id, u.companyId]);
     if (!r.rowCount) throw new NotFoundException({ code: 'order_not_found' });
-    return this.detail(id);
+    return this.detail(id, 'staff');
+  }
+
+  async review(u: AuthUser, orderId: string, rating: number, comment?: string) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new BadRequestException({ code: 'invalid_rating' });
+    const o = (await this.db.query(`select id, merchant_id, status from orders where id=$1 and customer_id=$2`, [orderId, u.id])).rows[0];
+    if (!o) throw new NotFoundException({ code: 'order_not_found' });
+    if (o.status !== 'completed') throw new ConflictException({ code: 'order_not_completed' });
+    try {
+      await this.db.query('insert into order_reviews(order_id,customer_id,merchant_id,rating,comment) values ($1,$2,$3,$4,$5)', [orderId, u.id, o.merchant_id, rating, comment ?? null]);
+    } catch (e: any) { if (e.code === '23505' || String(e.message).includes('unique') || String(e.message).includes('duplicate')) throw new ConflictException({ code: 'already_reviewed' }); throw e; }
+    return { ok: true };
   }
 }
