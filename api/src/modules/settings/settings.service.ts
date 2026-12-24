@@ -20,7 +20,14 @@ export const SETTING_DEFS: Record<string, Def> = {
   'logistics.driver_fee_dzd': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 100000 },
   'logistics.pickup_delay_min': { default: 30, validate: v => typeof v === 'number' && v >= 1 && v <= 1440 },
   'logistics.delivery_delay_min': { default: 60, validate: v => typeof v === 'number' && v >= 1 && v <= 1440 },
-  'approvals.refund_l1_limit': { default: 5000, validate: v => typeof v === 'number' && v >= 0 && v <= 1e9 },
+  // CRM segment rules are management policy (defaults are proposals).
+  'crm.new_days': { default: 14, validate: v => typeof v === 'number' && v >= 1 && v <= 365 },
+  'crm.active_days': { default: 30, validate: v => typeof v === 'number' && v >= 1 && v <= 365 },
+  'crm.inactive_days': { default: 90, validate: v => typeof v === 'number' && v >= 1 && v <= 1000 },
+  'crm.vip_orders': { default: 10, validate: v => typeof v === 'number' && v >= 1 && v <= 10000 },
+  'crm.high_value_dzd': { default: 50000, validate: v => typeof v === 'number' && v >= 0 && v <= 1e9 },
+  'crm.complaints_threshold': { default: 3, validate: v => typeof v === 'number' && v >= 1 && v <= 100 },
+  'support.reopen_days': { default: 7, validate: v => typeof v === 'number' && v >= 0 && v <= 90 },
 };
 
 @Injectable()

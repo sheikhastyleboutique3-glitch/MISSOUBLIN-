@@ -118,3 +118,18 @@ export class AdjustmentDto {
 export class StartCountDto { @IsUUID() warehouseId: string }
 export class CountLine { @IsUUID() lotId: string; @IsNumber({ maxDecimalPlaces: 3 }) @Min(0) countedQty: number }
 export class CountLinesDto { @ValidateNested({ each: true }) @Type(() => CountLine) lines: CountLine[] }
+
+// ---- support / CRM ----
+const CATS = ['order_problem', 'delivery_delay', 'missing_parcel', 'damaged_goods', 'payment', 'refund', 'merchant_complaint', 'driver_complaint', 'account_problem', 'technical_issue', 'other'];
+export class TicketDto { @IsIn(CATS) category: string; @IsString() @MinLength(3) @MaxLength(150) subject: string; @IsString() @MinLength(5) @MaxLength(3000) description: string; @IsOptional() @IsUUID() orderId?: string }
+export class StaffTicketDto extends TicketDto { @IsUUID() requesterId: string; @IsOptional() @IsIn(['phone', 'staff']) channel?: 'phone' | 'staff'; @IsOptional() @IsIn(['low', 'normal', 'high', 'urgent']) priority?: string }
+export class CommentDto { @IsString() @MinLength(1) @MaxLength(3000) body: string }
+export class StaffCommentDto extends CommentDto { @IsOptional() @IsBoolean() internal?: boolean }
+export class RateDto { @IsInt() @Min(1) @Max(5) rating: number; @IsOptional() @IsString() @MaxLength(1000) comment?: string }
+export class AssignTicketDto { @IsUUID() assigneeId: string; @IsOptional() @IsString() @MaxLength(300) reason?: string }
+export class TicketStatusDto { @IsIn(['in_progress', 'waiting_customer', 'escalated', 'resolved', 'closed']) status: 'in_progress' | 'waiting_customer' | 'escalated' | 'resolved' | 'closed'; @IsOptional() @IsString() @MaxLength(2000) note?: string }
+export class PriorityDto { @IsIn(['low', 'normal', 'high', 'urgent']) priority: string }
+export class RefundRequestDto { @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @Max(1e9) amount: number; @IsString() @MinLength(5) @MaxLength(500) reason: string }
+export class NoteDto { @IsString() @MinLength(1) @MaxLength(3000) body: string }
+export class FollowupDto { @IsDateString() dueAt: string; @IsString() @MinLength(3) @MaxLength(500) note: string; @IsOptional() @IsUUID() assignedTo?: string }
+export class ConsentDto { @IsBoolean() consent: boolean }
