@@ -1,0 +1,37 @@
+import { Db } from '../../db/db';
+import { hashPassword } from '../../common/password';
+import { DEFAULT_ROLES, PERMISSIONS } from '../../common/permissions';
+
+export async function syncPermissions(db: Db) {
+  for (const [code, description] of Object.entries(PERMISSIONS)) {
+    await db.query('insert into permissions(code, description) values ($1,$2) on conflict (code) do update set description = excluded.description', [code, description]);
+  }
+}
+
+/** One-time setup of a company: HQ branch, default roles, approval policies and the first CEO user. */
+export async function bootstrapCompany(db: Db, o: { companyName: string; hqName?: string; ownerEmail: string; ownerName: string; ownerPassword: string }) {
+  if (o.ownerPassword.length < 12) throw new Error('owner password must be at least 12 characters');
+  await syncPermissions(db);
+  const hash = await hashPassword(o.ownerPassword);
+  return db.tx(async q => {
+    if ((await q.query('select 1 from companies limit 1')).rowCount) throw new Error('company already bootstrapped');
+    const c = (await q.query('insert into companies(name) values ($1) returning id', [o.companyName])).rows[0];
+    const hq = (await q.query('insert into branches(company_id, code, name, is_hq) values ($1,$2,$3,true) returning id', [c.id, 'HQ', o.hqName ?? 'Headquarters'])).rows[0];
+    const roleIds: Record<string, string> = {};
+    for (const [code, r] of Object.entries(DEFAULT_ROLES)) {
+      const row = (await q.query('insert into roles(company_id, code, name) values ($1,$2,$3) returning id', [c.id, code, r.name])).rows[0];
+      roleIds[code] = row.id;
+      for (const p of r.permissions) await q.query('insert into role_permissions(role_id, permission_code) values ($1,$2)', [row.id, p]);
+    }
+    // Role assignments need one approver with identity.roles.approve (level 1).
+    await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,'role_assignment',1,'identity.roles.approve',null)`, [c.id]);
+    const u = (await q.query(
+      'insert into users(company_id, email, full_name, password_hash) values ($1,$2,$3,$4) returning id',
+      [c.id, o.ownerEmail.trim().toLowerCase(), o.ownerName, hash])).rows[0];
+    await q.query(`insert into user_roles(user_id, role_id, scope_type) values ($1,$2,'company')`, [u.id, roleIds.ceo]);
+    await q.query(
+      `insert into audit_events(company_id, actor_id, action, entity_type, entity_id, after) values ($1,null,'company.bootstrap','company',$2,$3)`,
+      [c.id, String(c.id), JSON.stringify({ hqBranchId: hq.id, ownerId: u.id })]);
+    return { companyId: c.id, hqBranchId: hq.id, ownerId: u.id, roleIds };
+  });
+}

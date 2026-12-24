@@ -1,0 +1,83 @@
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Db, DB, Queryable } from '../../db/db';
+import { AuditService } from '../audit/audit.service';
+import { AuthzService } from '../identity/authz.service';
+import { AuthUser } from '../identity/auth.service';
+
+export type ApprovalRequest = {
+  id: string; company_id: string; type: string; payload: any; amount: string | null;
+  reason: string | null; requested_by: string; status: string;
+};
+/** Runs inside the deciding transaction once the last level approves. If it throws, nothing is applied. */
+export type ApprovalHandler = (q: Queryable, req: ApprovalRequest) => Promise<void>;
+
+@Injectable()
+export class ApprovalsService {
+  private handlers = new Map<string, ApprovalHandler>();
+  constructor(@Inject(DB) private readonly db: Db, private readonly authz: AuthzService, private readonly audit: AuditService) {}
+
+  register(type: string, h: ApprovalHandler) { this.handlers.set(type, h); }
+
+  /** Creates the request and its steps from policy. Fails closed when no policy exists. */
+  async request(q: Queryable, actor: AuthUser, type: string, payload: unknown, opts: { amount?: number; reason?: string } = {}) {
+    const pol = (await q.query<{ level: number; required_permission: string; up_to_amount: string | null }>(
+      'select level, required_permission, up_to_amount from approval_policies where company_id = $1 and type = $2 order by level',
+      [actor.companyId, type])).rows;
+    if (!pol.length) throw new BadRequestException({ code: 'no_approval_policy', type });
+    const amount = opts.amount ?? 0;
+    const needed: typeof pol = [];
+    for (const p of pol) { needed.push(p); if (p.up_to_amount === null || Number(p.up_to_amount) >= amount) break; }
+    const req = (await q.query(
+      `insert into approval_requests(company_id,type,payload,amount,reason,requested_by) values ($1,$2,$3,$4,$5,$6) returning *`,
+      [actor.companyId, type, JSON.stringify(payload), opts.amount ?? null, opts.reason ?? null, actor.id])).rows[0];
+    for (const p of needed) {
+      await q.query('insert into approval_steps(request_id, level, required_permission) values ($1,$2,$3)', [req.id, p.level, p.required_permission]);
+    }
+    await this.audit.log(q, { companyId: actor.companyId, actorId: actor.id, action: 'approval.requested', entityType: 'approval', entityId: req.id, after: { type, payload, amount: opts.amount }, reason: opts.reason, approvalId: req.id });
+    return req as ApprovalRequest;
+  }
+
+  async listPending(actor: AuthUser) {
+    await this.authz.assertAny(actor.id, 'approvals.read');
+    return (await this.db.query(
+      `select r.*, (select min(level) from approval_steps s where s.request_id = r.id and s.decision is null) as next_level
+         from approval_requests r where r.company_id = $1 and r.status = 'pending' order by r.created_at`, [actor.companyId])).rows;
+  }
+
+  async decide(actor: AuthUser, requestId: string, decision: 'approved' | 'rejected', comment?: string) {
+    try {
+      return await this.db.tx(async q => {
+        const req = (await q.query('select * from approval_requests where id = $1 and company_id = $2 for update', [requestId, actor.companyId])).rows[0] as ApprovalRequest | undefined;
+        if (!req) throw new NotFoundException({ code: 'approval_not_found' });
+        if (req.status !== 'pending') throw new BadRequestException({ code: 'approval_not_pending' });
+        if (req.requested_by === actor.id) throw new ForbiddenException({ code: 'separation_of_duties' });
+        const steps = (await q.query('select * from approval_steps where request_id = $1 order by level', [requestId])).rows;
+        const step = steps.find(s => s.decision === null);
+        if (!step) throw new BadRequestException({ code: 'approval_not_pending' });
+        await this.authz.assertAny(actor.id, step.required_permission, q);
+        if (steps.some(s => s.decided_by === actor.id)) throw new ForbiddenException({ code: 'separation_of_duties' });
+        await q.query('update approval_steps set decided_by=$2, decision=$3, comment=$4, decided_at=now() where id=$1', [step.id, actor.id, decision, comment ?? null]);
+
+        let status = 'pending';
+        if (decision === 'rejected') status = 'rejected';
+        else if (steps.every(s => s.id === step.id || s.decision === 'approved')) {
+          const h = this.handlers.get(req.type);
+          if (!h) throw new BadRequestException({ code: 'no_handler', type: req.type });
+          try { await h(q, req); } catch (err: any) { err.__handlerFailed = true; throw err; }
+          status = 'approved';
+        }
+        if (status !== 'pending') await q.query('update approval_requests set status=$2, decided_at=now() where id=$1', [requestId, status]);
+        await this.audit.log(q, { companyId: actor.companyId, actorId: actor.id, action: `approval.${decision}`, entityType: 'approval', entityId: requestId, after: { level: step.level, status }, reason: comment, approvalId: requestId });
+        return { id: requestId, status, level: step.level };
+      });
+    } catch (e: any) {
+      // A handler failure must never look like success: record it on the request, outside the rolled-back tx.
+      if (e?.__handlerFailed) {
+        await this.db.query(`update approval_requests set status='failed', failure=$2, decided_at=now() where id=$1 and status='pending'`, [requestId, String(e.message)]);
+        await this.db.tx(q => this.audit.log(q, { companyId: actor.companyId, actorId: actor.id, action: 'approval.failed', entityType: 'approval', entityId: requestId, after: { error: String(e.message) }, approvalId: requestId }));
+      }
+      if (e?.__handlerFailed) throw new ConflictException({ code: 'approval_apply_failed', message: 'Approved but could not be applied; recorded as failed.' });
+      throw e;
+    }
+  }
+}

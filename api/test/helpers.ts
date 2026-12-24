@@ -1,0 +1,42 @@
+import 'reflect-metadata';
+import { PGlite } from '@electric-sql/pglite';
+import { Test } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import { Db, Queryable } from '../src/db/db';
+import { migrate } from '../src/db/migrate';
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/setup';
+import { bootstrapCompany } from '../src/modules/identity/bootstrap';
+
+export class PGliteDb implements Db {
+  constructor(readonly pg: PGlite) {}
+  private wrap(c: { query: PGlite['query'] }): Queryable {
+    return { query: async (t, p) => { const r: any = await c.query(t, p as any[]); return { rows: r.rows, rowCount: Math.max(r.rows.length, r.affectedRows ?? 0) }; } };
+  }
+  query<T = any>(t: string, p?: unknown[]) { return this.wrap(this.pg).query<T>(t, p); }
+  async exec(sql: string) { await this.pg.exec(sql); }
+  tx<T>(fn: (q: Queryable) => Promise<T>) { return this.pg.transaction(t => fn(this.wrap(t as any))); }
+  async close() { await this.pg.close(); }
+}
+
+export const SECRET = 'test-secret-test-secret-test-secret-123';
+export const PW = 'correct-horse-battery';
+
+export async function setup() {
+  const db = new PGliteDb(new PGlite());
+  await migrate(db);
+  const boot = await bootstrapCompany(db, { companyName: 'Test Co', ownerEmail: 'ceo@test.dz', ownerName: 'CEO', ownerPassword: PW });
+  const mod = await Test.createTestingModule({ imports: [AppModule.register(db, SECRET)] }).compile();
+  const app: INestApplication = configureApp(mod.createNestApplication());
+  await app.init();
+  return { db, app, boot, get: <T>(c: new (...a: any[]) => T) => app.get(c) };
+}
+
+/** Inserts a user directly (test-only shortcut) and optionally gives a role at a scope. */
+export async function seedUser(db: PGliteDb, boot: { companyId: string; roleIds: Record<string, string> }, email: string,
+  role?: string, scope?: { type: 'company' | 'branch'; id?: string }) {
+  const { hashPassword } = await import('../src/common/password');
+  const u = (await db.query('insert into users(company_id,email,full_name,password_hash) values ($1,$2,$2,$3) returning id', [boot.companyId, email, await hashPassword(PW)])).rows[0];
+  if (role) await db.query('insert into user_roles(user_id, role_id, scope_type, scope_id) values ($1,$2,$3,$4)', [u.id, boot.roleIds[role], scope?.type ?? 'company', scope?.id ?? null]);
+  return u.id as string;
+}
