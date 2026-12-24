@@ -14,9 +14,11 @@ export type ApprovalHandler = (q: Queryable, req: ApprovalRequest) => Promise<vo
 @Injectable()
 export class ApprovalsService {
   private handlers = new Map<string, ApprovalHandler>();
+  private rejectHandlers = new Map<string, ApprovalHandler>();
   constructor(@Inject(DB) private readonly db: Db, private readonly authz: AuthzService, private readonly audit: AuditService) {}
 
-  register(type: string, h: ApprovalHandler) { this.handlers.set(type, h); }
+  /** `onReject` runs in the deciding transaction when the request is rejected at any level. */
+  register(type: string, h: ApprovalHandler, onReject?: ApprovalHandler) { this.handlers.set(type, h); if (onReject) this.rejectHandlers.set(type, onReject); }
 
   /** Creates the request and its steps from policy. Fails closed when no policy exists. */
   async request(q: Queryable, actor: AuthUser, type: string, payload: unknown, opts: { amount?: number; reason?: string } = {}) {
@@ -59,7 +61,7 @@ export class ApprovalsService {
         await q.query('update approval_steps set decided_by=$2, decision=$3, comment=$4, decided_at=now() where id=$1', [step.id, actor.id, decision, comment ?? null]);
 
         let status = 'pending';
-        if (decision === 'rejected') status = 'rejected';
+        if (decision === 'rejected') { status = 'rejected'; const rh = this.rejectHandlers.get(req.type); if (rh) await rh(q, req); }
         else if (steps.every(s => s.id === step.id || s.decision === 'approved')) {
           const h = this.handlers.get(req.type);
           if (!h) throw new BadRequestException({ code: 'no_handler', type: req.type });
