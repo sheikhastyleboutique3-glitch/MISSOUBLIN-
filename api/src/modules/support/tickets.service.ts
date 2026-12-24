@@ -108,7 +108,7 @@ export class TicketsService implements OnModuleInit {
     return this.db.tx(q => this.create(q, u.companyId, u, u.id, 'app', { ...d, priority: 'normal' })).then(t => this.publicView(t));
   }
 
-  async createForRequester(u: AuthUser, d: { requesterId: string; category: string; subject: string; description: string; orderId?: string; channel?: 'phone' | 'staff'; priority?: string }) {
+  async createForRequester(u: AuthUser, d: { requesterId: string; category: string; subject: string; description: string; orderId?: string; channel?: 'phone' | 'staff' | 'chat'; priority?: string }) {
     await this.authz.assert(u.id, 'support.work');
     return this.db.tx(async q => {
       const r = (await q.query('select id, user_type as type from users where id=$1 and company_id=$2', [d.requesterId, u.companyId])).rows[0];

@@ -133,3 +133,18 @@ export class RefundRequestDto { @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @M
 export class NoteDto { @IsString() @MinLength(1) @MaxLength(3000) body: string }
 export class FollowupDto { @IsDateString() dueAt: string; @IsString() @MinLength(3) @MaxLength(500) note: string; @IsOptional() @IsUUID() assignedTo?: string }
 export class ConsentDto { @IsBoolean() consent: boolean }
+
+// ---- chat, knowledge base, calls ----
+export class ChatMessageDto { @IsString() @MinLength(1) @MaxLength(2000) body: string }
+export class ChatTransferDto { @IsUUID() assigneeId: string; @IsString() @MinLength(3) @MaxLength(300) reason: string }
+export class ChatToTicketDto { @IsIn(CATS) category: string; @IsOptional() @IsString() @MaxLength(150) subject?: string }
+export class CloseChatDto { @IsIn(['resolved', 'no_response', 'ticket_created', 'other']) outcome: string; @IsOptional() @IsString() @MaxLength(500) note?: string }
+export class KbDto { @IsIn(['dz', 'ar', 'fr', 'en']) language: string; @IsString() @MinLength(3) @MaxLength(150) title: string; @IsString() @MinLength(10) @MaxLength(5000) body: string; @IsOptional() @IsString() @MaxLength(500) keywords?: string }
+export class KbUpdateDto { @IsOptional() @IsString() @MinLength(3) @MaxLength(150) title?: string; @IsOptional() @IsString() @MinLength(10) @MaxLength(5000) body?: string; @IsOptional() @IsString() @MaxLength(500) keywords?: string; @IsOptional() @IsBoolean() active?: boolean }
+export class CallDto {
+  @IsIn(['inbound', 'outbound']) direction: string; @IsString() @MaxLength(30) phone: string;
+  @IsIn(['answered', 'no_answer', 'busy', 'voicemail', 'callback_requested', 'resolved', 'escalated']) outcome: string;
+  @IsOptional() @IsInt() @Min(0) @Max(86400) durationSec?: number; @IsOptional() @IsUUID() ticketId?: string; @IsOptional() @IsString() @MaxLength(1000) notes?: string;
+}
+export class CallbackDto { @IsString() @MaxLength(30) phone: string; @IsDateString() dueAt: string; @IsOptional() @IsString() @MaxLength(500) notes?: string; @IsOptional() @IsUUID() assignedTo?: string }
+export class CompleteCallbackDto { @IsOptional() @IsString() @MaxLength(500) notes?: string }
