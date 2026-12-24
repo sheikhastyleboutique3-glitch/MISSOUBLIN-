@@ -148,3 +148,45 @@ export class CallDto {
 }
 export class CallbackDto { @IsString() @MaxLength(30) phone: string; @IsDateString() dueAt: string; @IsOptional() @IsString() @MaxLength(500) notes?: string; @IsOptional() @IsUUID() assignedTo?: string }
 export class CompleteCallbackDto { @IsOptional() @IsString() @MaxLength(500) notes?: string }
+
+// ---- HR ----
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+export class PositionDto { @IsString() @MinLength(2) @MaxLength(120) title: string; @IsOptional() @IsUUID() departmentId?: string }
+export class EmployeeDto {
+  @IsString() @MinLength(2) @MaxLength(150) fullName: string; @IsOptional() @IsString() @MaxLength(40) nationalId?: string; @IsOptional() @IsString() @MaxLength(60) bankAccount?: string;
+  @IsOptional() @IsString() @MaxLength(30) phone?: string; @IsOptional() @IsEmail() email?: string; @IsOptional() @Matches(DATE) birthDate?: string; @Matches(DATE) hireDate: string;
+  @IsOptional() @IsUUID() branchId?: string; @IsOptional() @IsUUID() departmentId?: string; @IsOptional() @IsUUID() jobPositionId?: string; @IsOptional() @IsUUID() managerId?: string; @IsOptional() @IsUUID() userId?: string;
+}
+export class EmployeeUpdateDto {
+  @IsOptional() @IsString() @MinLength(2) @MaxLength(150) fullName?: string; @IsOptional() @IsString() @MaxLength(30) phone?: string; @IsOptional() @IsEmail() email?: string;
+  @IsOptional() @IsString() @MaxLength(40) nationalId?: string; @IsOptional() @IsString() @MaxLength(60) bankAccount?: string; @IsOptional() @Matches(DATE) birthDate?: string;
+}
+export class HrTaskDto { @IsIn(['onboarding', 'offboarding']) kind: 'onboarding' | 'offboarding'; @IsString() @MinLength(3) @MaxLength(200) title: string }
+export class TransferEmployeeDto {
+  @IsOptional() @IsUUID() branchId?: string | null; @IsOptional() @IsUUID() departmentId?: string | null; @IsOptional() @IsUUID() jobPositionId?: string | null; @IsOptional() @IsUUID() managerId?: string | null;
+  @IsString() @MinLength(5) @MaxLength(500) reason: string;
+}
+export class TerminateDto { @Matches(DATE) endDate: string; @IsString() @MinLength(5) @MaxLength(500) reason: string }
+export class ContractItemDto { @IsString() @Matches(/^[a-z][a-z0-9_]{1,40}$/) code: string; @IsString() @MaxLength(100) label: string; @IsIn(['earning', 'deduction']) kind: 'earning' | 'deduction'; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) amount: number }
+export class ContractDto {
+  @IsIn(['permanent', 'fixed_term', 'internship', 'part_time', 'other']) type: string; @Matches(DATE) startDate: string; @IsOptional() @Matches(DATE) endDate?: string;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(1e9) baseSalary: number; @IsOptional() @IsNumber() @Min(1) @Max(80) weeklyHours?: number; @IsOptional() @IsString() @MaxLength(500) notes?: string;
+  @IsOptional() @ValidateNested({ each: true }) @Type(() => ContractItemDto) items?: ContractItemDto[];
+}
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+export class ShiftTemplateDto { @IsString() @MinLength(2) @MaxLength(60) name: string; @Matches(TIME) startTime: string; @Matches(TIME) endTime: string; @IsOptional() @IsInt() @Min(0) @Max(240) breakMinutes?: number }
+export class AssignShiftDto { @IsUUID() templateId: string; @Matches(DATE, { each: true }) dates: string[] }
+export class CorrectionDto { @IsOptional() @IsUUID() employeeId?: string; @IsOptional() @IsUUID() recordId?: string; @Matches(DATE) workDate: string; @IsDateString() clockIn: string; @IsDateString() clockOut: string; @IsString() @MinLength(5) @MaxLength(500) reason: string }
+export class LeaveTypeDto { @IsString() @Matches(/^[a-z][a-z0-9_]{1,30}$/) code: string; @IsString() @MinLength(2) @MaxLength(80) name: string; @IsOptional() @IsBoolean() paid?: boolean; @IsOptional() @IsBoolean() tracked?: boolean; @IsOptional() @IsBoolean() requiresDocument?: boolean }
+export class GrantLeaveDto { @IsUUID() leaveTypeId: string; @IsNumber({ maxDecimalPlaces: 1 }) @Min(-365) @Max(365) days: number; @IsString() @MinLength(3) @MaxLength(300) reason: string }
+export class HolidayDto { @Matches(DATE) day: string; @IsString() @MinLength(2) @MaxLength(100) name: string }
+export class LeaveRequestDto { @IsUUID() leaveTypeId: string; @Matches(DATE) startDate: string; @Matches(DATE) endDate: string; @IsOptional() @IsString() @MaxLength(500) reason?: string }
+export class LeaveDecisionDto { @IsBoolean() approve: boolean; @IsOptional() @IsString() @MaxLength(500) note?: string; @IsOptional() @IsBoolean() documentVerified?: boolean }
+export class VacancyDto { @IsString() @MinLength(3) @MaxLength(150) title: string; @IsOptional() @IsUUID() departmentId?: string; @IsOptional() @IsUUID() branchId?: string; @IsOptional() @IsString() @MaxLength(3000) description?: string; @IsOptional() @IsInt() @Min(1) @Max(100) openings?: number }
+export class VacancyStatusDto { @IsIn(['open', 'closed']) status: 'open' | 'closed' }
+export class CandidateDto { @IsString() @MinLength(2) @MaxLength(150) fullName: string; @IsOptional() @IsString() @MaxLength(30) phone?: string; @IsOptional() @IsEmail() email?: string; @IsOptional() @IsString() @MaxLength(60) source?: string; @IsOptional() @IsString() @MaxLength(1000) notes?: string }
+export class ApplyDto { @IsUUID() candidateId: string }
+export class AdvanceDto { @IsIn(['screening', 'interview', 'offer']) stage: 'screening' | 'interview' | 'offer' }
+export class InterviewDto { @IsDateString() scheduledAt: string; @IsUUID() interviewerId: string }
+export class EvaluationDto { @IsInt() @Min(1) @Max(5) score: number; @IsString() @MinLength(5) @MaxLength(2000) evaluation: string }
+export class HireDecisionDto { @IsIn(['hire', 'reject']) decision: 'hire' | 'reject'; @IsString() @MinLength(3) @MaxLength(500) reason: string; @IsOptional() @Matches(DATE) hireDate?: string; @IsOptional() @IsUUID() positionId?: string }

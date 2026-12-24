@@ -38,6 +38,10 @@ export async function bootstrapCompany(db: Db, o: { companyName: string; hqName?
     // Refunds: proposal only. Up to 5,000 DZD one approver, above that a second one. Management should confirm the limit.
     await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,'refund',1,'refunds.approve.l1',5000)`, [c.id]);
     await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,'refund',2,'approvals.approve.l2',null)`, [c.id]);
+    // HR approvals: proposal only. Each is a single level; management can add levels or amount limits as policy data.
+    for (const [type, perm] of [['contract_activation', 'hr.contracts.approve'], ['employee_transfer', 'hr.transfer.approve'], ['employee_termination', 'hr.terminate.approve'], ['attendance_correction', 'hr.attendance.approve']]) {
+      await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,$2,1,$3,null)`, [c.id, type, perm]);
+    }
     const u = (await q.query(
       'insert into users(company_id, email, full_name, password_hash) values ($1,$2,$3,$4) returning id',
       [c.id, o.ownerEmail.trim().toLowerCase(), o.ownerName, hash])).rows[0];

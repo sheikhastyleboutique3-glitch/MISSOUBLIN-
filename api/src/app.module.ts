@@ -41,6 +41,13 @@ import { ChatService } from './modules/support/chat.service';
 import { CallsService } from './modules/support/calls.service';
 import { ASSISTANT, RuleBasedAssistant, AssistantPort } from './modules/assistant/assistant.port';
 import { ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController } from './chat.controllers';
+import { HrAccess } from './modules/hr/hr-access';
+import { EmployeesService } from './modules/hr/employees.service';
+import { ContractsService } from './modules/hr/contracts.service';
+import { AttendanceService } from './modules/hr/attendance.service';
+import { LeaveService } from './modules/hr/leave.service';
+import { RecruitmentService } from './modules/hr/recruitment.service';
+import { AdminHrController, SelfHrController } from './hr.controllers';
 import { ApprovalsService } from './modules/approvals/approvals.service';
 
 @Module({})
@@ -48,7 +55,7 @@ export class AppModule {
   static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms(), assistant: AssistantPort = new RuleBasedAssistant()): DynamicModule {
     return {
       module: AppModule,
-      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController],
+      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController],
       providers: [
         { provide: DB, useValue: db },
         { provide: 'JWT_SECRET', useValue: jwtSecret },
@@ -60,7 +67,7 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
         AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, SettingsService,
-        NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, StockEngine, InventoryService, AdjustmentsService,
+        NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, HrAccess, EmployeesService, ContractsService, AttendanceService, LeaveService, RecruitmentService, StockEngine, InventoryService, AdjustmentsService,
         OrderStatusService, DriversService, DispatchService, DeliveryService, TrackingService, FleetService,
         CustomersService, MerchantsService, CatalogService, CartService, OrdersService,
       ],
