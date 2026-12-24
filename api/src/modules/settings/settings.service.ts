@@ -38,6 +38,9 @@ export const SETTING_DEFS: Record<string, Def> = {
   'payroll.variance_flag_pct': { default: 20, validate: v => typeof v === 'number' && v >= 0 && v <= 1000 },
   // A cash difference above this amount is flagged for management attention (placeholder, to be set by finance).
   'treasury.difference_flag_dzd': { default: 500, validate: v => typeof v === 'number' && v >= 0 && v <= 1e9 },
+  // Procurement tolerances (placeholders): 0 = exact match required.
+  'procurement.po_tolerance_pct': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 100 },
+  'procurement.price_tolerance_pct': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 100 },
   'support.reopen_days': { default: 7, validate: v => typeof v === 'number' && v >= 0 && v <= 90 },
 };
 
