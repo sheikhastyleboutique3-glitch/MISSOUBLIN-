@@ -1,0 +1,20 @@
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
+import { fromAcceptLanguage, hasKey, t } from '../i18n/i18n';
+
+/** Uniform error body { statusCode, code, message }. The message is localized to the user's own language. */
+@Catch()
+export class I18nExceptionFilter implements ExceptionFilter {
+  private readonly log = new Logger('Errors');
+  catch(e: unknown, host: ArgumentsHost) {
+    const ctx = host.switchToHttp(); const req = ctx.getRequest(); const res = ctx.getResponse();
+    const lang = req.user?.language ?? fromAcceptLanguage(req.headers?.['accept-language']);
+    if (e instanceof HttpException) {
+      const status = e.getStatus(); const r = e.getResponse() as any;
+      const code: string = typeof r === 'object' && r?.code ? r.code : `http_${status}`;
+      const message = hasKey(`error.${code}`) ? t(`error.${code}`, lang) : (Array.isArray(r?.message) ? r.message.join('; ') : r?.message ?? e.message);
+      return res.status(status).json({ statusCode: status, code, message, ...(r?.permission ? { permission: r.permission } : {}) });
+    }
+    this.log.error((e as Error)?.stack ?? String(e));
+    res.status(500).json({ statusCode: 500, code: 'internal_error', message: t('error.internal_error', lang) });
+  }
+}

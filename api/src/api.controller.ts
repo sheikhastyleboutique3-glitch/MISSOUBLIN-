@@ -7,24 +7,39 @@ import { AuthzService } from './modules/identity/authz.service';
 import { OrgService } from './modules/org/org.service';
 import { ApprovalsService } from './modules/approvals/approvals.service';
 import { AuditService } from './modules/audit/audit.service';
+import { MfaService } from './modules/identity/mfa.service';
+import { SettingsService } from './modules/settings/settings.service';
+import { RateLimit } from './common/rate-limit';
 import * as D from './api.dto';
 
 @Controller('v1')
 export class ApiController {
   constructor(private auth: AuthService, private users: UsersService, private roles: RolesService, private org: OrgService,
-    private approvals: ApprovalsService, private audit: AuditService, private authz: AuthzService) {}
+    private approvals: ApprovalsService, private audit: AuditService, private authz: AuthzService,
+    private mfa: MfaService, private settings: SettingsService) {}
 
   @Public() @Get('/healthz') health() { return { status: 'ok' }; }
 
-  @Public() @Post('auth/login') @HttpCode(200)
+  @Public() @RateLimit('auth') @Post('auth/login') @HttpCode(200)
   login(@Body() b: D.LoginDto, @Ip() ip: string, @Headers('user-agent') ua?: string) { return this.auth.login(b.email, b.password, ip, ua); }
-  @Public() @Post('auth/refresh') @HttpCode(200)
+  @Public() @RateLimit('auth') @Post('auth/mfa') @HttpCode(200)
+  mfaLogin(@Body() b: D.MfaLoginDto, @Ip() ip: string, @Headers('user-agent') ua?: string) { return this.auth.completeMfa(b.mfaToken, b.code, ip, ua); }
+  @Public() @RateLimit('auth') @Post('auth/refresh') @HttpCode(200)
   refresh(@Body() b: D.RefreshDto, @Headers('user-agent') ua?: string) { return this.auth.refresh(b.refreshToken, ua); }
   @Public() @Post('auth/logout') @HttpCode(204)
   async logout(@Body() b: D.RefreshDto) { await this.auth.logout(b.refreshToken); }
 
   @Get('me') me(@CurrentUser() u: AuthUser) { return u; }
   @Patch('me/language') language(@CurrentUser() u: AuthUser, @Body() b: D.LanguageDto) { return this.users.setOwnLanguage(u, b.language); }
+
+  @Post('me/mfa/setup') mfaSetup(@CurrentUser() u: AuthUser) { return this.mfa.setup(u); }
+  @Post('me/mfa/enable') @HttpCode(200) mfaEnable(@CurrentUser() u: AuthUser, @Body() b: D.CodeDto) { return this.mfa.enable(u, b.code); }
+  @Post('me/mfa/disable') @HttpCode(204) async mfaDisable(@CurrentUser() u: AuthUser, @Body() b: D.DisableMfaDto) { await this.mfa.disable(u, b.password, b.code); }
+  @Post('users/:id/mfa-reset') @HttpCode(204)
+  async mfaReset(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ReasonDto) { await this.mfa.adminReset(u, id, b.reason); }
+
+  @Get('settings') getSettings(@CurrentUser() u: AuthUser) { return this.settings.getAll(u); }
+  @Patch('settings/:key') setSetting(@CurrentUser() u: AuthUser, @Param('key') key: string, @Body() b: D.SettingDto) { return this.settings.set(u, key, b.value, b.reason); }
 
   @Get('branches') branches(@CurrentUser() u: AuthUser) { return this.org.listBranches(u); }
   @Post('branches') createBranch(@CurrentUser() u: AuthUser, @Body() b: D.CreateBranchDto) { return this.org.createBranch(u, b); }

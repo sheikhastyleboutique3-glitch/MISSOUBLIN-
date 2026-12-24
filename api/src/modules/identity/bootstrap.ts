@@ -6,6 +6,9 @@ export async function syncPermissions(db: Db) {
   for (const [code, description] of Object.entries(PERMISSIONS)) {
     await db.query('insert into permissions(code, description) values ($1,$2) on conflict (code) do update set description = excluded.description', [code, description]);
   }
+  // The CEO role is defined as "every permission": newly added codes reach it automatically at startup.
+  await db.query(`insert into role_permissions(role_id, permission_code)
+                  select r.id, p.code from roles r cross join permissions p where r.code = 'ceo' on conflict do nothing`);
 }
 
 /** One-time setup of a company: HQ branch, default roles, approval policies and the first CEO user. */

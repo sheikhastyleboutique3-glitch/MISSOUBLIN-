@@ -19,5 +19,14 @@
   "lang.ar": "العربية",
   "lang.fr": "الفرنسية",
   "lang.en": "الإنجليزية",
-  "greeting": "مرحبا بيك، {name}"
+  "greeting": "مرحبا بيك، {name}",
+  "error.rate_limited": "بزاف الطلبات. استنى شوية وعاود.",
+  "error.invalid_mfa_code": "رمز التحقق غالط.",
+  "error.mfa_already_enabled": "التحقق بخطوتين راهو مفعّل.",
+  "error.mfa_not_started": "ابدا بإعداد التحقق بخطوتين الأول.",
+  "error.unknown_setting": "إعداد ما هوش معروف.",
+  "error.invalid_setting_value": "هاد القيمة ما تصلحش لهاد الإعداد.",
+  "error.internal_error": "صرا مشكل. عاود حاول.",
+  "error.approval_apply_failed": "تمت الموافقة بصح ما تنفذش التغيير. تسجل كفاشل.",
+  "error.approval_not_pending": "هاد الطلب تفصل فيه من قبل."
 }

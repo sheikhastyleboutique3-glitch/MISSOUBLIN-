@@ -11,10 +11,13 @@ async function main() {
   const secret = process.env.JWT_SECRET;
   if (!url) throw new Error('DATABASE_URL is required');
   if (!secret || secret.length < 32) throw new Error('JWT_SECRET (>= 32 chars) is required');
+  const enc = process.env.DATA_ENC_KEY;
+  if (!enc || enc.length < 32) throw new Error('DATA_ENC_KEY (>= 32 chars) is required');
   const db = PgDb.fromUrl(url);
   await migrate(db);
   await syncPermissions(db);
-  const app = configureApp(await NestFactory.create(AppModule.register(db, secret)));
+  const app = configureApp(await NestFactory.create(AppModule.register(db, secret, enc)));
+  if (process.env.TRUST_PROXY) (app.getHttpAdapter().getInstance() as any).set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : process.env.TRUST_PROXY);
   app.enableShutdownHooks();
   await app.listen(Number(process.env.PORT ?? 3000));
 }

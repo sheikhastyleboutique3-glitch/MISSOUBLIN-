@@ -9,6 +9,9 @@ export const PERMISSIONS: Record<string, string> = {
   'identity.users.suspend': 'Suspend/reactivate users',
   'identity.roles.request': 'Request a role assignment (needs approval)',
   'identity.roles.approve': 'Approve role assignments',
+  'identity.mfa.reset': 'Reset two-step verification for a user who lost their device',
+  'settings.read': 'View company settings',
+  'settings.manage': 'Change company settings',
   'audit.read': 'Read audit log',
   'approvals.read': 'View approval requests',
   'approvals.approve.l1': 'Approve at level 1',
@@ -24,5 +27,5 @@ export const DEFAULT_ROLES: Record<string, { name: string; permissions: string[]
   },
   hr: { name: 'HR', permissions: ['org.branches.read', 'org.departments.read', 'identity.users.read', 'identity.users.create', 'identity.roles.request'] },
   internal_auditor: { name: 'Internal auditor', permissions: ['org.branches.read', 'org.departments.read', 'identity.users.read', 'audit.read', 'approvals.read'] },
-  it_admin: { name: 'IT administrator', permissions: ['identity.users.read', 'identity.users.create', 'identity.users.suspend', 'identity.roles.request'] },
+  it_admin: { name: 'IT administrator', permissions: ['identity.mfa.reset', 'identity.users.read', 'identity.users.create', 'identity.users.suspend', 'identity.roles.request'] },
 };

@@ -1,6 +1,11 @@
-import { IsEmail, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { IsDefined, IsEmail, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 export class LoginDto { @IsEmail() email: string; @IsString() @MinLength(1) @MaxLength(200) password: string }
+export class MfaLoginDto { @IsString() @MinLength(10) mfaToken: string; @IsString() @MinLength(6) @MaxLength(20) code: string }
+export class CodeDto { @IsString() @MinLength(6) @MaxLength(20) code: string }
+export class DisableMfaDto { @IsString() @MaxLength(200) password: string; @IsString() @MinLength(6) @MaxLength(20) code: string }
+export class ReasonDto { @IsString() @MinLength(3) @MaxLength(500) reason: string }
+export class SettingDto { @IsDefined() value: unknown; @IsString() @MinLength(3) @MaxLength(500) reason: string }
 export class RefreshDto { @IsString() @MinLength(10) refreshToken: string }
 export class CreateBranchDto { @IsString() @MinLength(1) @MaxLength(20) code: string; @IsString() @MinLength(1) @MaxLength(120) name: string }
 export class CreateDepartmentDto { @IsString() @MinLength(1) @MaxLength(120) name: string; @IsOptional() @IsUUID() branchId?: string }

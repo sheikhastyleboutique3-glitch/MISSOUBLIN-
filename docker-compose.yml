@@ -14,6 +14,8 @@ services:
     environment:
       DATABASE_URL: postgres://missoublin:${DB_PASSWORD}@db:5432/missoublin
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ chars) in .env}
+      DATA_ENC_KEY: ${DATA_ENC_KEY:?set DATA_ENC_KEY (32+ chars, keep it safe: losing it makes MFA secrets unreadable) in .env}
+      TRUST_PROXY: ${TRUST_PROXY:-}
     ports: ["3000:3000"]
 volumes:
   dbdata:

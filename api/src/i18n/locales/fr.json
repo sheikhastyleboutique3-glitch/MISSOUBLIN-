@@ -19,5 +19,14 @@
   "lang.ar": "Arabe",
   "lang.fr": "Français",
   "lang.en": "Anglais",
-  "greeting": "Bienvenue, {name}"
+  "greeting": "Bienvenue, {name}",
+  "error.rate_limited": "Trop de requêtes. Veuillez patienter puis réessayer.",
+  "error.invalid_mfa_code": "Le code de vérification est incorrect.",
+  "error.mfa_already_enabled": "La vérification en deux étapes est déjà activée.",
+  "error.mfa_not_started": "Commencez d'abord la configuration en deux étapes.",
+  "error.unknown_setting": "Paramètre inconnu.",
+  "error.invalid_setting_value": "Cette valeur n'est pas valide pour ce paramètre.",
+  "error.internal_error": "Une erreur est survenue. Veuillez réessayer.",
+  "error.approval_apply_failed": "Approuvé, mais la modification n'a pas pu être appliquée. Elle est enregistrée comme échouée.",
+  "error.approval_not_pending": "Cette demande a déjà été traitée."
 }
