@@ -82,6 +82,18 @@ export class MerchantsService {
     });
   }
 
+  /** The commission is a commercial term set per merchant. It is never guessed: settlements and accounting wait until it is set. */
+  async setCommission(actor: AuthUser, merchantId: string, rate: number, reason: string) {
+    await this.authz.assert(actor.id, 'merchants.decide');
+    return this.db.tx(async q => {
+      const before = (await q.query('select id, commission_rate from merchants where id=$1 and company_id=$2 for update', [merchantId, actor.companyId])).rows[0];
+      if (!before) throw new NotFoundException({ code: 'merchant_not_found' });
+      await q.query('update merchants set commission_rate=$2 where id=$1', [merchantId, rate]);
+      await this.audit.log(q, { companyId: actor.companyId, actorId: actor.id, action: 'merchant.commission_set', entityType: 'merchant', entityId: merchantId, before: { rate: before.commission_rate }, after: { rate }, reason });
+      return { id: merchantId, commissionRate: rate };
+    });
+  }
+
   // ---- branches (merchant owners/managers) ----
   async addBranch(u: AuthUser, d: { name: string; wilaya: string; commune: string; street: string; lat?: number; lng?: number }) {
     const c = await this.context(u, { write: true });

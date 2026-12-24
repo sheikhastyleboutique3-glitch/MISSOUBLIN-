@@ -36,6 +36,8 @@ export const SETTING_DEFS: Record<string, Def> = {
   'hr.overtime_multiplier': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 5 },        // 0 = overtime is not paid until configured
   'hr.monthly_hours_divisor': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 400 },   // 0 = hourly rate not configured
   'payroll.variance_flag_pct': { default: 20, validate: v => typeof v === 'number' && v >= 0 && v <= 1000 },
+  // A cash difference above this amount is flagged for management attention (placeholder, to be set by finance).
+  'treasury.difference_flag_dzd': { default: 500, validate: v => typeof v === 'number' && v >= 0 && v <= 1e9 },
   'support.reopen_days': { default: 7, validate: v => typeof v === 'number' && v >= 0 && v <= 90 },
 };
 

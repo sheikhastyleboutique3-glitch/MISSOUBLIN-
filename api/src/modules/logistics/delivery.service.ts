@@ -4,6 +4,7 @@ import { AuditService } from '../audit/audit.service';
 import { AuthUser } from '../identity/auth.service';
 import { OrderStatusService } from '../orders/order-status.service';
 import { DriversService } from './drivers.service';
+import { FinanceOutboxService } from '../accounting/finance-outbox.service';
 
 const MAX_CODE_ATTEMPTS = 5;
 type Pos = { lat?: number; lng?: number };
@@ -12,7 +13,7 @@ type Pos = { lat?: number; lng?: number };
 @Injectable()
 export class DeliveryService {
   constructor(@Inject(DB) private readonly db: Db, private readonly drivers: DriversService,
-    private readonly status: OrderStatusService, private readonly audit: AuditService) {}
+    private readonly status: OrderStatusService, private readonly audit: AuditService, private readonly outbox: FinanceOutboxService) {}
 
   async list(u: AuthUser, history = false) {
     await this.drivers.self(u);
@@ -90,6 +91,7 @@ export class DeliveryService {
       if (!pay) throw new ConflictException({ code: 'payment_not_pending' });
       await q.query(`insert into payment_events(payment_id,from_status,to_status,actor_id) values ($1,'pending','collected',$2)`, [pay.id, u.id]);
       await q.query('insert into cod_collections(payment_id,order_id,driver_id,amount) values ($1,$2,$3,$4)', [pay.id, o.id, u.id, pay.amount]);
+      await this.outbox.enqueue(q, o.company_id, 'order_completed', o.id, { at: new Date().toISOString() }); // the accountant posts it; nothing is lost if accounts are not set up yet
       await this.status.apply(q, { ...o, status: 'delivered' }, 'completed', null, 'system');
       await q.query(`update delivery_assignments set status='delivered', completed_at=now() where id=$1`, [id]);
       await q.query(`update parcels set status='delivered' where id=$1`, [a.parcel_id]);

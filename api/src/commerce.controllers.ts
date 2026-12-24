@@ -84,6 +84,7 @@ export class AdminCommerceController {
   @Get('merchants') listMerchants(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.merchants.listForStaff(u, status); }
   @Post('merchants/:id/decision') @HttpCode(200)
   decide(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.MerchantDecisionDto) { return this.merchants.decide(u, id, b.status, b.reason, b.commissionRate); }
+  @Patch('merchants/:id/commission') commission(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.CommissionDto) { return this.merchants.setCommission(u, id, b.rate, b.reason); }
   @Get('orders') orderList(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.orders.listForStaff(u, status); }
   @Get('orders/:id') order(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.orders.getForStaff(u, id); }
   @Post('orders/:id/transition') @HttpCode(200)

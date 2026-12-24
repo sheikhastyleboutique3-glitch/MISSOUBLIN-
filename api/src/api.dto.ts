@@ -206,3 +206,23 @@ export class AdvanceDto2 { @IsUUID() employeeId: string; @IsNumber({ maxDecimalP
 export class RunDto { @Matches(DATE) periodStart: string }
 export class NoteDto2 { @IsOptional() @IsString() @MaxLength(500) note?: string }
 export class PayDto { @IsIn(['bank_transfer', 'cash', 'cheque']) method: string; @IsString() @MinLength(3) @MaxLength(100) reference: string; @Matches(DATE) paidOn: string }
+
+// ---- accounting and treasury ----
+export class AccountDto { @IsString() @MinLength(1) @MaxLength(20) code: string; @IsString() @MinLength(2) @MaxLength(150) name: string; @IsIn(['asset', 'liability', 'equity', 'revenue', 'expense']) type: string; @IsOptional() @IsUUID() parentId?: string; @IsOptional() @IsBoolean() allowPosting?: boolean }
+export class ActiveDto { @IsBoolean() active: boolean }
+export class MappingDto { @IsUUID() accountId: string }
+export class EntryLineDto { @IsUUID() accountId: string; @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) debit?: number; @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) credit?: number; @IsOptional() @IsString() @MaxLength(200) memo?: string }
+export class EntryDto { @Matches(DATE) date: string; @IsString() @MinLength(3) @MaxLength(300) memo: string; @ValidateNested({ each: true }) @Type(() => EntryLineDto) lines: EntryLineDto[] }
+export class ReverseDto { @Matches(DATE) date: string; @IsString() @MinLength(5) @MaxLength(300) reason: string }
+export class RegisterDto2 { @IsString() @MinLength(2) @MaxLength(80) name: string; @IsUUID() accountId: string; @IsOptional() @IsUUID() branchId?: string }
+export class BankDto { @IsString() @MinLength(2) @MaxLength(80) name: string; @IsUUID() accountId: string; @IsOptional() @IsString() @MaxLength(60) accountNumber?: string }
+export class MovementDto { @IsIn(['receipt', 'payment']) kind: 'receipt' | 'payment'; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @Max(1e9) amount: number; @IsString() @MinLength(3) @MaxLength(200) reason: string; @IsUUID() counterAccountId: string }
+export class CloseSessionDto { @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(1e10) counted: number }
+export class ReviewDto2 { @IsString() @MinLength(5) @MaxLength(300) note: string }
+export class HandoverDto { @IsUUID() driverId: string; @IsUUID() registerId: string; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(1e10) receivedAmount: number }
+export class BankTxRow { @Matches(DATE) date: string; @IsNumber({ maxDecimalPlaces: 2 }) amount: number; @IsString() @MinLength(1) @MaxLength(200) description: string; @IsOptional() @IsString() @MaxLength(100) reference?: string }
+export class BankImportDto { @ValidateNested({ each: true }) @Type(() => BankTxRow) rows: BankTxRow[] }
+export class MatchDto { @IsUUID() lineId: string }
+export class RefundPayDto { @IsIn(['company', 'merchant']) borneBy: 'company' | 'merchant'; @IsIn(['cash', 'bank']) method: 'cash' | 'bank'; @IsUUID() sourceAccountId: string; @IsOptional() @IsString() @MaxLength(100) reference?: string }
+
+export class CommissionDto { @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(100) rate: number; @IsString() @MinLength(3) @MaxLength(300) reason: string }

@@ -10,6 +10,7 @@ import { AuthUser } from '../identity/auth.service';
 import { AttendanceService } from '../hr/attendance.service';
 import { HrAccess } from '../hr/hr-access';
 import { NotificationsService } from '../notifications/notifications.service';
+import { FinanceOutboxService } from '../accounting/finance-outbox.service';
 import { SettingsService } from '../settings/settings.service';
 import { applyRules, RuleDef } from './rules.engine';
 
@@ -24,7 +25,7 @@ const mx = (...d: string[]) => d.reduce((a, b) => (a > b ? a : b)); const mn = (
 export class PayrollRunsService implements OnModuleInit {
   constructor(@Inject(DB) private readonly db: Db, @Inject('CIPHER') private readonly cipher: Cipher, private readonly authz: AuthzService, private readonly audit: AuditService,
     private readonly approvals: ApprovalsService, private readonly access: HrAccess, private readonly attendance: AttendanceService, private readonly settings: SettingsService,
-    private readonly notifications: NotificationsService) {}
+    private readonly notifications: NotificationsService, private readonly outbox: FinanceOutboxService) {}
 
   onModuleInit() {
     this.approvals.register(PAYROLL_RUN,
@@ -234,6 +235,7 @@ export class PayrollRunsService implements OnModuleInit {
       }
       const staff = (await q.query(`select e.user_id from payroll_items i join employees e on e.id=i.employee_id where i.run_id=$1 and e.user_id is not null`, [id])).rows;
       for (const s of staff) await this.notifications.notify(q, s.user_id, 'payslip_available', { period: String(run.period_start).slice(0, 7) });
+      await this.outbox.enqueue(q, u.companyId, 'payroll_paid', id, { at: `${d.paidOn}T12:00:00Z` });
       await this.event(q, id, 'paid', u.id, `${d.method} ${d.reference}`);
       await this.audit.log(q, { companyId: u.companyId, actorId: u.id, action: 'payroll.run.paid', entityType: 'payroll_run', entityId: id, after: { method: d.method, reference: d.reference, totalNet: run.total_net } });
       return { id, status: 'paid' };
