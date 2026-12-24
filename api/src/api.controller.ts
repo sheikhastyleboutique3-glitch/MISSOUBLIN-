@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, HttpCode, Ip, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, HttpCode, Ip, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { CurrentUser, Public } from './common/auth.guard';
 import { AuthService, AuthUser } from './modules/identity/auth.service';
 import { UsersService } from './modules/identity/users.service';
@@ -21,7 +21,7 @@ export class ApiController {
   @Public() @Get('/healthz') health() { return { status: 'ok' }; }
 
   @Public() @RateLimit('auth') @Post('auth/login') @HttpCode(200)
-  login(@Body() b: D.LoginDto, @Ip() ip: string, @Headers('user-agent') ua?: string) { return this.auth.login(b.email, b.password, ip, ua); }
+  login(@Body() b: D.LoginDto, @Ip() ip: string, @Headers('user-agent') ua?: string) { { const id = b.identifier ?? b.email; if (!id) throw new BadRequestException({ code: 'missing_identifier' }); return this.auth.login(id, b.password, ip, ua); } }
   @Public() @RateLimit('auth') @Post('auth/mfa') @HttpCode(200)
   mfaLogin(@Body() b: D.MfaLoginDto, @Ip() ip: string, @Headers('user-agent') ua?: string) { return this.auth.completeMfa(b.mfaToken, b.code, ip, ua); }
   @Public() @RateLimit('auth') @Post('auth/refresh') @HttpCode(200)

@@ -14,23 +14,32 @@ import { SettingsService } from './modules/settings/settings.service';
 import { Cipher } from './common/crypto';
 import { DEFAULT_RATES, RateConfig, RateLimitGuard } from './common/rate-limit';
 import { I18nExceptionFilter } from './common/i18n.filter';
+import { CustomersService } from './modules/customers/customers.service';
+import { MerchantsService } from './modules/merchants/merchants.service';
+import { CatalogService } from './modules/catalog/catalog.service';
+import { CartService } from './modules/orders/cart.service';
+import { OrdersService } from './modules/orders/orders.service';
+import { SMS, SmsPort, UnconfiguredSms } from './modules/messaging/sms.port';
+import { ShopController, MerchantPortalController, AdminCommerceController } from './commerce.controllers';
 import { ApprovalsService } from './modules/approvals/approvals.service';
 
 @Module({})
 export class AppModule {
-  static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES): DynamicModule {
+  static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms()): DynamicModule {
     return {
       module: AppModule,
-      controllers: [ApiController],
+      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController],
       providers: [
         { provide: DB, useValue: db },
         { provide: 'JWT_SECRET', useValue: jwtSecret },
+        { provide: SMS, useValue: sms },
         { provide: 'CIPHER', useValue: new Cipher(encKey) },
         { provide: 'RATE_CONFIG', useValue: rates },
         { provide: APP_GUARD, useClass: RateLimitGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
         AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, SettingsService,
+        CustomersService, MerchantsService, CatalogService, CartService, OrdersService,
       ],
     };
   }
