@@ -18,5 +18,12 @@ for (const [l, d] of Object.entries(data)) {
   }
   for (const k of Object.keys(d)) if (!(k in base)) problems.push(`${l}: extra key ${k}`);
 }
+// Every error code used in the source must have an `error.<code>` message (in all languages via the parity check above).
+import { readdirSync as rd, statSync } from 'node:fs';
+const srcDir = join(dir, '..', '..');
+const walk = d => rd(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.ts') ? [p] : []; });
+const used = new Set();
+for (const f of walk(srcDir)) for (const m of readFileSync(f, 'utf8').matchAll(/code: '([a-z_]+)'/g)) used.add(m[1]);
+for (const c of used) if (!(`error.${c}` in base)) problems.push(`error code without translation: ${c}`);
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 console.log(`i18n OK: ${REQUIRED.length} languages x ${Object.keys(base).length} keys`);

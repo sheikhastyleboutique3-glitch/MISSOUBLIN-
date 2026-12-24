@@ -2,6 +2,7 @@ import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 import { Db, DB } from '../../db/db';
 import { MfaService } from './mfa.service';
+import { normalizePhone } from '../../common/phone';
 import { hashPassword, newToken, sha256, verifyPassword } from '../../common/password';
 
 export const MAX_FAILED_ATTEMPTS = 5;
@@ -9,7 +10,7 @@ export const LOCK_MINUTES = 15;
 const ACCESS_TTL_S = 15 * 60;
 const REFRESH_TTL_DAYS = 30;
 
-export interface AuthUser { id: string; companyId: string; language: string }
+export interface AuthUser { id: string; companyId: string; language: string; type: 'staff' | 'customer' | 'merchant' | 'driver' }
 export interface Tokens { accessToken: string; refreshToken: string; expiresIn: number }
 export interface MfaChallenge { mfaRequired: true; mfaToken: string }
 const MFA_TTL_S = 5 * 60;
@@ -41,7 +42,8 @@ export class AuthService {
 
   async login(emailRaw: string, password: string, ip?: string, ua?: string): Promise<Tokens | MfaChallenge> {
     const email = emailRaw.trim().toLowerCase();
-    const r = await this.db.query('select * from users where email = $1', [email]);
+    const phone = normalizePhone(emailRaw);
+    const r = await this.db.query('select * from users where email = $1 or ($2::text is not null and phone = $2)', [email, phone]);
     const u = r.rows[0];
     if (!u) { await hashPassword(password); await this.event(null, email, 'login_unknown', ip); this.bad(); }
     if (u.locked_until && new Date(u.locked_until) > new Date()) { await this.event(u.id, email, 'login_locked', ip); this.bad(); }
@@ -108,9 +110,9 @@ export class AuthService {
     let p: jwt.JwtPayload;
     try { p = jwt.verify(token, this.secret, { algorithms: ['HS256'] }) as jwt.JwtPayload; } catch { this.bad(); }
     if (p.purpose) this.bad(); // challenge tokens are never valid as access tokens
-    const r = await this.db.query('select id, company_id, preferred_language, status from users where id = $1', [p.sub]);
+    const r = await this.db.query('select id, company_id, preferred_language, status, user_type from users where id = $1', [p.sub]);
     const u = r.rows[0];
     if (!u || u.status !== 'active') this.bad();
-    return { id: u.id, companyId: u.company_id, language: u.preferred_language };
+    return { id: u.id, companyId: u.company_id, language: u.preferred_language, type: u.user_type };
   }
 }

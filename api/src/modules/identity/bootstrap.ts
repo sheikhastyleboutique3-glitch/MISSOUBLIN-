@@ -1,5 +1,6 @@
 import { Db } from '../../db/db';
 import { hashPassword } from '../../common/password';
+import { seedOrderTransitions } from '../orders/orders.service';
 import { DEFAULT_ROLES, PERMISSIONS } from '../../common/permissions';
 
 export async function syncPermissions(db: Db) {
@@ -28,6 +29,7 @@ export async function bootstrapCompany(db: Db, o: { companyName: string; hqName?
     }
     // Role assignments need one approver with identity.roles.approve (level 1).
     await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,'role_assignment',1,'identity.roles.approve',null)`, [c.id]);
+    await seedOrderTransitions(q, c.id);
     const u = (await q.query(
       'insert into users(company_id, email, full_name, password_hash) values ($1,$2,$3,$4) returning id',
       [c.id, o.ownerEmail.trim().toLowerCase(), o.ownerName, hash])).rows[0];

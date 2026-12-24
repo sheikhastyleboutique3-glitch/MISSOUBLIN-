@@ -12,6 +12,10 @@ export const SETTING_DEFS: Record<string, Def> = {
   'company.timezone': { default: 'Africa/Algiers', validate: isTz },
   'company.default_language': { default: 'dz', validate: v => ['dz', 'ar', 'fr', 'en'].includes(v as string) },
   'security.mfa_required_for_admins': { default: false, validate: v => typeof v === 'boolean' },
+  'orders.delivery_fee_dzd': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 100000 },
+  'orders.min_order_dzd': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 10000000 },
+  // Statutory VAT is NOT assumed. Keep 0 until the accountant confirms the applicable rate.
+  'orders.tax_rate_percent': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 100 },
   'approvals.refund_l1_limit': { default: 5000, validate: v => typeof v === 'number' && v >= 0 && v <= 1e9 },
 };
 
@@ -26,6 +30,12 @@ export class SettingsService {
     for (const [k, d] of Object.entries(SETTING_DEFS)) out[k] = d.default;
     for (const r of rows) if (r.key in out) out[r.key] = r.value;
     return out;
+  }
+
+  /** Reads one setting inside the caller's transaction (falls back to the declared default). */
+  async getValue<T = unknown>(q: import('../../db/db').Queryable, companyId: string, key: string): Promise<T> {
+    const r = (await q.query('select value from settings where company_id=$1 and key=$2', [companyId, key])).rows[0];
+    return (r ? r.value : SETTING_DEFS[key].default) as T;
   }
 
   async set(actor: AuthUser, key: string, value: unknown, reason: string) {

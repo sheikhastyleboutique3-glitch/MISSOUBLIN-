@@ -6,6 +6,7 @@ import { Db, Queryable } from '../src/db/db';
 import { migrate } from '../src/db/migrate';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/setup';
+import { MemorySms } from '../src/modules/messaging/sms.port';
 import { bootstrapCompany } from '../src/modules/identity/bootstrap';
 
 export class PGliteDb implements Db {
@@ -25,13 +26,14 @@ export const PW = 'correct-horse-battery';
 export const ENC = 'test-enc-key-test-enc-key-test-enc-key-1';
 const HIGH = { default: { limit: 100000, windowMs: 60000 }, auth: { limit: 100000, windowMs: 60000 } };
 export async function setup(rates: any = HIGH) {
+  const sms = new MemorySms();
   const db = new PGliteDb(new PGlite());
   await migrate(db);
   const boot = await bootstrapCompany(db, { companyName: 'Test Co', ownerEmail: 'ceo@test.dz', ownerName: 'CEO', ownerPassword: PW });
-  const mod = await Test.createTestingModule({ imports: [AppModule.register(db, SECRET, ENC, rates)] }).compile();
+  const mod = await Test.createTestingModule({ imports: [AppModule.register(db, SECRET, ENC, rates, sms)] }).compile();
   const app: INestApplication = configureApp(mod.createNestApplication());
   await app.init();
-  return { db, app, boot, get: <T>(c: new (...a: any[]) => T) => app.get(c) };
+  return { db, app, boot, sms, get: <T>(c: new (...a: any[]) => T) => app.get(c) };
 }
 
 /** Inserts a user directly (test-only shortcut) and optionally gives a role at a scope. */
