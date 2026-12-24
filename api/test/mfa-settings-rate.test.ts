@@ -121,7 +121,7 @@ describe('settings', () => {
     const p = (tk: string, k: string, v: unknown) => http().patch(`/v1/settings/${k}`).set('Authorization', `Bearer ${tk}`).send({ value: v, reason: 'testing' });
     expect((await p(ceo, 'nope.key', 1)).status).toBe(400);
     expect((await p(ceo, 'company.timezone', 'Mars/Base')).status).toBe(400);
-    expect((await p(ceo, 'approvals.refund_l1_limit', -5)).status).toBe(400);
+    expect((await p(ceo, 'orders.min_order_dzd', -5)).status).toBe(400);
     expect((await p(hr, 'company.timezone', 'Africa/Algiers')).status).toBe(403);
     expect((await http().get('/v1/settings').set('Authorization', `Bearer ${hr}`)).status).toBe(403);
   });

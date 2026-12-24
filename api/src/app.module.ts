@@ -32,6 +32,10 @@ import { StockEngine } from './modules/inventory/stock.engine';
 import { InventoryService } from './modules/inventory/inventory.service';
 import { AdjustmentsService } from './modules/inventory/adjustments.service';
 import { InventoryController } from './inventory.controller';
+import { NotificationsService } from './modules/notifications/notifications.service';
+import { TicketsService } from './modules/support/tickets.service';
+import { CrmService } from './modules/crm/crm.service';
+import { ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController } from './support.controllers';
 import { ApprovalsService } from './modules/approvals/approvals.service';
 
 @Module({})
@@ -39,7 +43,7 @@ export class AppModule {
   static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms()): DynamicModule {
     return {
       module: AppModule,
-      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController],
+      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController],
       providers: [
         { provide: DB, useValue: db },
         { provide: 'JWT_SECRET', useValue: jwtSecret },
@@ -50,7 +54,7 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
         AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, SettingsService,
-        StockEngine, InventoryService, AdjustmentsService,
+        NotificationsService, TicketsService, CrmService, StockEngine, InventoryService, AdjustmentsService,
         OrderStatusService, DriversService, DispatchService, DeliveryService, TrackingService, FleetService,
         CustomersService, MerchantsService, CatalogService, CartService, OrdersService,
       ],
