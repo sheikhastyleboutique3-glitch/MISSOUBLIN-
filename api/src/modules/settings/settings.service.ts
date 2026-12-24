@@ -27,6 +27,10 @@ export const SETTING_DEFS: Record<string, Def> = {
   'crm.vip_orders': { default: 10, validate: v => typeof v === 'number' && v >= 1 && v <= 10000 },
   'crm.high_value_dzd': { default: 50000, validate: v => typeof v === 'number' && v >= 0 && v <= 1e9 },
   'crm.complaints_threshold': { default: 3, validate: v => typeof v === 'number' && v >= 1 && v <= 100 },
+  // HR policy. Defaults are placeholders to be confirmed by management and HR; none is a legal requirement claimed by the system.
+  'hr.late_grace_min': { default: 10, validate: v => typeof v === 'number' && v >= 0 && v <= 120 },
+  'hr.weekend_days': { default: [5, 6], validate: v => Array.isArray(v) && v.every(d => Number.isInteger(d) && d >= 0 && d <= 6) },
+  'hr.max_correction_days': { default: 14, validate: v => typeof v === 'number' && v >= 0 && v <= 90 },
   'support.reopen_days': { default: 7, validate: v => typeof v === 'number' && v >= 0 && v <= 90 },
 };
 

@@ -1,4 +1,8 @@
-import { Pool } from 'pg';
+import { Pool, types as pgTypes } from 'pg';
+
+/** DATE columns come back as 'YYYY-MM-DD' strings, never JS Dates: a Date would shift by the server's time zone. */
+const DATE_OID = 1082;
+const typeParsers = { getTypeParser: ((oid: number, fmt?: any) => (oid === DATE_OID ? (v: string) => v : pgTypes.getTypeParser(oid, fmt))) as any };
 
 export interface Result<T = any> { rows: T[]; rowCount: number }
 export interface Queryable {
@@ -13,7 +17,7 @@ export const DB = Symbol('DB');
 
 export class PgDb implements Db {
   constructor(private readonly pool: Pool) {}
-  static fromUrl(url: string) { return new PgDb(new Pool({ connectionString: url })); }
+  static fromUrl(url: string) { return new PgDb(new Pool({ connectionString: url, types: typeParsers as any })); }
   async query<T>(text: string, params?: unknown[]): Promise<Result<T>> {
     const r = await this.pool.query(text, params as any[]);
     return { rows: r.rows, rowCount: r.rowCount ?? 0 };

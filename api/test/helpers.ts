@@ -27,7 +27,7 @@ export const ENC = 'test-enc-key-test-enc-key-test-enc-key-1';
 const HIGH = { default: { limit: 100000, windowMs: 60000 }, auth: { limit: 100000, windowMs: 60000 } };
 export async function setup(rates: any = HIGH) {
   const sms = new MemorySms();
-  const db = new PGliteDb(new PGlite());
+  const db = new PGliteDb(new PGlite({ parsers: { 1082: (v: string) => v } }));
   await migrate(db);
   const boot = await bootstrapCompany(db, { companyName: 'Test Co', ownerEmail: 'ceo@test.dz', ownerName: 'CEO', ownerPassword: PW });
   const mod = await Test.createTestingModule({ imports: [AppModule.register(db, SECRET, ENC, rates, sms)] }).compile();
