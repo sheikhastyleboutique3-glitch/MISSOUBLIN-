@@ -48,6 +48,10 @@ export async function bootstrapCompany(db: Db, o: { companyName: string; hqName?
     for (const [type, perm] of [['payroll_run', 'payroll.approve'], ['payroll_adjustment', 'payroll.adjustments.approve'], ['employee_advance', 'payroll.advances.approve']]) {
       await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,$2,1,$3,null)`, [c.id, type, perm]);
     }
+    // Settlement approvals: proposals, one level each. Management can add levels or amount limits as policy data.
+    for (const [type, perm] of [['merchant_settlement', 'settlements.approve'], ['driver_settlement', 'settlements.approve'], ['merchant_adjustment', 'settlements.adjust.approve'], ['driver_adjustment', 'settlements.adjust.approve']]) {
+      await q.query(`insert into approval_policies(company_id, type, level, required_permission, up_to_amount) values ($1,$2,1,$3,null)`, [c.id, type, perm]);
+    }
     const u = (await q.query(
       'insert into users(company_id, email, full_name, password_hash) values ($1,$2,$3,$4) returning id',
       [c.id, o.ownerEmail.trim().toLowerCase(), o.ownerName, hash])).rows[0];

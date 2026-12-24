@@ -9,7 +9,7 @@ import { JournalService, LineIn } from './journal.service';
 export const MAPPING_KEYS = [
   'cash_with_drivers', 'merchant_payable', 'commission_revenue', 'delivery_revenue', 'tax_payable', 'cash_over_short', 'refund_expense',
   'salary_expense', 'employer_charges_expense', 'employer_charges_payable', 'payroll_withholdings_payable', 'advances_receivable', 'payroll_bank', 'payroll_cash',
-  'driver_payable', 'driver_cost_expense', 'inventory_asset', 'goods_received_not_invoiced', 'supplier_payable', 'input_tax_receivable',
+  'driver_cost_expense', 'driver_deduction_recovery', 'inventory_asset', 'goods_received_not_invoiced', 'supplier_payable', 'input_tax_receivable',
 ] as const;
 const dup = (e: any) => e.code === '23505' || String(e.message).includes('unique');
 const NORMAL_DEBIT = new Set(['asset', 'expense']);

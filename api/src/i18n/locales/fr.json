@@ -301,5 +301,14 @@
   "error.commission_not_set": "Le taux de commission du commerçant n'est pas défini.",
   "error.discount_accounting_not_defined": "La comptabilisation des remises n'est pas encore définie.",
   "notify.refund_paid": "Votre remboursement de {amount} DA pour la commande {order} a été payé.",
-  "error.invalid_line": "Une ligne ne peut pas être à la fois au débit et au crédit, ni vide."
+  "error.invalid_line": "Une ligne ne peut pas être à la fois au débit et au crédit, ni vide.",
+  "error.settlement_not_found": "Règlement introuvable.",
+  "error.settlement_open": "Cette partie a déjà un règlement en cours.",
+  "error.nothing_payable": "Rien à payer : le solde est nul ou négatif et sera reporté.",
+  "error.settlement_not_draft": "Seul un règlement en brouillon peut être soumis.",
+  "error.settlement_locked": "Ce règlement ne peut plus être annulé.",
+  "error.settlement_not_approved": "Le règlement doit être approuvé avant d'être payé.",
+  "error.deduction_basis_required": "Une retenue doit citer la base contractuelle qui l'autorise.",
+  "notify.settlement_paid": "Votre règlement de {amount} DA a été payé.",
+  "notify.earnings_paid": "Vos gains de {amount} DA ont été payés."
 }

@@ -301,5 +301,14 @@
   "error.commission_not_set": "نسبة عمولة التاجر ما هيش محددة.",
   "error.discount_accounting_not_defined": "المعالجة المحاسبية للتخفيضات ما هيش محددة.",
   "notify.refund_paid": "تخلص الاسترجاع تاعك {amount} دج للطلب {order}.",
-  "error.invalid_line": "السطر ما يقدرش يكون مدين ودائن في نفس الوقت، ولا يكون خاوي."
+  "error.invalid_line": "السطر ما يقدرش يكون مدين ودائن في نفس الوقت، ولا يكون خاوي.",
+  "error.settlement_not_found": "التسوية ما لقيناهاش.",
+  "error.settlement_open": "هاد الطرف عندو تسوية مفتوحة.",
+  "error.nothing_payable": "ما كاين والو يتخلص: الرصيد صفر ولا سالب ويتنقل.",
+  "error.settlement_not_draft": "غير التسوية لي مسودة تتبعت.",
+  "error.settlement_locked": "هاد التسوية ما بقاتش تنلغى.",
+  "error.settlement_not_approved": "لازم التسوية تتعتمد قبل ما تتخلص.",
+  "error.deduction_basis_required": "الخصم لازم يذكر الأساس التعاقدي لي يسمحلو.",
+  "notify.settlement_paid": "تخلصت التسوية تاعك {amount} دج.",
+  "notify.earnings_paid": "تخلصت أرباحك {amount} دج."
 }
