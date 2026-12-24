@@ -12,7 +12,9 @@ export class I18nExceptionFilter implements ExceptionFilter {
       const status = e.getStatus(); const r = e.getResponse() as any;
       const code: string = typeof r === 'object' && r?.code ? r.code : `http_${status}`;
       const message = hasKey(`error.${code}`) ? t(`error.${code}`, lang) : (Array.isArray(r?.message) ? r.message.join('; ') : r?.message ?? e.message);
-      return res.status(status).json({ statusCode: status, code, message, ...(r?.permission ? { permission: r.permission } : {}) });
+      // Extra facts a client needs (amounts, lists of problems) travel in `details`; the localized `message` stays human-readable.
+      const { code: _c, message: _m, statusCode: _s, ...rest } = typeof r === 'object' && r ? r : ({} as Record<string, unknown>); void _c; void _m; void _s;
+      return res.status(status).json({ statusCode: status, code, message, ...(Object.keys(rest).length ? { details: rest } : {}), ...(r?.permission ? { permission: r.permission } : {}) });
     }
     this.log.error((e as Error)?.stack ?? String(e));
     res.status(500).json({ statusCode: 500, code: 'internal_error', message: t('error.internal_error', lang) });

@@ -301,5 +301,14 @@
   "error.commission_not_set": "The merchant commission rate is not set.",
   "error.discount_accounting_not_defined": "Accounting for discounts is not defined yet.",
   "notify.refund_paid": "Your refund of {amount} DZD for order {order} was paid.",
-  "error.invalid_line": "One line cannot be both a debit and a credit, and it cannot be empty."
+  "error.invalid_line": "One line cannot be both a debit and a credit, and it cannot be empty.",
+  "error.settlement_not_found": "Settlement not found.",
+  "error.settlement_open": "This party already has an open settlement.",
+  "error.nothing_payable": "There is nothing to pay: the balance is zero or negative and is carried forward.",
+  "error.settlement_not_draft": "Only a draft settlement can be submitted.",
+  "error.settlement_locked": "This settlement can no longer be cancelled.",
+  "error.settlement_not_approved": "The settlement must be approved before it is paid.",
+  "error.deduction_basis_required": "A deduction must cite the contractual basis that authorizes it.",
+  "notify.settlement_paid": "Your settlement of {amount} DZD was paid.",
+  "notify.earnings_paid": "Your earnings of {amount} DZD were paid."
 }

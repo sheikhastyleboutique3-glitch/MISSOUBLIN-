@@ -301,5 +301,14 @@
   "error.commission_not_set": "نسبة عمولة التاجر غير محددة.",
   "error.discount_accounting_not_defined": "المعالجة المحاسبية للخصومات غير محددة بعد.",
   "notify.refund_paid": "تم دفع استردادك بمبلغ {amount} دج للطلب {order}.",
-  "error.invalid_line": "لا يمكن أن يكون السطر مديناً ودائناً معاً، ولا أن يكون فارغاً."
+  "error.invalid_line": "لا يمكن أن يكون السطر مديناً ودائناً معاً، ولا أن يكون فارغاً.",
+  "error.settlement_not_found": "التسوية غير موجودة.",
+  "error.settlement_open": "لدى هذا الطرف تسوية مفتوحة بالفعل.",
+  "error.nothing_payable": "لا يوجد ما يُدفع: الرصيد صفر أو سالب ويُرحَّل.",
+  "error.settlement_not_draft": "لا يمكن إرسال إلا التسوية في حالة المسودة.",
+  "error.settlement_locked": "لم يعد بالإمكان إلغاء هذه التسوية.",
+  "error.settlement_not_approved": "يجب اعتماد التسوية قبل دفعها.",
+  "error.deduction_basis_required": "يجب أن يذكر الخصم الأساس التعاقدي الذي يجيزه.",
+  "notify.settlement_paid": "تم دفع تسويتك بمبلغ {amount} دج.",
+  "notify.earnings_paid": "تم دفع أرباحك بمبلغ {amount} دج."
 }

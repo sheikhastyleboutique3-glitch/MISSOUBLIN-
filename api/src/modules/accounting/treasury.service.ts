@@ -49,6 +49,24 @@ export class TreasuryService {
     });
   }
 
+  /**
+   * Checks that money can leave `accountId` by `method`: a till needs an open session and enough cash; a bank account just has to exist.
+   * Returns the session to record the cash movement in (or null for bank).
+   */
+  async resolvePaymentSource(q: Queryable, companyId: string, accountId: string, method: 'cash' | 'bank', cents: number): Promise<string | null> {
+    const reg = (await q.query('select id from cash_registers where account_id=$1 and company_id=$2 and active', [accountId, companyId])).rows[0];
+    const bank = (await q.query('select id from bank_accounts where account_id=$1 and company_id=$2 and active', [accountId, companyId])).rows[0];
+    if ((method === 'cash' && !reg) || (method === 'bank' && !bank)) throw new BadRequestException({ code: 'wrong_payment_source' });
+    if (!reg) return null;
+    const sessionId = (await q.query(`select id from cash_sessions where register_id=$1 and status='open' for update`, [reg.id])).rows[0]?.id ?? null;
+    if (!sessionId) throw new ConflictException({ code: 'no_open_session' });
+    if ((await this.journal.balanceCents(q, accountId)) < cents) throw new ConflictException({ code: 'insufficient_cash' });
+    return sessionId;
+  }
+  async recordCashPayment(q: Queryable, sessionId: string | null, cents: number, reason: string, entryId: string, userId: string) {
+    if (sessionId) await q.query(`insert into cash_movements(session_id,kind,amount,reason,entry_id,created_by) values ($1,'payment',$2,$3,$4,$5)`, [sessionId, fromCents(cents), reason, entryId, userId]);
+  }
+
   // ---------- cash sessions ----------
   private async register(q: Queryable, u: AuthUser, id: string, perm: string) {
     const r = (await q.query('select * from cash_registers where id=$1 and company_id=$2 and active', [id, u.companyId])).rows[0];

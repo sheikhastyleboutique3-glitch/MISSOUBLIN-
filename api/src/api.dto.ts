@@ -226,3 +226,9 @@ export class MatchDto { @IsUUID() lineId: string }
 export class RefundPayDto { @IsIn(['company', 'merchant']) borneBy: 'company' | 'merchant'; @IsIn(['cash', 'bank']) method: 'cash' | 'bank'; @IsUUID() sourceAccountId: string; @IsOptional() @IsString() @MaxLength(100) reference?: string }
 
 export class CommissionDto { @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(100) rate: number; @IsString() @MinLength(3) @MaxLength(300) reason: string }
+
+// ---- settlements ----
+export class SettlementDto { @IsUUID() partyId: string; @Matches(DATE) upTo: string }
+export class MerchantAdjustmentDto { @IsUUID() merchantId: string; @IsIn(['credit', 'debit', 'fee']) kind: 'credit' | 'debit' | 'fee'; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @Max(1e9) amount: number; @IsString() @MinLength(5) @MaxLength(300) reason: string; @IsUUID() counterAccountId: string }
+export class DriverAdjustmentDto { @IsUUID() driverId: string; @IsIn(['bonus', 'deduction']) kind: 'bonus' | 'deduction'; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @Max(1e9) amount: number; @IsString() @MinLength(5) @MaxLength(300) reason: string; @IsOptional() @IsString() @MaxLength(200) authorizationRef?: string }
+export class SettlementPayDto { @IsIn(['cash', 'bank']) method: 'cash' | 'bank'; @IsUUID() sourceAccountId: string; @IsString() @MinLength(3) @MaxLength(100) reference: string }
