@@ -21,6 +21,13 @@ import { CartService } from './modules/orders/cart.service';
 import { OrdersService } from './modules/orders/orders.service';
 import { SMS, SmsPort, UnconfiguredSms } from './modules/messaging/sms.port';
 import { ShopController, MerchantPortalController, AdminCommerceController } from './commerce.controllers';
+import { OrderStatusService } from './modules/orders/order-status.service';
+import { DriversService } from './modules/logistics/drivers.service';
+import { DispatchService } from './modules/logistics/dispatch.service';
+import { DeliveryService } from './modules/logistics/delivery.service';
+import { TrackingService } from './modules/logistics/tracking.service';
+import { FleetService } from './modules/logistics/fleet.service';
+import { DriverController, TrackingController, AdminLogisticsController } from './logistics.controllers';
 import { ApprovalsService } from './modules/approvals/approvals.service';
 
 @Module({})
@@ -28,7 +35,7 @@ export class AppModule {
   static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms()): DynamicModule {
     return {
       module: AppModule,
-      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController],
+      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController],
       providers: [
         { provide: DB, useValue: db },
         { provide: 'JWT_SECRET', useValue: jwtSecret },
@@ -39,6 +46,7 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
         AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, SettingsService,
+        OrderStatusService, DriversService, DispatchService, DeliveryService, TrackingService, FleetService,
         CustomersService, MerchantsService, CatalogService, CartService, OrdersService,
       ],
     };

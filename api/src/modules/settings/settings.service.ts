@@ -16,6 +16,10 @@ export const SETTING_DEFS: Record<string, Def> = {
   'orders.min_order_dzd': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 10000000 },
   // Statutory VAT is NOT assumed. Keep 0 until the accountant confirms the applicable rate.
   'orders.tax_rate_percent': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 100 },
+  // Driver pay rules are management policy: 0 until decided. The fee is snapshotted on each assignment.
+  'logistics.driver_fee_dzd': { default: 0, validate: v => typeof v === 'number' && v >= 0 && v <= 100000 },
+  'logistics.pickup_delay_min': { default: 30, validate: v => typeof v === 'number' && v >= 1 && v <= 1440 },
+  'logistics.delivery_delay_min': { default: 60, validate: v => typeof v === 'number' && v >= 1 && v <= 1440 },
   'approvals.refund_l1_limit': { default: 5000, validate: v => typeof v === 'number' && v >= 0 && v <= 1e9 },
 };
 

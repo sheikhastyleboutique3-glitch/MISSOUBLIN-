@@ -75,6 +75,8 @@ export class CatalogService {
     const [limit, offset] = page(f.limit, f.offset);
     return (await this.db.query(
       `select m.id, m.name, c.code as category_code, c.names as category_names,
+              (select round(avg(r.rating),1)::float from order_reviews r where r.merchant_id=m.id) as avg_rating,
+              (select count(*)::int from order_reviews r where r.merchant_id=m.id) as review_count,
               (select json_agg(json_build_object('id',b.id,'name',b.name,'wilaya',b.wilaya,'commune',b.commune,'accepting',b.accepting_orders))
                  from merchant_branches b where b.merchant_id=m.id and b.active) as branches
          from merchants m left join categories c on c.id = m.category_id
