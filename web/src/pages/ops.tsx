@@ -142,6 +142,9 @@ export const customersConfig: ResourceConfig = {
   filters: [{ name: 'segment', label: 'crm.segment', options: opts('seg.', SEGMENTS) }], search: { name: 'q', label: 'f.search' },
   columns: [{ key: 'full_name', label: 'f.name' }, { key: 'phone', label: 'f.phone', ltr: true }, { key: 'completed_orders', label: 'crm.orders', fmt: 'number' }, { key: 'total_spent', label: 'crm.spent', fmt: 'money' }, { key: 'last_order_at', label: 'crm.last_order', fmt: 'datetime' }, { key: 'segments', label: 'crm.segment', get: r => (r.segments ?? []).join(' · ') || null }],
   detail: row => <CustomerDetail id={row.id} />,
+  actions: [{ key: 'points', label: 'crm.adjust_points', perm: ['promotions.manage'], method: 'POST', path: () => '/admin/promotions/loyalty/adjust', done: 'crm.points_adjusted',
+    fields: [{ name: 'points', label: 'crm.points', type: 'number', required: true, min: -10000000, max: 10000000, hint: 'crm.points_hint' }, { name: 'note', label: 'f.reason', type: 'text', required: true, minLength: 5, maxLength: 300 }],
+    body: (v, r) => ({ customerId: r.id, points: Math.trunc(Number(v.points)), note: String(v.note ?? '').trim() }) }],
 };
 
 // ---------------- dispatch (board, not a plain list) ----------------

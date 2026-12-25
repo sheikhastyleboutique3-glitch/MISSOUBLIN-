@@ -96,7 +96,7 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
   const load = useCallback(async () => { setError(null); try { const d = await api('GET', path); setRows(config.pick ? config.pick(d) : d); } catch (e) { setError(e); } }, [path, config]);
   useEffect(() => { load(); }, [load]);
   const done = async (m: string) => { setOpen(null); setMsg(m); await load(); };
-  const allowed = (perm?: string[]) => !perm || can(...perm);
+  const allowed = (perm?: string[]) => !perm || perm.length === 0 || can(...perm); // an empty list means any signed-in staff member (the server still decides)
   const actions = (row: any) => (config.actions ?? []).filter(a => allowed(a.perm) && (!a.when || a.when(row, { id: profile?.id ?? '' })));
 
   // a plain function, not a component: a component defined here would be new on every render and wipe the forms inside it

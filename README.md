@@ -94,7 +94,7 @@ MISSOUBLIN keeps all of them in **one system with one set of rules**:
 | Back-end modules (Phases 0 to 9) | ✅ Implemented and tested at API level. Per-module honest labels are in [`docs/module-status.md`](docs/module-status.md). |
 | Business scenarios A to E (order, payroll, procurement, complaint, reconciliation) | 🟡 Each runs as one automated chain at API level. None is marked "passed", because there is no UI. |
 | Real PostgreSQL, real server, Docker image, backup and restore | ✅ Run in CI on PostgreSQL 16 on every change. |
-| Staff back office (web) | 🟡 Sign-in with two-step code, dashboard, approvals, settings, my account, the set-up screens (accounting, legal obligations, users and roles) the daily operations screens (orders, dispatch, drivers, merchants, support, customers) the people screens (employees and contracts, time and leave, recruitment, payroll) and the finance screens (journal entries, reports, month closing, tills, driver cash, bank reconciliation, refund payouts, merchant and driver settlements) procurement (requests, orders, receiving, invoice matching, suppliers, reports), contracts and fixed assets, and governance (policies with acknowledgment, risk register and heat map, internal audit). Four languages, right-to-left for Arabic and Darija. |
+| Staff back office (web) | 🟡 Sign-in with two-step code, dashboard, approvals, settings, my account, the set-up screens (accounting, legal obligations, users and roles) the daily operations screens (orders, dispatch, drivers, merchants, support, customers) the people screens (employees and contracts, time and leave, recruitment, payroll) and the finance screens (journal entries, reports, month closing, tills, driver cash, bank reconciliation, refund payouts, merchant and driver settlements) procurement (requests, orders, receiving, invoice matching, suppliers, reports), contracts and fixed assets, governance (policies with acknowledgment, risk register and heat map, internal audit), the IT service desk, coupons and loyalty points, and scheduled jobs. Four languages, right-to-left for Arabic and Darija. |
 | Customer, merchant and driver apps | ⛔ Not started. |
 | Online payments, SMS, push and e-mail, file uploads | 🔌 Need external integrations. Nothing is simulated. |
 | Legal, tax and payroll values | 🧑‍⚖️ Waiting for the accountant and the legal reviewer. Defaults are 0 or off. |
@@ -376,7 +376,7 @@ An independent review found **no high-severity issues**. Medium findings were fi
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal | Every change, real PostgreSQL 16 |
 | Docker image: build, health check, login, non-root user | Every change |
-| Back office: 100 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
+| Back office: 109 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
 | Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
 | Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
 
@@ -386,7 +386,7 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md)**. The main items:
 
-1. 🖥️ **Screens**: the rest of the back office (IT service desk, coupons and loyalty, scheduler…), then the customer, merchant and driver apps.
+1. 🖥️ **Screens**: employee self-service screens and the remaining back-office gaps listed in docs/gaps.md, then the customer, merchant and driver apps.
 2. 📱 **SMS provider**, which customers need to verify their phone.
 3. 📒 **Accountant set-up**: chart of accounts, posting mappings, VAT and tax treatment.
 4. 🧑‍⚖️ **Legal review**: payroll rules, verification of compliance examples, approval limits.
