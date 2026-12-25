@@ -29,6 +29,7 @@ export const NAV: { to: string; key: string; icon: string; perms?: string[] }[] 
   { to: '/compliance', key: 'nav.compliance', icon: '⚖️', perms: ['compliance.read'] },
   { to: '/users', key: 'nav.users', icon: '👥', perms: ['identity.users.read'] },
   { to: '/settings', key: 'nav.settings', icon: '⚙️', perms: ['settings.read'] },
+  { to: '/me/work', key: 'nav.my_work', icon: '🕘' },
   { to: '/account', key: 'nav.account', icon: '👤' },
 ];
 

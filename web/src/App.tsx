@@ -18,6 +18,7 @@ import { SettlementsPage, TreasuryPage } from './pages/finance';
 import { ProcurementPage } from './pages/procurement';
 import { ContractsAssetsPage, GovernancePage } from './pages/corporate';
 import { ItPage, PromotionsPage, SchedulerPage } from './pages/services';
+import { MyWorkPage } from './pages/selfservice';
 import { CustomersPage, DispatchPage, DriversPage, MerchantsPage, OrdersPage, TicketsPage } from './pages/ops';
 
 function Signed({ children }: { children: ReactNode }) {
@@ -64,6 +65,7 @@ export function AppRoutes() {
         <Route path="compliance" element={<Need perms={['compliance.read']}><CompliancePage /></Need>} />
         <Route path="users" element={<Need perms={['identity.users.read']}><UsersPage /></Need>} />
         <Route path="settings" element={<Need perms={['settings.read']}><SettingsPage /></Need>} />
+        <Route path="me/work" element={<MyWorkPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

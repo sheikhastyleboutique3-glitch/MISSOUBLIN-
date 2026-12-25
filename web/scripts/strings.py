@@ -1248,6 +1248,32 @@ S.update({
 'job.key': ('Job', 'Tâche', 'المهمة', 'المهمة'), 'job.trigger': ('Started by', 'Déclenché par', 'شُغّل بواسطة', 'شكون خدّمها'), 'job.started': ('Started', 'Débuté', 'البداية', 'البداية'), 'job.error': ('Error', 'Erreur', 'الخطأ', 'الغلطة'),
 })
 
+# ---------------- employee self-service ----------------
+S.update({
+'nav.my_work': ('My work', 'Mon travail', 'عملي', 'الخدمة تاعي'),
+'me.title': ('My work', 'Mon travail', 'عملي', 'الخدمة تاعي'),
+'me.intro': ('Clock in and out, your attendance, leave, payslips and contract.', 'Pointage, présence, congés, bulletins de paie et contrat.', 'تسجيل الدخول والخروج، حضورك، إجازاتك، كشوف رواتبك وعقدك.', 'البوانتاج، الحضور، الكونجيات، فيشات الخلاص والعقد.'),
+'me.no_profile': ('Your account is not linked to an employee record yet. Ask HR to link it.', 'Votre compte n\'est pas encore lié à un dossier employé. Demandez aux RH de le lier.', 'حسابك غير مرتبط بسجل موظف بعد. اطلب من الموارد البشرية ربطه.', 'الحساب تاعك مازال ما تربطش بملف خدام. اطلب من الموارد البشرية يربطوه.'),
+'me.tab_time': ('Clock and attendance', 'Pointage', 'الحضور', 'البوانتاج'), 'me.tab_leave': ('Leave', 'Congés', 'الإجازات', 'الكونجيات'), 'me.tab_payslips': ('Payslips', 'Bulletins', 'كشوف الرواتب', 'فيشات الخلاص'), 'me.tab_contract': ('My contract', 'Mon contrat', 'عقدي', 'العقد تاعي'),
+'me.clock_in': ('Clock in', 'Pointer l\'arrivée', 'تسجيل الدخول', 'دخلت'), 'me.clock_out': ('Clock out', 'Pointer le départ', 'تسجيل الخروج', 'خرجت'),
+'me.since': ('Clocked in since {time}', 'Arrivé depuis {time}', 'مسجّل منذ {time}', 'داخل من {time}'),
+'me.clock_hint': ('The time is taken from the server, not from this device.', 'L\'heure est celle du serveur, pas de cet appareil.', 'يُؤخذ الوقت من الخادم لا من هذا الجهاز.', 'الوقت يتاخذ من السيرفر ماشي من هاد الجهاز.'),
+'me.clocked_in': ('Clocked in.', 'Arrivée enregistrée.', 'سُجّل دخولك.', 'الدخول تسجّل.'), 'me.clocked_in_late': ('Clocked in, {n} min after your shift start.', 'Arrivée enregistrée, {n} min après le début de l\'horaire.', 'سُجّل دخولك بعد {n} دقيقة من بداية المناوبة.', 'الدخول تسجّل، {n} دقيقة من بعد بداية الدوام.'),
+'me.clocked_out': ('Clocked out. {n} min worked.', 'Départ enregistré. {n} min travaillées.', 'سُجّل خروجك. {n} دقيقة عمل.', 'الخروج تسجّل. {n} دقيقة خدمة.'),
+'me.fix': ('Correct', 'Corriger', 'تصحيح', 'صحّح'),
+'me.balance': ('Balance', 'Solde', 'الرصيد', 'الرصيد'), 'me.pending': ('Requested', 'Demandé', 'مطلوب', 'مطلوب'), 'me.available': ('Available', 'Disponible', 'المتاح', 'المتاح'),
+'me.request_leave': ('Request leave', 'Demander un congé', 'طلب إجازة', 'اطلب كونجي'), 'me.send_request': ('Send request', 'Envoyer', 'إرسال الطلب', 'ابعث الطلب'),
+'me.leave_hint': ('Working days are counted by the server (weekend and public holidays excluded). Your manager or HR decides.', 'Les jours ouvrés sont comptés par le serveur (week-end et jours fériés exclus). Votre responsable ou les RH décident.', 'يحسب الخادم أيام العمل (دون عطلة نهاية الأسبوع والعطل الرسمية). يقرر مسؤولك أو الموارد البشرية.', 'السيرفر يحسب أيام الخدمة (بلا الويكاند والأعياد). المسؤول ولا الموارد البشرية يقررو.'),
+'me.leave_sent': ('Leave request sent.', 'Demande envoyée.', 'أُرسل طلب الإجازة.', 'طلب الكونجي تبعث.'), 'me.leave_cancelled': ('Leave request cancelled.', 'Demande annulée.', 'أُلغي طلب الإجازة.', 'طلب الكونجي تلغى.'),
+'me.my_requests': ('My requests', 'Mes demandes', 'طلباتي', 'الطلبات تاعي'), 'me.no_requests': ('No leave request yet.', 'Aucune demande.', 'لا توجد طلبات.', 'مازال حتى طلب.'), 'me.cancel_leave': ('Cancel', 'Annuler', 'إلغاء', 'ألغي'),
+'me.lst.pending': ('Waiting for decision', 'En attente', 'بانتظار القرار', 'يستنّى القرار'), 'me.lst.approved': ('Approved', 'Approuvé', 'موافق عليه', 'مقبول'), 'me.lst.rejected': ('Refused', 'Refusé', 'مرفوض', 'مرفوض'), 'me.lst.cancelled': ('Cancelled', 'Annulé', 'ملغى', 'ملغي'),
+'me.no_payslips': ('No payslip yet. Payslips appear here once a payroll month is paid.', 'Aucun bulletin. Ils apparaissent une fois la paie du mois payée.', 'لا توجد كشوف بعد. تظهر هنا بعد دفع رواتب الشهر.', 'مازال حتى فيشة. يبانو هنا كي يتخلص الشهر.'),
+'me.payslips_hint': ('Employer contributions are not shown on your payslip.', 'Les charges patronales ne figurent pas sur votre bulletin.', 'لا تظهر اشتراكات صاحب العمل في كشفك.', 'اشتراكات المستخدم ما يبانوش في الفيشة تاعك.'),
+'me.company': ('Employer', 'Employeur', 'صاحب العمل', 'المستخدم'), 'me.payslip_no': ('Payslip number', 'N° de bulletin', 'رقم الكشف', 'رقم الفيشة'), 'me.period': ('Period', 'Période', 'الفترة', 'المدة'), 'me.print': ('Print', 'Imprimer', 'طباعة', 'اطبع'),
+'me.no_contract': ('No contract in force.', 'Aucun contrat en vigueur.', 'لا يوجد عقد ساري.', 'ما كاين حتى عقد ماشي.'),
+'me.contract_hint': ('If something here is wrong, contact HR; only HR can change it, with approval.', 'En cas d\'erreur, contactez les RH ; seuls eux peuvent modifier, avec approbation.', 'إن وُجد خطأ، تواصل مع الموارد البشرية؛ هي وحدها من يعدّل بعد الموافقة.', 'إذا كاين غلطة، كلّم الموارد البشرية؛ هوما برك يبدلو بالموافقة.'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:
