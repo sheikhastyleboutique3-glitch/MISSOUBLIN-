@@ -279,3 +279,16 @@ export class FindingDto { @IsString() @MinLength(3) @MaxLength(200) title: strin
 export class IaActionDto { @IsString() @MinLength(5) @MaxLength(500) action: string; @IsUUID() ownerId: string; @Matches(DATE) dueOn: string }
 export class VerifyActionDto { @IsBoolean() accept: boolean; @IsString() @MinLength(3) @MaxLength(1000) note: string }
 export class ResponseDto { @IsString() @MinLength(5) @MaxLength(2000) response: string }
+
+// ---- IT service management (Phase 7c) ----
+const PRIORITY = ['critical', 'high', 'medium', 'low'];
+export class ItTicketDto { @IsIn(['incident', 'request']) kind: string; @IsString() @MinLength(5) @MaxLength(200) title: string; @IsString() @MinLength(10) @MaxLength(4000) description: string; @IsIn(['access', 'hardware', 'software', 'network', 'security', 'other']) category: string; @IsOptional() @IsIn(PRIORITY) priority?: string; @IsOptional() @IsUUID() assetId?: string }
+export class ItAssignDto { @IsUUID() assigneeId: string }
+export class ItCommentDto { @IsString() @MinLength(2) @MaxLength(4000) body: string; @IsOptional() @IsBoolean() internal?: boolean }
+export class ItQuestionDto { @IsString() @MinLength(5) @MaxLength(2000) question: string }
+export class ItPriorityDto { @IsIn(PRIORITY) priority: string; @IsString() @MinLength(5) @MaxLength(500) reason: string }
+export class ItResolveDto { @IsString() @MinLength(10) @MaxLength(4000) resolution: string }
+export class ItLinkDto { @IsUUID() changeId: string }
+export class ItTargetDto { @IsIn(PRIORITY) priority: string; @IsInt() @Min(1) @Max(525600) responseMinutes: number; @IsInt() @Min(1) @Max(525600) resolveMinutes: number }
+export class ItChangeDto { @IsString() @MinLength(5) @MaxLength(200) title: string; @IsString() @MinLength(10) @MaxLength(4000) description: string; @IsIn(['standard', 'normal', 'emergency']) kind: string; @IsIn(['low', 'medium', 'high']) riskLevel: string; @IsString() @MinLength(10) @MaxLength(4000) plan: string; @IsString() @MinLength(10) @MaxLength(4000) rollbackPlan: string; @IsDateString() windowStart: string; @IsDateString() windowEnd: string }
+export class ItChangeFinishDto { @IsBoolean() success: boolean; @IsString() @MinLength(5) @MaxLength(2000) note: string }
