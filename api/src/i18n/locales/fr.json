@@ -446,5 +446,6 @@
   "error.coupon_no_discount": "Ce code ne donne aucune remise sur votre commande.",
   "error.loyalty_off": "Le programme de fidélité n'est pas activé.",
   "error.not_enough_points": "Points insuffisants.",
-  "error.period_invalid": "Période invalide : dates valides, 366 jours au plus."
+  "error.period_invalid": "Période invalide : dates valides, 366 jours au plus.",
+  "error.question_invalid": "La question doit faire entre 3 et 300 caractères."
 }

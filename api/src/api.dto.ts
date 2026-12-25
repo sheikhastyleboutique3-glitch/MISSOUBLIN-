@@ -304,3 +304,6 @@ export class AdjustPointsDto { @IsUUID() customerId: string; @IsInt() @Min(-1e7)
 
 // ---- dashboards (Phase 8c) ----
 export class PeriodQuery { @IsOptional() @Matches(DATE) from?: string; @IsOptional() @Matches(DATE) to?: string }
+
+// ---- management assistant (Phase 8d) ----
+export class AskDto { @IsString() @MinLength(3) @MaxLength(300) question: string; @IsOptional() @Matches(DATE) from?: string; @IsOptional() @Matches(DATE) to?: string }
