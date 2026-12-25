@@ -45,8 +45,10 @@ export class ApprovalsService {
   async listPending(actor: AuthUser) {
     await this.authz.assertAny(actor.id, 'approvals.read');
     return (await this.db.query(
-      `select r.*, (select min(level) from approval_steps s where s.request_id = r.id and s.decision is null) as next_level
-         from approval_requests r where r.company_id = $1 and r.status = 'pending' order by r.created_at`, [actor.companyId])).rows;
+      `select r.*, u.full_name as requested_by_name,
+              (select min(level) from approval_steps s where s.request_id = r.id and s.decision is null) as next_level,
+              (select required_permission from approval_steps s where s.request_id = r.id and s.decision is null order by level limit 1) as next_permission
+         from approval_requests r join users u on u.id = r.requested_by where r.company_id = $1 and r.status = 'pending' order by r.created_at`, [actor.companyId])).rows;
   }
 
   async decide(actor: AuthUser, requestId: string, decision: 'approved' | 'rejected', comment?: string) {

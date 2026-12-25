@@ -87,14 +87,15 @@ MISSOUBLIN keeps all of them in **one system with one set of rules**:
 ## 🚦 Status, said plainly
 
 > [!IMPORTANT]
-> **This is a back end without screens.** All 435 routes are reachable over HTTP and covered by automated tests. No web or mobile app exists yet. Do not put real customers, staff or money on it before working through the [P0 list](docs/gaps.md#p0-before-going-live).
+> **Most screens are still to be built.** All 436 API routes are covered by automated tests. The staff back office has its first screens, and the customer, merchant and driver apps do not exist yet. Do not put real customers, staff or money on it before working through the [P0 list](docs/gaps.md#p0-before-going-live).
 
 | Area | State |
 |---|---|
 | Back-end modules (Phases 0 to 9) | ✅ Implemented and tested at API level. Per-module honest labels are in [`docs/module-status.md`](docs/module-status.md). |
 | Business scenarios A to E (order, payroll, procurement, complaint, reconciliation) | 🟡 Each runs as one automated chain at API level. None is marked "passed", because there is no UI. |
 | Real PostgreSQL, real server, Docker image, backup and restore | ✅ Run in CI on PostgreSQL 16 on every change. |
-| Web and mobile apps | ⛔ Not started. |
+| Staff back office (web) | 🟡 First screens: sign-in with two-step code, dashboard, approvals, settings, my account. Four languages, right-to-left for Arabic and Darija. |
+| Customer, merchant and driver apps | ⛔ Not started. |
 | Online payments, SMS, push and e-mail, file uploads | 🔌 Need external integrations. Nothing is simulated. |
 | Legal, tax and payroll values | 🧑‍⚖️ Waiting for the accountant and the legal reviewer. Defaults are 0 or off. |
 
@@ -277,6 +278,8 @@ docker compose run --rm -e OWNER_EMAIL=you@company.dz -e OWNER_PASSWORD='at-leas
 curl -fsS http://localhost:3000/v1/readyz        # {"status":"ready"}
 ```
 
+Then open the **back office** at **http://localhost:8080** and sign in with the owner account.
+
 Sign in:
 
 ```bash
@@ -287,6 +290,10 @@ curl -s -X POST http://localhost:3000/v1/auth/login -H 'content-type: applicatio
 ### Developing
 
 ```bash
+# back office: http://localhost:5173 (forwards /v1 to the API on :3000)
+cd web && npm ci && npm run dev
+npm test && npm run i18n:check && npm run build
+
 cd api
 npm ci
 npm test                 # all tests on PGlite (PostgreSQL in WebAssembly); no database needed
@@ -364,11 +371,12 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 | Check | Runs |
 |---|---|
-| 412 tests in 23 files: unit, API and multi-step business chains | Every change, on PGlite |
+| 413 API tests in 23 files: unit, API and multi-step business chains | Every change, on PGlite |
 | Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal | Every change, real PostgreSQL 16 |
 | Docker image: build, health check, login, non-root user | Every change |
+| Back office: 17 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
 | Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
 | Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
 
@@ -378,7 +386,7 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md)**. The main items:
 
-1. ⛔ **User interfaces** for customers, merchants, drivers and staff.
+1. 🖥️ **Screens**: the rest of the back office (accounting set-up, compliance, users and roles, every module), then the customer, merchant and driver apps.
 2. 📱 **SMS provider**, which customers need to verify their phone.
 3. 📒 **Accountant set-up**: chart of accounts, posting mappings, VAT and tax treatment.
 4. 🧑‍⚖️ **Legal review**: payroll rules, verification of compliance examples, approval limits.
@@ -401,6 +409,7 @@ The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md
 │   │   └── *.controllers.ts HTTP routes
 │   ├── test/                vitest suites (PGlite)
 │   └── scripts/check-i18n.mjs
+├── web/                     staff back office (React + Vite, served by nginx)
 ├── ops/                     backup.sh · restore.sh · verify-backup.sh
 ├── docs/
 │   ├── module-status.md     honest per-module status

@@ -12,6 +12,25 @@ const PUBLIC = 'id, company_id, email, full_name, preferred_language, status, cr
 export class UsersService {
   constructor(@Inject(DB) private readonly db: Db, private readonly authz: AuthzService, private readonly audit: AuditService) {}
 
+  /**
+   * Who the caller is and what they may do, for the user interface to decide which screens to show.
+   * Showing a screen is a convenience only: every action is still checked on the server.
+   */
+  async profile(u: AuthUser) {
+    const me = (await this.db.query('select id, email, phone, full_name, preferred_language, user_type, status from users where id=$1', [u.id])).rows[0];
+    const perms = (await this.db.query(
+      `select rp.permission_code as code, ur.scope_type as scope, ur.scope_id from user_roles ur join role_permissions rp on rp.role_id = ur.role_id where ur.user_id=$1 order by 1`, [u.id])).rows;
+    const roles = (await this.db.query(`select distinct r.code, r.name from user_roles ur join roles r on r.id=ur.role_id where ur.user_id=$1 order by r.code`, [u.id])).rows;
+    const mfa = ((await this.db.query('select 1 from mfa_factors where user_id=$1 and enabled', [u.id])).rowCount ?? 0) > 0;
+    const scopes: Record<string, { company: boolean; branches: string[]; departments: string[] }> = {};
+    for (const p of perms) {
+      const s = (scopes[p.code] ??= { company: false, branches: [], departments: [] });
+      if (p.scope === 'company') s.company = true; else if (p.scope === 'branch') s.branches.push(p.scope_id); else s.departments.push(p.scope_id);
+    }
+    return { id: me.id, email: me.email, phone: me.phone, fullName: me.full_name, language: me.preferred_language, type: me.user_type, mfaEnabled: mfa,
+      roles: roles.map((r: any) => ({ code: r.code, name: r.name })), permissions: Object.keys(scopes).sort(), scopes };
+  }
+
   async create(actor: AuthUser, d: { email: string; fullName: string; password: string; language?: string }) {
     await this.authz.assert(actor.id, 'identity.users.create');
     if (d.password.length < 12) throw new BadRequestException({ code: 'weak_password' });

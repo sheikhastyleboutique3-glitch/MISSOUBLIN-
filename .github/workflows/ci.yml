@@ -53,6 +53,17 @@ jobs:
           curl -fsS http://127.0.0.1:3998/v1/readyz
           curl -fsS -X POST http://127.0.0.1:3998/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
           test "$(docker inspect -f '{{.Config.User}}' api-ci)" = node     # does not run as root
+          # the web container: built pages, security headers, and /v1 forwarded to the API on the same origin
+          docker build -q -t missoublin-web:ci ../web
+          docker run -d --name web-ci --network host -e NGINX_PORT=8098 -e API_UPSTREAM=127.0.0.1:3998 missoublin-web:ci
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:8098/ && break; sleep 1; done
+          h="$(curl -fsS -D - -o page.html http://127.0.0.1:8098/)"; echo "$h"
+          grep -q '<div id="root">' page.html
+          echo "$h" | grep -qi "content-security-policy: default-src 'self'"; echo "$h" | grep -qi 'x-frame-options: DENY'; echo "$h" | grep -qi 'cache-control: no-store'
+          curl -fsS http://127.0.0.1:8098/approvals | grep -q '<div id="root">'           # deep links fall back to the app
+          curl -fsS http://127.0.0.1:8098/v1/readyz | grep -q ready                          # API reached through the web container
+          curl -fsS -X POST http://127.0.0.1:8098/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
+          docker rm -f web-ci
           docker rm -f api-ci
       - name: The server refuses placeholder secrets
         env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci", JWT_SECRET: "generate-a-random-string-of-at-least-32-characters", DATA_ENC_KEY: "7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e" }
@@ -90,3 +101,15 @@ jobs:
           cp "$file" "$BACKUP_DIR/damaged.dump" && cp "$file.sha256" "$BACKUP_DIR/damaged.dump.sha256" && sed -i 's#missoublin-[^ ]*#damaged.dump#' "$BACKUP_DIR/damaged.dump.sha256" && printf 'x' >> "$BACKUP_DIR/damaged.dump"
           psql "$ADMIN_DATABASE_URL" -c 'create database empty_target'
           ! bash ../ops/restore.sh "$BACKUP_DIR/damaged.dump" "postgres://postgres:ci@localhost:5432/empty_target"
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run i18n:check
+      - run: npm test
+      - run: npm run build

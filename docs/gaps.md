@@ -18,7 +18,7 @@ Priority levels:
 
 | # | Gap | Why it matters | Who |
 |---|---|---|---|
-| 1 | **No user interface.** There are no web or mobile apps for customers, merchants, drivers or staff. Everything is an HTTP API (435 routes). | Nobody can use the system without a screen. Scenarios A to E are tested at API level only and are not marked "passed". | Development |
+| 1 | **Most screens are missing.** The staff back office has its first screens: sign-in, dashboard, approvals, settings and my account. Still missing are the set-up screens (accounting, compliance verification, users and roles), every other module's screens, and the customer, merchant and driver apps. | People need screens to use the system. Scenarios A to E are tested at API level only and are not marked "passed". | Development |
 | 2 | **SMS provider not connected.** | Customers must verify their phone by SMS code before they can sign in or order. Until a provider is connected, registration stops at that step, and it fails loudly by design. | Management chooses a provider; development connects it |
 | 3 | **Accounting set-up not entered.** No chart of accounts, posting mappings or opening balances. | Orders, payroll, receipts and coupons are recorded, but their accounting entries wait as "blocked" with a reason until the accountant does this. | Accountant |
 | 4 | **Legal and tax values not confirmed.** VAT rate (the setting defaults to 0), tax on discounted sales, payroll rule sets (none are built in), and the 12 imported compliance examples (unverified). | The system deliberately contains no Algerian rate or rule. Any figure invented from memory could be wrong. | Accountant and legal reviewer |
@@ -46,7 +46,10 @@ Priority levels:
 | 21 | **More scheduled jobs** | Already scheduled: contract and obligation reminders, loyalty, and accounting posting. Not yet: vehicle-document expiry, policy acknowledgment reminders, IT ticket deadline reminders, and expired-voucher cleanup. There are also no retries with back-off. |
 | 22 | **Coupon use on cancelled orders** | A cancelled order keeps its coupon use; the use is not given back. |
 | 23 | **Performance and load tests** | No load test has been run. Database pool size and timeouts use library defaults. |
-| 24 | **HTTP security headers and CORS** | These are not configured in the API. Set them in the reverse proxy, or add them to the app before a web front end exists. |
+| 24 | **HTTP security headers** | The web container sends a strict content policy, no-framing, no-sniffing and no-referrer headers. The API on its own sends none, so do not expose port 3000 publicly. Docker Compose binds it to this machine only. |
+| 25 | **Session storage in the browser** | The refresh token is kept in the tab's sessionStorage (it is lost when the tab closes). A cookie that scripts cannot read (httpOnly) would be safer against injected scripts, but it needs an API change. |
+| 26 | **An HTTPS proxy in front of the web container** | The web container replaces `X-Forwarded-For` with the address it sees. Behind another proxy (for TLS), that address is the proxy's own, so rate limits would count everyone together. Configure the outer proxy and nginx `real_ip` together before going live. |
+| 27 | **Dashboard definitions in four languages** | Metric names are translated in the interface, but the "how it is computed" text comes from the API in English. |
 
 ## P2: improvements and later features
 

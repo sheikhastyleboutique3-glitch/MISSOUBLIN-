@@ -47,6 +47,8 @@ docker compose run --rm \
 curl -fsS http://localhost:3000/v1/readyz    # {"status":"ready"} when the API can reach the database
 ```
 
+The **staff back office** is served by the `web` container on port **8080**: open `http://<server>:8080`. It forwards `/v1` to the API, so the browser and the API share one address. The API port 3000 is bound to the server itself only. Put your HTTPS proxy in front of port 8080, then read gap #26 in `docs/gaps.md`.
+
 - `GET /v1/healthz` means the process is alive. `GET /v1/readyz` means it can serve requests, because the database answers. Point your proxy or orchestrator at `/v1/readyz`. The container's own `HEALTHCHECK` already uses it.
 - The bootstrap step works only once. It refuses to run a second time.
 

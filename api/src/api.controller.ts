@@ -33,6 +33,7 @@ export class ApiController {
   async logout(@Body() b: D.RefreshDto) { await this.auth.logout(b.refreshToken); }
 
   @Get('me') me(@CurrentUser() u: AuthUser) { return u; }
+  @Get('me/profile') profile(@CurrentUser() u: AuthUser) { return this.users.profile(u); }
   @Patch('me/language') language(@CurrentUser() u: AuthUser, @Body() b: D.LanguageDto) { return this.users.setOwnLanguage(u, b.language); }
 
   @RateLimit('auth') @Post('me/password') @HttpCode(200) changePassword(@CurrentUser() u: AuthUser, @Body() b: D.ChangePasswordDto, @Ip() ip: string) { return this.auth.changePassword(u.id, b.currentPassword, b.newPassword, ip); }
