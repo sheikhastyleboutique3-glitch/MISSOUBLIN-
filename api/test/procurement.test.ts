@@ -81,6 +81,10 @@ describe('suppliers', () => {
 });
 
 describe('purchase requests and orders', () => {
+  it('requesters and buyers can pick expense accounts (codes and names only); receivers cannot', async () => {
+    for (const tok of [req, officer]) { const r = await as(tok).get('/v1/admin/finance/accounts/postable'); expect(r.status).toBe(200); expect(Object.keys(r.body[0] ?? { code: 1, id: 1, name: 1, type: 1 }).sort()).toEqual(['code', 'id', 'name', 'type']); }
+    expect((await as(recv).get('/v1/admin/finance/accounts/postable')).status).toBe(403);
+  });
   it('a request needs its approver, cannot be approved by its requester, and its lines freeze after submit', async () => {
     const pr = await as(req).post(`${P}/requests`, { justification: 'Need rice for the kitchen', lines: [{ itemId: item, description: 'Rice', qty: 5, estUnitPrice: 100 }] });
     expect((await as(req).post(`${P}/requests`, { justification: 'Bad line', lines: [{ itemId: item, expenseAccountId: A.X62, description: 'Test line', qty: 1, estUnitPrice: 1 }] })).body.code).toBe('line_destination_invalid');
