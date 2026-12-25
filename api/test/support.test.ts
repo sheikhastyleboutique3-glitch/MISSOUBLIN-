@@ -310,7 +310,9 @@ describe('CRM', () => {
     expect((await as(agent2).get(`${C}/followups`)).body).toEqual([]);
   });
   it('marketing consent is opt-in, set by the customer, and every change is audited', async () => {
+    expect((await as(eve.tok).get('/v1/shop/me')).body.marketing_consent).toBe(false); // off until the customer says yes
     expect((await as(eve.tok).put('/v1/shop/me/marketing-consent', { consent: true })).body.marketingConsent).toBe(true);
+    expect((await as(eve.tok).get('/v1/shop/me')).body.marketing_consent).toBe(true); // the app shows the current choice
     expect((await as(agent1).get(`${C}/customers/${eve.id}`)).body.marketing_consent).toBe(true);
     await as(eve.tok).put('/v1/shop/me/marketing-consent', { consent: false });
     const a = (await t.db.query(`select before, after from audit_events where action='consent.marketing' and entity_id=$1 order by id`, [eve.id])).rows;

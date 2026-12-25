@@ -8,22 +8,27 @@ export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: unknown) { super(message); }
 }
 
-const REFRESH_KEY = 'msb.refresh';
+// Where the refresh token is kept. The back office uses sessionStorage (closing the tab signs out); the customer, merchant and driver apps
+// keep it in localStorage under their own key so an installed app stays signed in (see docs/gaps.md for the trade-off).
+let REFRESH_KEY = 'msb.refresh';
+let store: Storage = sessionStorage;
+export function configureSession(o: { key: string; persistent: boolean }) { REFRESH_KEY = o.key; store = o.persistent ? localStorage : sessionStorage; }
 let access: string | null = null;
 let language = 'dz';
 let onEnded: (() => void) | null = null;
 
 export const session = {
   setLanguage(l: string) { language = l; },
-  setTokens(t: { accessToken: string; refreshToken: string }) { access = t.accessToken; sessionStorage.setItem(REFRESH_KEY, t.refreshToken); },
-  hasRefresh() { return !!sessionStorage.getItem(REFRESH_KEY); },
-  clear() { access = null; sessionStorage.removeItem(REFRESH_KEY); },
+  setTokens(t: { accessToken: string; refreshToken: string }) { access = t.accessToken; store.setItem(REFRESH_KEY, t.refreshToken); },
+  hasRefresh() { return !!store.getItem(REFRESH_KEY); },
+  refreshToken() { return store.getItem(REFRESH_KEY); },
+  clear() { access = null; store.removeItem(REFRESH_KEY); },
   onEnded(fn: () => void) { onEnded = fn; },
 };
 
 let refreshing: Promise<boolean> | null = null;
 async function refresh(): Promise<boolean> {
-  const rt = sessionStorage.getItem(REFRESH_KEY);
+  const rt = store.getItem(REFRESH_KEY);
   if (!rt) return false;
   refreshing ??= (async () => {
     try {
@@ -36,14 +41,14 @@ async function refresh(): Promise<boolean> {
   return refreshing;
 }
 
-export async function api<T = any>(method: string, path: string, body?: unknown, retried = false): Promise<T> {
-  const headers: Record<string, string> = { 'accept-language': language };
+export async function api<T = any>(method: string, path: string, body?: unknown, retried = false, extra: Record<string, string> = {}): Promise<T> {
+  const headers: Record<string, string> = { 'accept-language': language, ...extra };
   if (body !== undefined) headers['content-type'] = 'application/json';
   if (access) headers.authorization = `Bearer ${access}`;
   let r: Response;
   try { r = await fetch(`/v1${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
   catch { throw new ApiError(0, 'network', ''); }
-  if (r.status === 401 && !retried && !path.startsWith('/auth/') && (await refresh())) return api<T>(method, path, body, true);
+  if (r.status === 401 && !retried && !path.startsWith('/auth/') && (await refresh())) return api<T>(method, path, body, true, extra);
   if (r.status === 401 && !path.startsWith('/auth/')) { session.clear(); onEnded?.(); }
   if (r.status === 204) return undefined as T;
   const data = await r.json().catch(() => ({}));

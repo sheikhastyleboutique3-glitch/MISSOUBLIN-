@@ -87,7 +87,7 @@ MISSOUBLIN keeps all of them in **one system with one set of rules**:
 ## 🚦 Status, said plainly
 
 > [!IMPORTANT]
-> **Most screens are still to be built.** All 443 API routes are covered by automated tests. The staff back office has its first screens, and the customer, merchant and driver apps do not exist yet. Do not put real customers, staff or money on it before working through the [P0 list](docs/gaps.md#p0-before-going-live).
+> **The merchant and driver apps are still to be built.** All 443 API routes are covered by automated tests. The staff back office and the customer app have screens. Do not put real customers, staff or money on it before working through the [P0 list](docs/gaps.md#p0-before-going-live).
 
 | Area | State |
 |---|---|
@@ -95,7 +95,8 @@ MISSOUBLIN keeps all of them in **one system with one set of rules**:
 | Business scenarios A to E (order, payroll, procurement, complaint, reconciliation) | 🟡 Each runs as one automated chain at API level. None is marked "passed", because there is no UI. |
 | Real PostgreSQL, real server, Docker image, backup and restore | ✅ Run in CI on PostgreSQL 16 on every change. |
 | Staff back office (web) | 🟡 Sign-in with two-step code, dashboard, approvals, settings, my account, the set-up screens (accounting, legal obligations, users and roles) the daily operations screens (orders, dispatch, drivers, merchants, support, customers) the people screens (employees and contracts, time and leave, recruitment, payroll) and the finance screens (journal entries, reports, month closing, tills, driver cash, bank reconciliation, refund payouts, merchant and driver settlements) procurement (requests, orders, receiving, invoice matching, suppliers, reports), contracts and fixed assets, governance (policies with acknowledgment, risk register and heat map, internal audit), the IT service desk, coupons and loyalty points, scheduled jobs, and "My work" for every employee (clock in and out, attendance corrections, leave, payslips, contract). Four languages, right-to-left for Arabic and Darija. |
-| Customer, merchant and driver apps | ⛔ Not started. |
+| Customer app (installable web app at /shop/) | 🟡 Register with phone check, sign in, shops by category, cart, checkout with coupon and cash on delivery, orders with delivery code, cancel, rating, public parcel tracking, help requests, loyalty points and vouchers, addresses, marketing choice. |
+| Merchant and driver apps | ⛔ Not started. |
 | Online payments, SMS, push and e-mail, file uploads | 🔌 Need external integrations. Nothing is simulated. |
 | Legal, tax and payroll values | 🧑‍⚖️ Waiting for the accountant and the legal reviewer. Defaults are 0 or off. |
 
@@ -278,7 +279,7 @@ docker compose run --rm -e OWNER_EMAIL=you@company.dz -e OWNER_PASSWORD='at-leas
 curl -fsS http://localhost:3000/v1/readyz        # {"status":"ready"}
 ```
 
-Then open the **back office** at **http://localhost:8080** and sign in with the owner account.
+Then open the **back office** at **http://localhost:8080** and sign in with the owner account. The **customer app** is at **http://localhost:8080/shop/** (on a phone, use the browser's "Add to home screen").
 
 Sign in:
 
@@ -376,7 +377,7 @@ An independent review found **no high-severity issues**. Medium findings were fi
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal | Every change, real PostgreSQL 16 |
 | Docker image: build, health check, login, non-root user | Every change |
-| Back office: 115 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
+| Back office and customer app: 128 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
 | Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
 | Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
 
@@ -386,7 +387,7 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md)**. The main items:
 
-1. 🖥️ **Screens**: the remaining back-office gaps listed in docs/gaps.md, then the customer, merchant and driver apps.
+1. 🖥️ **Screens**: the merchant and driver apps, then the remaining gaps listed in docs/gaps.md.
 2. 📱 **SMS provider**, which customers need to verify their phone.
 3. 📒 **Accountant set-up**: chart of accounts, posting mappings, VAT and tax treatment.
 4. 🧑‍⚖️ **Legal review**: payroll rules, verification of compliance examples, approval limits.
