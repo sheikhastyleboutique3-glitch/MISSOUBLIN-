@@ -15,7 +15,16 @@ services:
       DATABASE_URL: postgres://missoublin:${DB_PASSWORD}@db:5432/missoublin
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ chars) in .env}
       DATA_ENC_KEY: ${DATA_ENC_KEY:?set DATA_ENC_KEY (32+ chars, keep it safe: losing it makes MFA secrets unreadable) in .env}
-      TRUST_PROXY: ${TRUST_PROXY:-}
-    ports: ["3000:3000"]
+      # The web container forwards the client address; trust it only from Docker's private network.
+      TRUST_PROXY: ${TRUST_PROXY:-uniquelocal}
+    # Reachable from this machine only; people use the web container below, which forwards /v1 here.
+    ports: ["127.0.0.1:3000:3000"]
+  web:
+    build: ./web
+    depends_on: [api]
+    environment:
+      NGINX_PORT: "8080"
+      API_UPSTREAM: api:3000
+    ports: ["8080:8080"]
 volumes:
   dbdata:

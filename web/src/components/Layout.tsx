@@ -1,0 +1,39 @@
+import { NavLink, Outlet } from 'react-router-dom';
+import { useAuth } from '../auth';
+import { LANGUAGES, Lang, useI18n } from '../i18n';
+import { api } from '../api';
+
+/** Menu entries. `perms` lists the permissions that make the screen useful; an entry is hidden without any of them. The server still checks every action. */
+export const NAV: { to: string; key: string; icon: string; perms?: string[] }[] = [
+  { to: '/', key: 'nav.dashboard', icon: '📊', perms: ['bi.read'] },
+  { to: '/approvals', key: 'nav.approvals', icon: '✅', perms: ['approvals.read'] },
+  { to: '/settings', key: 'nav.settings', icon: '⚙️', perms: ['settings.read'] },
+  { to: '/account', key: 'nav.account', icon: '👤' },
+];
+
+export function Layout() {
+  const { profile, can, logout } = useAuth();
+  const { t, lang, setLang } = useI18n();
+  const changeLang = async (l: Lang) => { setLang(l); try { await api('PATCH', '/me/language', { language: l }); } catch { /* the screen language already changed; saving the preference can be retried */ } };
+  const items = NAV.filter(n => !n.perms || can(...n.perms));
+  return (
+    <div className="shell">
+      <aside className="sidebar">
+        <div className="brand"><img src="/favicon.svg" alt="" width="34" height="34" /><div><strong>MISSOUBLIN</strong><small>{t('brand.subtitle')}</small></div></div>
+        <nav aria-label={t('nav.label')}>
+          {items.map(n => <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}><span aria-hidden="true">{n.icon}</span>{t(n.key)}</NavLink>)}
+        </nav>
+      </aside>
+      <div className="main">
+        <header className="topbar">
+          <span className="who">{profile?.fullName}</span>
+          <select aria-label={t('common.language')} value={lang} onChange={e => changeLang(e.target.value as Lang)}>
+            {LANGUAGES.map(l => <option key={l} value={l}>{t(`lang.${l}`)}</option>)}
+          </select>
+          <button className="btn btn-ghost" onClick={() => logout()}>{t('common.logout')}</button>
+        </header>
+        <main id="content"><Outlet /></main>
+      </div>
+    </div>
+  );
+}

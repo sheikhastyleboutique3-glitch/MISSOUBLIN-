@@ -8,6 +8,9 @@ export const Public = () => SetMetadata('public', true);
 export const UserTypes = (...t: string[]) => SetMetadata('user_types', t);
 export const CurrentUser = createParamDecorator((_d, ctx: ExecutionContext): AuthUser => ctx.switchToHttp().getRequest().user);
 
+/** Routes a staff member can still reach while the two-step requirement blocks everything else: their own account and the settings screen. */
+const MFA_EXEMPT = /^\/v1\/(me|me\/profile|me\/language|me\/password|me\/mfa\/[a-z]+|settings(\/[a-z0-9_.]+)?)$/;
+
 /** Global: every route needs a valid access token unless marked @Public(). */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -21,7 +24,7 @@ export class AuthGuard implements CanActivate {
     const allowed = this.reflector.getAllAndOverride<string[]>('user_types', [ctx.getHandler(), ctx.getClass()]);
     if (allowed && !allowed.includes(req.user.type)) throw new ForbiddenException({ code: 'wrong_account_type' });
     // When management requires a second factor, a staff account without one can do nothing except set it up.
-    if (req.user.type === 'staff' && !String(req.path).startsWith('/v1/me/mfa') && !String(req.path).startsWith('/v1/settings') && (await this.settings.value<boolean>(req.user.companyId, 'security.mfa_required_for_admins')) && !(await this.mfa.isEnabled(req.user.id)))
+    if (req.user.type === 'staff' && !MFA_EXEMPT.test(String(req.path)) && (await this.settings.value<boolean>(req.user.companyId, 'security.mfa_required_for_admins')) && !(await this.mfa.isEnabled(req.user.id)))
       throw new ForbiddenException({ code: 'mfa_enrollment_required' });
     return true;
   }

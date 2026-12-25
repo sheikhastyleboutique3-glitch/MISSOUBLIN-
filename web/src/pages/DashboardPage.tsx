@@ -1,0 +1,60 @@
+import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { api } from '../api';
+import { LOCALE, useI18n } from '../i18n';
+import { ErrorBox, Field, formatValue, Loading, Notice, Page } from '../components/ui';
+
+interface Metric { key: string; label: string; value: number | string | null; unit: string; definition: string }
+interface Section { key: string; title: string; metrics: Metric[]; lists?: Record<string, any[]> }
+interface Dashboard { period: { from: string; to: string; timezone: string }; generatedAt: string; sections: Section[] }
+
+/** Every figure comes from the server as computed at that moment. The UI only formats it; it never estimates or fills a gap. */
+export function DashboardPage() {
+  const { t, has, lang } = useI18n();
+  const [data, setData] = useState<Dashboard | null>(null); const [error, setError] = useState<unknown>(null);
+  const [from, setFrom] = useState(''); const [to, setTo] = useState('');
+  const load = useCallback(async (f?: string, tt?: string) => {
+    setError(null);
+    try { const q = new URLSearchParams(); if (f) q.set('from', f); if (tt) q.set('to', tt); setData(await api<Dashboard>('GET', `/admin/bi/dashboard${q.size ? `?${q}` : ''}`)); } catch (e) { setError(e); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const submit = (e: FormEvent) => { e.preventDefault(); load(from, to); };
+  const label = (m: Metric) => (has(`bi.m.${m.key}`) ? t(`bi.m.${m.key}`) : m.label);
+  const title = (s: Section) => (has(`bi.s.${s.key}`) ? t(`bi.s.${s.key}`) : s.title);
+
+  return (
+    <Page title={t('dash.title')} intro={t('dash.intro')}
+      actions={<form className="period" onSubmit={submit}>
+        <Field label={t('dash.from')}><input type="date" value={from} onChange={e => setFrom(e.target.value)} /></Field>
+        <Field label={t('dash.to')}><input type="date" value={to} onChange={e => setTo(e.target.value)} /></Field>
+        <button className="btn">{t('dash.apply')}</button>
+      </form>}>
+      <ErrorBox error={error} />
+      {!data && !error && <Loading />}
+      {data && <>
+        <p className="muted small">{t('dash.period', { from: data.period.from, to: data.period.to, tz: data.period.timezone })} · {t('dash.generated', { at: new Date(data.generatedAt).toLocaleString(LOCALE[lang]) })}</p>
+        <Notice>{t('dash.null_note')}</Notice>
+        {data.sections.length === 0 && <Notice kind="warn">{t('dash.no_sections')}</Notice>}
+        {data.sections.map(s => (
+          <section key={s.key} className="card" aria-labelledby={`s-${s.key}`}>
+            <h2 id={`s-${s.key}`}>{title(s)}</h2>
+            <div className="metrics">
+              {s.metrics.map(m => (
+                <article key={m.key} className={`metric${m.value === null ? ' metric-null' : ''}`} data-key={m.key}>
+                  <div className="metric-label">{label(m)}</div>
+                  <div className="metric-value">{formatValue(m.value, m.unit, LOCALE[lang], t)}</div>
+                  <details><summary>{t('dash.definition')}</summary><p dir="ltr" lang="en">{m.definition}</p></details>
+                </article>
+              ))}
+            </div>
+            {s.lists?.top_merchants && s.lists.top_merchants.length > 0 && (
+              <table className="table"><caption>{t('dash.top_merchants')}</caption>
+                <thead><tr><th>{t('dash.merchant')}</th><th>{t('dash.orders')}</th><th>{t('dash.value')}</th></tr></thead>
+                <tbody>{s.lists.top_merchants.map((r: any) => <tr key={r.id}><td>{r.name}</td><td>{r.orders}</td><td>{formatValue(r.gmv, 'DZD', LOCALE[lang], t)}</td></tr>)}</tbody>
+              </table>
+            )}
+          </section>
+        ))}
+      </>}
+    </Page>
+  );
+}

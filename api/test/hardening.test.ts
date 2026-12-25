@@ -99,6 +99,8 @@ describe('two-step verification can be required', () => {
     expect((await setting(adm, true)).status).toBe(200);
     const blocked = await as(adm2).get('/v1/admin/risks'); expect(blocked.status).toBe(403); expect(blocked.body.code).toBe('mfa_enrollment_required');
     expect((await as(adm2).get('/v1/settings')).status).not.toBe(403);                              // not blocked by the policy
+    expect((await as(adm2).get('/v1/me/profile')).body.mfaEnabled).toBe(false);                     // the interface can still learn it must ask for setup
+    expect((await as(adm2).get('/v1/me/hr/profile')).body.code).toBe('mfa_enrollment_required');        // other /v1/me routes stay blocked
     const s2 = await as(adm2).post('/v1/me/mfa/setup'); expect(s2.status).toBe(201);
     expect((await as(adm2).post('/v1/me/mfa/enable', { code: hotp(s2.body.secret, totpStep()) })).status).toBe(200);
     expect((await as(adm2).get('/v1/admin/risks')).status).toBe(200);
@@ -145,5 +147,23 @@ describe('foreign keys are indexed', () => {
        where c.contype='f' and array_length(c.conkey,1)=1 and not exists (select 1 from pg_index i where i.indrelid=c.conrelid and i.indkey[0] = c.conkey[1])
          and c.confrelid::regclass::text not in ('users','companies','approval_requests','permissions') order by 1,2`);
     expect(r.rows.map((x: any) => `${x.tbl}.${x.col}`), 'add an index in your migration for these foreign keys').toEqual([]);
+  });
+});
+
+describe('my profile', () => {
+  it('returns who I am, my roles and every permission I hold with its scope, and nothing about anyone else', async () => {
+    const uid = await seedUser(t.db, t.boot, 'prof@test.dz', 'hr');
+    const br = (await t.db.query(`insert into branches(company_id,code,name) values ($1,'ORN','Oran') returning id`, [t.boot.companyId])).rows[0].id;
+    await t.db.query('insert into user_roles(user_id, role_id, scope_type, scope_id) values ($1,$2,$3,$4)', [uid, t.boot.roleIds.branch_manager, 'branch', br]);
+    const tok = (await loginRes('prof@test.dz', PW)).body.accessToken;
+    const p = (await as(tok).get('/v1/me/profile')).body;
+    expect(p).toMatchObject({ id: uid, email: 'prof@test.dz', type: 'staff', mfaEnabled: false });
+    expect(p.roles.map((r: any) => r.code).sort()).toEqual(['branch_manager', 'hr']);
+    expect(p.permissions).toContain('identity.users.create'); expect(p.permissions).toContain('approvals.approve.l1');
+    expect(p.scopes['identity.users.create']).toEqual({ company: true, branches: [], departments: [] });
+    expect(p.scopes['approvals.approve.l1']).toEqual({ company: false, branches: [br], departments: [] });
+    expect(p.permissions).not.toContain('accounting.post');
+    expect(JSON.stringify(p)).not.toMatch(/password|hash/i);
+    expect((await http().get('/v1/me/profile')).status).toBe(401);
   });
 });
