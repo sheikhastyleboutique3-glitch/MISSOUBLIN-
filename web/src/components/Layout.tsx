@@ -7,6 +7,12 @@ import { api } from '../api';
 export const NAV: { to: string; key: string; icon: string; perms?: string[] }[] = [
   { to: '/', key: 'nav.dashboard', icon: '📊', perms: ['bi.read'] },
   { to: '/approvals', key: 'nav.approvals', icon: '✅', perms: ['approvals.read'] },
+  { to: '/orders', key: 'nav.orders', icon: '🧾', perms: ['orders.read'] },
+  { to: '/dispatch', key: 'nav.dispatch', icon: '🛵', perms: ['dispatch.read'] },
+  { to: '/drivers', key: 'nav.drivers', icon: '🪪', perms: ['drivers.read'] },
+  { to: '/merchants', key: 'nav.merchants', icon: '🏪', perms: ['merchants.read'] },
+  { to: '/support', key: 'nav.support', icon: '🎧', perms: ['support.read'] },
+  { to: '/customers', key: 'nav.customers', icon: '🧑‍🤝‍🧑', perms: ['crm.read'] },
   { to: '/accounting', key: 'nav.accounting', icon: '📒', perms: ['accounting.read'] },
   { to: '/compliance', key: 'nav.compliance', icon: '⚖️', perms: ['compliance.read'] },
   { to: '/users', key: 'nav.users', icon: '👥', perms: ['identity.users.read'] },

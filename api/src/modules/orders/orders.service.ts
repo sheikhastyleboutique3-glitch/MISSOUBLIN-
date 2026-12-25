@@ -199,7 +199,7 @@ export class OrdersService {
   async listForStaff(u: AuthUser, status?: string) {
     await this.authz.assert(u.id, 'orders.read');
     return (await this.db.query(
-      `select id, order_no, status, total, currency, merchant_id, created_at from orders where company_id=$1 and ($2::text is null or status=$2) order by created_at desc limit 200`, [u.companyId, status ?? null])).rows;
+      `select o.id, o.order_no, o.status, o.total, o.currency, o.merchant_id, m.name as merchant_name, o.created_at from orders o join merchants m on m.id = o.merchant_id where o.company_id=$1 and ($2::text is null or o.status=$2) order by o.created_at desc limit 200`, [u.companyId, status ?? null])).rows;
   }
   async getForStaff(u: AuthUser, id: string) {
     await this.authz.assert(u.id, 'orders.read');
