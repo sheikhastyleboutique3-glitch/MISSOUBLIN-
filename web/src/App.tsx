@@ -9,6 +9,9 @@ import { DashboardPage } from './pages/DashboardPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { AccountPage } from './pages/AccountPage';
+import { AccountingPage } from './pages/AccountingPage';
+import { CompliancePage } from './pages/CompliancePage';
+import { UsersPage } from './pages/UsersPage';
 
 function Signed({ children }: { children: ReactNode }) {
   const { profile, ready } = useAuth();
@@ -32,6 +35,9 @@ export function AppRoutes() {
       <Route element={<Signed><Layout /></Signed>}>
         <Route index element={<Home />} />
         <Route path="approvals" element={<Need perms={['approvals.read']}><ApprovalsPage /></Need>} />
+        <Route path="accounting" element={<Need perms={['accounting.read']}><AccountingPage /></Need>} />
+        <Route path="compliance" element={<Need perms={['compliance.read']}><CompliancePage /></Need>} />
+        <Route path="users" element={<Need perms={['identity.users.read']}><UsersPage /></Need>} />
         <Route path="settings" element={<Need perms={['settings.read']}><SettingsPage /></Need>} />
         <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

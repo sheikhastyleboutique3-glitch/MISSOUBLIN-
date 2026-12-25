@@ -94,7 +94,7 @@ MISSOUBLIN keeps all of them in **one system with one set of rules**:
 | Back-end modules (Phases 0 to 9) | ✅ Implemented and tested at API level. Per-module honest labels are in [`docs/module-status.md`](docs/module-status.md). |
 | Business scenarios A to E (order, payroll, procurement, complaint, reconciliation) | 🟡 Each runs as one automated chain at API level. None is marked "passed", because there is no UI. |
 | Real PostgreSQL, real server, Docker image, backup and restore | ✅ Run in CI on PostgreSQL 16 on every change. |
-| Staff back office (web) | 🟡 First screens: sign-in with two-step code, dashboard, approvals, settings, my account. Four languages, right-to-left for Arabic and Darija. |
+| Staff back office (web) | 🟡 Sign-in with two-step code, dashboard, approvals, settings, my account, and the set-up screens: accounting (chart, mappings, waiting events, trial balance), legal obligations, users and roles. Four languages, right-to-left for Arabic and Darija. |
 | Customer, merchant and driver apps | ⛔ Not started. |
 | Online payments, SMS, push and e-mail, file uploads | 🔌 Need external integrations. Nothing is simulated. |
 | Legal, tax and payroll values | 🧑‍⚖️ Waiting for the accountant and the legal reviewer. Defaults are 0 or off. |
@@ -371,12 +371,12 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 | Check | Runs |
 |---|---|
-| 413 API tests in 23 files: unit, API and multi-step business chains | Every change, on PGlite |
+| 414 API tests in 23 files: unit, API and multi-step business chains | Every change, on PGlite |
 | Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal | Every change, real PostgreSQL 16 |
 | Docker image: build, health check, login, non-root user | Every change |
-| Back office: 17 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
+| Back office: 31 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
 | Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
 | Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
 
@@ -386,7 +386,7 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md)**. The main items:
 
-1. 🖥️ **Screens**: the rest of the back office (accounting set-up, compliance, users and roles, every module), then the customer, merchant and driver apps.
+1. 🖥️ **Screens**: the back office for every module (orders, logistics, support, HR, payroll, treasury, procurement…), then the customer, merchant and driver apps.
 2. 📱 **SMS provider**, which customers need to verify their phone.
 3. 📒 **Accountant set-up**: chart of accounts, posting mappings, VAT and tax treatment.
 4. 🧑‍⚖️ **Legal review**: payroll rules, verification of compliance examples, approval limits.

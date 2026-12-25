@@ -28,6 +28,14 @@ export class RolesService implements OnModuleInit {
     await this.audit.log(q, { companyId: req.company_id, actorId: req.requested_by, action: 'role.assigned', entityType: 'user', entityId: p.userId, after: p, approvalId: req.id });
   }
 
+  /** The roles that exist, with what each one allows, so a role can be chosen knowingly. */
+  async list(actor: AuthUser) {
+    await this.authz.assertAny(actor.id, 'identity.roles.request');
+    return (await this.db.query(
+      `select r.code, r.name, coalesce(array_agg(rp.permission_code order by rp.permission_code) filter (where rp.permission_code is not null), '{}') as permissions
+         from roles r left join role_permissions rp on rp.role_id = r.id where r.company_id = $1 group by r.id order by r.name`, [actor.companyId])).rows;
+  }
+
   async requestAssignment(actor: AuthUser, d: { userId: string; roleCode: string; scopeType: 'company' | 'branch' | 'department'; scopeId?: string; reason: string }) {
     // The requester must hold the request permission over the target scope (a branch manager only for their branch).
     await this.authz.assert(actor.id, 'identity.roles.request', d.scopeType === 'branch' ? { branchId: d.scopeId } : d.scopeType === 'department' ? { departmentId: d.scopeId } : {});

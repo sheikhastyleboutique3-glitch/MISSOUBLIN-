@@ -18,7 +18,7 @@ Priority levels:
 
 | # | Gap | Why it matters | Who |
 |---|---|---|---|
-| 1 | **Most screens are missing.** The staff back office has its first screens: sign-in, dashboard, approvals, settings and my account. Still missing are the set-up screens (accounting, compliance verification, users and roles), every other module's screens, and the customer, merchant and driver apps. | People need screens to use the system. Scenarios A to E are tested at API level only and are not marked "passed". | Development |
+| 1 | **Most screens are missing.** The staff back office has its first screens and the set-up screens: accounting set-up, legal obligations, users and roles. Still missing: every other module's screens, and the customer, merchant and driver apps. | People need screens to use the system. Scenarios A to E are tested at API level only and are not marked "passed". | Development |
 | 2 | **SMS provider not connected.** | Customers must verify their phone by SMS code before they can sign in or order. Until a provider is connected, registration stops at that step, and it fails loudly by design. | Management chooses a provider; development connects it |
 | 3 | **Accounting set-up not entered.** No chart of accounts, posting mappings or opening balances. | Orders, payroll, receipts and coupons are recorded, but their accounting entries wait as "blocked" with a reason until the accountant does this. | Accountant |
 | 4 | **Legal and tax values not confirmed.** VAT rate (the setting defaults to 0), tax on discounted sales, payroll rule sets (none are built in), and the 12 imported compliance examples (unverified). | The system deliberately contains no Algerian rate or rule. Any figure invented from memory could be wrong. | Accountant and legal reviewer |
