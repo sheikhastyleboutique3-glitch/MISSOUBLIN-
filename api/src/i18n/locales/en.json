@@ -446,5 +446,6 @@
   "error.coupon_no_discount": "This coupon gives no discount on your order.",
   "error.loyalty_off": "The loyalty programme is not switched on.",
   "error.not_enough_points": "Not enough points.",
-  "error.period_invalid": "Invalid period: use valid dates, at most 366 days apart."
+  "error.period_invalid": "Invalid period: use valid dates, at most 366 days apart.",
+  "error.question_invalid": "The question must be between 3 and 300 characters."
 }
