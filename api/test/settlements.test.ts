@@ -101,6 +101,7 @@ describe('merchant settlement', () => {
     expect((await as(cashier).post(`${S}/merchants`, { partyId: M.m1.id, upTo: today() })).status).toBe(403);
     const c = await as(combo).post(`${S}/merchants`, { partyId: M.m1.id, upTo: today() }); expect(c.status).toBe(201); settlement = c.body.id;
     expect((await as(officer).post(`${S}/merchants`, { partyId: M.m1.id, upTo: today() })).body.code).toBe('settlement_open');
+    expect((await as(officer).get(`${S}/merchants`)).body.find((x: any) => x.id === settlement).merchant_name).toBeTruthy(); // lists carry the party name for the screen
     expect((await as(officer).get(`${S}/merchants/preview?merchantId=${M.m1.id}`)).body).toMatchObject({ lines: 0, net: '0.00' });     // its lines are taken
     expect((await as(officer).post(`${S}/merchants/${settlement}/pay`, { method: 'cash', sourceAccountId: A.T10, reference: 'REF-X1' })).status).toBe(403);
     const s = await as(combo).post(`${S}/merchants/${settlement}/submit`); expect(s.body.status).toBe('pending_approval');
@@ -182,6 +183,9 @@ describe('driver settlement', () => {
   it('is calculated, approved by someone else, and paid once with one balanced entry', async () => {
     const c = await as(combo).post(`${S}/drivers`, { partyId: driver.id, upTo: today() }); expect(c.body.net).toBe('810.00'); settlement = c.body.id;
     expect((await as(officer).post(`${S}/drivers`, { partyId: driver.id, upTo: today() })).body.code).toBe('settlement_open');
+    expect((await as(officer).get(`${S}/drivers`)).body.find((x: any) => x.id === settlement).driver_name).toBeTruthy();
+    const parties = (await as(officer).get(`${S}/drivers/parties`)).body; expect(parties.map((p: any) => p.id)).toContain(driver.id); expect(Object.keys(parties[0]).sort()).toEqual(['id', 'name', 'status']);
+    expect((await as(cashier).get(`${S}/drivers/parties`)).status).toBe(403);
     const s = await as(combo).post(`${S}/drivers/${settlement}/submit`);
     expect((await decide(combo, s.body.approvalId)).body.code).toBe('separation_of_duties');
     expect((await decide(approver, s.body.approvalId)).body.status).toBe('approved');

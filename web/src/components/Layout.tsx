@@ -17,6 +17,8 @@ export const NAV: { to: string; key: string; icon: string; perms?: string[] }[] 
   { to: '/leave', key: 'nav.leave', icon: '🗓', perms: ['hr.leave.approve', 'hr.leave.manage', 'hr.attendance.read', 'hr.roster.read'] },
   { to: '/recruitment', key: 'nav.recruitment', icon: '📣', perms: ['hr.recruitment.read'] },
   { to: '/payroll', key: 'nav.payroll', icon: '💵', perms: ['payroll.read'] },
+  { to: '/treasury', key: 'nav.treasury', icon: '💰', perms: ['treasury.read', 'refunds.pay'] },
+  { to: '/settlements', key: 'nav.settlements', icon: '🤝', perms: ['settlements.read'] },
   { to: '/accounting', key: 'nav.accounting', icon: '📒', perms: ['accounting.read'] },
   { to: '/compliance', key: 'nav.compliance', icon: '⚖️', perms: ['compliance.read'] },
   { to: '/users', key: 'nav.users', icon: '👥', perms: ['identity.users.read'] },

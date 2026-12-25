@@ -119,9 +119,15 @@ export class DriverSettlementsService implements OnModuleInit {
     });
   }
 
+  /** Drivers that can be settled, for the picker: id and name only. */
+  async parties(u: AuthUser) {
+    await this.authz.assert(u.id, 'settlements.read');
+    return (await this.db.query(`select d.user_id as id, us.full_name as name, d.status from drivers d join users us on us.id=d.user_id where d.company_id=$1 order by us.full_name`, [u.companyId])).rows;
+  }
+
   async list(u: AuthUser, driverId?: string) {
     await this.authz.assert(u.id, 'settlements.read');
-    return (await this.db.query(`select id, driver_id, up_to, status, deliveries, fees::text, bonuses::text, deductions::text, net::text, created_by, paid_at from driver_settlements where company_id=$1 and ($2::uuid is null or driver_id=$2) order by created_at desc limit 200`, [u.companyId, driverId ?? null])).rows;
+    return (await this.db.query(`select s.id, s.driver_id, us.full_name as driver_name, s.up_to, s.status, s.deliveries, s.fees::text, s.bonuses::text, s.deductions::text, s.net::text, s.created_by, s.paid_at from driver_settlements s join users us on us.id=s.driver_id where s.company_id=$1 and ($2::uuid is null or s.driver_id=$2) order by s.created_at desc limit 200`, [u.companyId, driverId ?? null])).rows;
   }
   async get(u: AuthUser, id: string) {
     await this.authz.assert(u.id, 'settlements.read');

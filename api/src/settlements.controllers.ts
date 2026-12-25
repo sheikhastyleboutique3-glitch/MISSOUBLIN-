@@ -22,6 +22,7 @@ export class AdminSettlementsController {
   @Post('merchants/:id/pay') @HttpCode(200) mPay(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.SettlementPayDto) { return this.m.pay(u, id, b); }
   @Post('merchant-adjustments') mAdjust(@CurrentUser() u: AuthUser, @Body() b: D.MerchantAdjustmentDto) { return this.m.requestAdjustment(u, b); }
 
+  @Get('drivers/parties') dParties(@CurrentUser() u: AuthUser) { return this.d.parties(u); }
   @Get('drivers/preview') dPreview(@CurrentUser() u: AuthUser, @Query('driverId', ParseUUIDPipe) id: string, @Query('upTo') t?: string) { return this.d.preview(u, id, upTo(t)); }
   @Post('drivers') dCreate(@CurrentUser() u: AuthUser, @Body() b: D.SettlementDto) { return this.d.create(u, b.partyId, b.upTo); }
   @Get('drivers') dList(@CurrentUser() u: AuthUser, @Query('driverId') id?: string) { return this.d.list(u, id); }

@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB } from '../../db/db';
 import { toCents } from '../../common/money';
+import { PermissionDenied } from '../../common/errors';
 import { AuditService } from '../audit/audit.service';
 import { AuthzService } from '../identity/authz.service';
 import { AuthUser } from '../identity/auth.service';
@@ -35,6 +36,14 @@ export class AccountingService {
     if (!r.rowCount) throw new NotFoundException({ code: 'account_not_found' });
     return r.rows[0]; // accounts are deactivated, never deleted: their history stays
   }
+  /** Accounts that can receive postings, for pickers in cash, refund and settlement screens. Codes and names only: no balances. */
+  async postableAccounts(u: AuthUser) {
+    const perms = ['accounting.read', 'treasury.cash', 'treasury.manage', 'refunds.pay', 'settlements.prepare', 'settlements.pay'];
+    let ok = false; for (const p of perms) if (this.authz.has(await this.authz.scopeFor(u.id, p))) { ok = true; break; }
+    if (!ok) throw new PermissionDenied('accounting.read');
+    return (await this.db.query('select id, code, name, type from accounts where company_id=$1 and allow_posting and active order by code', [u.companyId])).rows;
+  }
+
   async listAccounts(u: AuthUser) { await this.authz.assert(u.id, 'accounting.read'); return (await this.db.query('select * from accounts where company_id=$1 order by code', [u.companyId])).rows; }
 
   async setMapping(u: AuthUser, key: string, accountId: string) {
