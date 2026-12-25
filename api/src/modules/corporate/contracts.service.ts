@@ -158,6 +158,12 @@ export class LegalContractsService implements OnModuleInit {
   /** Tells each owner about contracts that are about to end or have ended. Safe to run many times a day: each contract is announced at most once per day. */
   async runExpiryCheck(u: AuthUser) {
     await this.authz.assert(u.id, 'contracts.manage');
+    return this.expiryCheckFor(u.companyId);
+  }
+
+  /** The same check without a person, for the scheduler. */
+  expiryCheckFor(companyId: string) {
+    const u = { companyId };
     return this.db.tx(async q => {
       const window = await this.settings.getValue<number>(q, u.companyId, 'contracts.expiry_alert_days');
       const today = await this.today(q, u.companyId);

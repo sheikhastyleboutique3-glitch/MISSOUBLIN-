@@ -112,6 +112,8 @@ export const PERMISSIONS: Record<string, string> = {
   'it.sla.manage': 'Set IT service targets',
   'it.change.manage': 'Request and implement IT changes',
   'it.change.approve': 'Approve IT changes',
+  'workflow.read': 'View scheduled jobs and their run history',
+  'workflow.manage': 'Enable, disable, reschedule and run scheduled jobs',
   'assets.read': 'View the fixed-asset register',
   'assets.manage': 'Register assets, assign and take back, run maintenance',
   'assets.dispose.request': 'Request disposal of an asset',
@@ -168,6 +170,7 @@ export const DEFAULT_ROLES: Record<string, { name: string; permissions: string[]
   risk_acceptor: { name: 'Risk acceptor', permissions: ['risks.read', 'risks.accept', 'ia.read', 'approvals.read'] },
   it_agent: { name: 'IT support agent', permissions: ['it.read', 'it.agent'] },
   it_change_approver: { name: 'IT change approver', permissions: ['it.read', 'it.change.approve', 'approvals.read'] },
-  internal_auditor: { name: 'Internal auditor', permissions: ['org.branches.read', 'org.departments.read', 'identity.users.read', 'audit.read', 'approvals.read', 'merchants.read', 'orders.read', 'inventory.read', 'hr.roster.read', 'accounting.read', 'procurement.read', 'contracts.read', 'contracts.confidential.read', 'assets.read', 'compliance.read', 'governance.read', 'risks.read', 'ia.read', 'ia.manage', 'it.read'] },
+  scheduler_admin: { name: 'Scheduler administrator', permissions: ['workflow.read', 'workflow.manage'] },
+  internal_auditor: { name: 'Internal auditor', permissions: ['org.branches.read', 'org.departments.read', 'identity.users.read', 'audit.read', 'approvals.read', 'merchants.read', 'orders.read', 'inventory.read', 'hr.roster.read', 'accounting.read', 'procurement.read', 'contracts.read', 'contracts.confidential.read', 'assets.read', 'compliance.read', 'governance.read', 'risks.read', 'ia.read', 'ia.manage', 'it.read', 'workflow.read'] },
   it_admin: { name: 'IT administrator', permissions: ['identity.mfa.reset', 'identity.users.read', 'identity.users.create', 'identity.users.suspend', 'identity.roles.request', 'it.read', 'it.agent', 'it.sla.manage', 'it.change.manage'] },
 };

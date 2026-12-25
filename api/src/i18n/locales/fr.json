@@ -425,5 +425,9 @@
   "notify.it_ticket_reply": "Le support IT a répondu à votre ticket {ref}.",
   "notify.it_ticket_question": "Le support IT a besoin d'informations de votre part sur le ticket {ref}.",
   "notify.it_ticket_resolved": "Votre ticket {ref} est résolu. Confirmez ou rouvrez-le.",
-  "notify.it_ticket_reopened": "Le demandeur a rouvert le ticket {ref}."
+  "notify.it_ticket_reopened": "Le demandeur a rouvert le ticket {ref}.",
+  "error.job_not_found": "Tâche planifiée introuvable.",
+  "error.one_schedule_only": "Choisissez une seule planification : toutes les N minutes ou chaque jour à une heure.",
+  "error.job_running": "La tâche est en cours d'exécution.",
+  "notify.job_failed": "La tâche planifiée « {title} » a échoué : {error}"
 }

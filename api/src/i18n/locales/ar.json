@@ -425,5 +425,9 @@
   "notify.it_ticket_reply": "ردّ فريق الدعم على تذكرتك {ref}.",
   "notify.it_ticket_question": "فريق الدعم يحتاج معلومات منك للتذكرة {ref}.",
   "notify.it_ticket_resolved": "حُلّت تذكرتك {ref}. أكّد الحل أو أعد فتحها.",
-  "notify.it_ticket_reopened": "أعاد الطالب فتح التذكرة {ref}."
+  "notify.it_ticket_reopened": "أعاد الطالب فتح التذكرة {ref}.",
+  "error.job_not_found": "المهمة المجدولة غير موجودة.",
+  "error.one_schedule_only": "اختر جدولة واحدة: كل عدد من الدقائق أو يوميًا في ساعة محددة.",
+  "error.job_running": "المهمة قيد التشغيل الآن.",
+  "notify.job_failed": "فشلت المهمة المجدولة «{title}»: {error}"
 }
