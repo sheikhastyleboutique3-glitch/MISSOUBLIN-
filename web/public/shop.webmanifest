@@ -1,0 +1,11 @@
+{
+  "id": "/shop/",
+  "name": "MISSOUBLIN",
+  "short_name": "MISSOUBLIN",
+  "start_url": "/shop/",
+  "scope": "/shop/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#006233",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

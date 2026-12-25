@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session.setTokens(await api<any>('POST', '/auth/mfa', { mfaToken, code })); await load();
   }, [load]);
   const logout = useCallback(async () => {
-    const rt = sessionStorage.getItem('msb.refresh');
+    const rt = session.refreshToken();
     try { if (rt) await api('POST', '/auth/logout', { refreshToken: rt }); } catch { /* signing out locally is what matters */ }
     session.clear(); setProfile(null);
   }, []);

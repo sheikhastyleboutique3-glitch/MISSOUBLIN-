@@ -98,6 +98,6 @@ export class CustomersService {
     if (!r.rowCount) throw new NotFoundException({ code: 'address_not_found' });
   }
   async profile(u: AuthUser) {
-    return (await this.db.query('select id, phone, full_name, preferred_language, phone_verified_at is not null as phone_verified from users where id=$1', [u.id])).rows[0];
+    return (await this.db.query('select u.id, u.phone, u.full_name, u.preferred_language, u.phone_verified_at is not null as phone_verified, coalesce(cp.marketing_consent, false) as marketing_consent from users u left join customer_profiles cp on cp.user_id=u.id where u.id=$1', [u.id])).rows[0];
   }
 }
