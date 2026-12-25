@@ -182,6 +182,15 @@ export class InternalAuditService implements OnModuleInit {
     return e;
   }
 
+  /** What the signed-in person must answer or do: open findings where they are the auditee, open actions they own. No audit permission needed. */
+  async mine(u: AuthUser) {
+    const findings = (await this.db.query(`select f.id, f.finding_no, f.title, f.description, f.severity, f.status, f.management_response, e.ref_no from ia_findings f join ia_engagements e on e.id=f.engagement_id
+      where e.company_id=$1 and f.auditee_id=$2 and f.status='open' order by f.finding_no`, [u.companyId, u.id])).rows;
+    const actions = (await this.db.query(`select a.id, a.action, a.due_on, a.status, f.finding_no, e.ref_no from ia_actions a join ia_findings f on f.id=a.finding_id join ia_engagements e on e.id=f.engagement_id
+      where e.company_id=$1 and a.owner_id=$2 and a.status in ('open','reopened') order by a.due_on`, [u.companyId, u.id])).rows;
+    return { findings, actions };
+  }
+
   async overdueActions(u: AuthUser) {
     await this.authz.assertAny(u.id, 'ia.read');
     const today = localDate(new Date(), await this.settings.getValue<string>(this.db, u.companyId, 'company.timezone'));

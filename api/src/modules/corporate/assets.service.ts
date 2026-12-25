@@ -137,6 +137,12 @@ export class AssetsService implements OnModuleInit {
   }
 
   /** What an employee currently holds: needed before final pay or a termination. */
+  /** Who an asset can be handed to: active employees, id and name only. */
+  async holders(u: AuthUser) {
+    await this.authz.assert(u.id, 'assets.manage');
+    return (await this.db.query(`select id, full_name, employee_no from employees where company_id=$1 and status = 'active' order by full_name`, [u.companyId])).rows;
+  }
+
   async heldBy(u: AuthUser, employeeId: string) {
     await this.authz.assertAny(u.id, 'assets.read');
     return (await this.db.query(`select a.id, a.asset_no, a.name, s.assigned_at, s.condition_out from asset_assignments s join fixed_assets a on a.id=s.asset_id where s.employee_id=$1 and a.company_id=$2 and s.returned_at is null order by s.assigned_at`, [employeeId, u.companyId])).rows;
