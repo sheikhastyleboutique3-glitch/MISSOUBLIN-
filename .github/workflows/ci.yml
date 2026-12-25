@@ -50,7 +50,7 @@ jobs:
           BACKUP_DIR: ${{ runner.temp }}/backups
         run: |
           # match the client tools to the PostgreSQL 16 server (the runner ships a newer client by default)
-          sudo apt-get install -y -qq postgresql-client-16 >/dev/null
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq postgresql-client-16 >/dev/null
           export PATH="/usr/lib/postgresql/16/bin:$PATH"
           pg_dump --version
           # a mismatched client must be refused with a clear message, not produce an unusable backup
