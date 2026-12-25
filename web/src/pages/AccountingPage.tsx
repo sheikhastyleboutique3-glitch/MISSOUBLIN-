@@ -4,6 +4,8 @@ import { useAuth } from '../auth';
 import { LOCALE, useI18n } from '../i18n';
 import { ErrorBox, Field, formatValue, Loading, Notice, Page } from '../components/ui';
 import { Tabs } from '../components/Tabs';
+import { ResourcePage } from '../components/Resource';
+import { JournalEntries, periodsConfig, Reports } from './finance';
 
 interface Account { id: string; code: string; name: string; type: string; parent_id: string | null; allow_posting: boolean; active: boolean }
 const TYPES = ['asset', 'liability', 'equity', 'revenue', 'expense'];
@@ -16,6 +18,9 @@ export function AccountingPage() {
     { key: 'mappings', title: t('acc.tab.mappings'), body: () => <Mappings /> },
     { key: 'outbox', title: t('acc.tab.outbox'), body: () => <Outbox /> },
     { key: 'tb', title: t('acc.tab.tb'), body: () => <TrialBalance /> },
+    { key: 'entries', title: t('je.title'), body: () => <JournalEntries /> },
+    { key: 'reports', title: t('rep.title'), body: () => <Reports /> },
+    { key: 'periods', title: t('per.title'), body: () => <ResourcePage config={periodsConfig} /> },
   ];
   return <Page title={t('acc.title')} intro={t('acc.intro')}>{can('accounting.read') ? <Tabs label={t('acc.title')} tabs={tabs} /> : null}</Page>;
 }

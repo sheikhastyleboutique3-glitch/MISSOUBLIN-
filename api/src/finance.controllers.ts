@@ -16,6 +16,7 @@ export class AdminFinanceController {
   constructor(private acc: AccountingService, private outbox: FinanceOutboxService, private treasury: TreasuryService, private refunds: RefundPayoutService) {}
 
   @Post('accounts') account(@CurrentUser() u: AuthUser, @Body() b: D.AccountDto) { return this.acc.createAccount(u, b); }
+  @Get('accounts/postable') postable(@CurrentUser() u: AuthUser) { return this.acc.postableAccounts(u); }
   @Get('accounts') accounts(@CurrentUser() u: AuthUser) { return this.acc.listAccounts(u); }
   @Patch('accounts/:id/active') active(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ActiveDto) { return this.acc.setActive(u, id, b.active); }
   @Get('mappings') mappings(@CurrentUser() u: AuthUser) { return this.acc.mappings(u); }
@@ -54,6 +55,7 @@ export class AdminFinanceController {
   @Post('handovers') handover(@CurrentUser() u: AuthUser, @Body() b: D.HandoverDto) { return this.treasury.handover(u, b); }
   @Get('driver-cash') driverCash(@CurrentUser() u: AuthUser) { return this.treasury.driverCash(u); }
 
+  @Get('banks') banks(@CurrentUser() u: AuthUser) { return this.treasury.listBanks(u); }
   @Post('banks') bank(@CurrentUser() u: AuthUser, @Body() b: D.BankDto) { return this.treasury.createBank(u, b); }
   @Post('banks/:id/transactions') importTx(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.BankImportDto) { return this.treasury.importTransactions(u, id, b.rows); }
   @Post('bank-transactions/:id/match') @HttpCode(200) match(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.MatchDto) { return this.treasury.match(u, id, b.lineId); }

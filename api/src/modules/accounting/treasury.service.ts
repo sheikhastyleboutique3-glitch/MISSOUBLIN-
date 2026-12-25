@@ -39,6 +39,16 @@ export class TreasuryService {
     for (const r of rows) r.balance = fromCents(await this.journal.balanceCents(this.db, r.account_id));
     return rows;
   }
+  /** Bank accounts with the account number masked to its last 4 characters. */
+  async listBanks(u: AuthUser) {
+    await this.authz.assertAny(u.id, 'treasury.read');
+    const rows = (await this.db.query('select id, name, account_id, account_number_enc from bank_accounts where company_id=$1 order by name', [u.companyId])).rows;
+    return Promise.all(rows.map(async (r: any) => {
+      const n = r.account_number_enc ? this.cipher.decrypt(r.account_number_enc) : null;
+      return { id: r.id, name: r.name, account_id: r.account_id, account_number: n ? `••••${n.slice(-4)}` : null, balance: fromCents(await this.journal.balanceCents(this.db, r.account_id)) };
+    }));
+  }
+
   async createBank(u: AuthUser, d: { name: string; accountId: string; accountNumber?: string }) {
     await this.authz.assert(u.id, 'treasury.manage');
     return this.db.tx(async q => {

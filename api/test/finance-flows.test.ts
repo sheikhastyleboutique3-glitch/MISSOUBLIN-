@@ -71,6 +71,14 @@ beforeAll(async () => {
 afterAll(async () => { await t.app.close(); });
 
 describe('business events become journal entries only when accounting is ready', () => {
+  it('pickers: postable accounts (codes and names only) for cash staff, bank accounts with the number masked', async () => {
+    const acc = await as(cashier).get(`${F}/accounts/postable`);
+    expect(acc.status).toBe(200); expect(acc.body.length).toBeGreaterThan(0); expect(Object.keys(acc.body[0]).sort()).toEqual(['code', 'id', 'name', 'type']);
+    expect((await as(agent).get(`${F}/accounts/postable`)).status).toBe(403);
+    const banks = (await as(cashier).get(`${F}/banks`)).body; const b = banks.find((x: any) => x.id === bankId);
+    expect(b.account_number).toBe('••••6789'); expect(JSON.stringify(banks)).not.toContain('00799999'); expect(b).not.toHaveProperty('account_number_enc');
+    expect((await as(agent).get(`${F}/banks`)).status).toBe(403);
+  });
   let o1: string, o2: string;
   it('a delivered order is queued; with no accounts mapped it is blocked with the reason, never lost', async () => {
     o1 = await delivered('m1');

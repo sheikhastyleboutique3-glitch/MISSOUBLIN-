@@ -14,7 +14,7 @@ export interface Column { key: string; label: string; fmt?: Fmt; ltr?: boolean; 
 /** `l` is a translation key, or a name from the server when `raw` is set (branches, people, leave types). */
 export interface Opt { value: string; l: string; raw?: boolean }
 export interface FieldDef { name: string; label: string; type: 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'time' | 'month' | 'select' | 'checkbox'; required?: boolean; options?: Opt[]; min?: number; max?: number; minLength?: number; maxLength?: number; hint?: string; initial?: (row: any) => string | boolean; ltr?: boolean }
-export interface Action { key: string; label: string; perm?: string[]; when?: (row: any, me: { id: string }) => boolean; method: 'POST' | 'PATCH' | 'PUT'; path: (row: any) => string; fields?: FieldDef[]; body?: (v: Record<string, any>, row: any) => unknown; then?: (result: any, row: any, v: Record<string, any>) => Promise<unknown>; done: string; danger?: boolean }
+export interface Action { key: string; label: string; perm?: string[]; when?: (row: any, me: { id: string }) => boolean; method: 'POST' | 'PATCH' | 'PUT' | 'DELETE'; path: (row: any) => string; fields?: FieldDef[]; body?: (v: Record<string, any>, row: any) => unknown; then?: (result: any, row: any, v: Record<string, any>) => Promise<unknown>; done: string; danger?: boolean }
 export interface Filter { name: string; label: string; options: Opt[] }
 export interface ResourceConfig {
   title: string; intro?: string; path: string; rowKey: string; columns: Column[]; filters?: Filter[]; search?: { name: string; label: string };
