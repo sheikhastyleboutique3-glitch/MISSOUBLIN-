@@ -1,0 +1,162 @@
+# Operations guide: install, update, back up, restore
+
+This guide is for the person who runs MISSOUBLIN on a server. Commands are given for **Docker Compose**, the supported way to run it. Section 8 covers running it without Docker.
+
+> **What has been checked, and where:** every command in sections 3 to 6 has a counterpart that runs automatically in CI on a real PostgreSQL 16 server. That counterpart covers building, migrating, bootstrapping, starting the server, logging in, refusing an anonymous request, backing up, encrypted backup, restoring and verifying a restore. Your own server has **not** been tested. Do the restore drill in section 6 before you rely on the backups.
+
+---
+
+## 1. What you need
+
+| Item | Notes |
+|---|---|
+| A Linux server with Docker and Docker Compose | 2 vCPU and 4 GB RAM is a reasonable start for a pilot. This has not been load-tested (see `docs/gaps.md`). |
+| A domain name and HTTPS | Put a reverse proxy in front, such as Caddy, Nginx or Traefik. Set `TRUST_PROXY=true` only behind a proxy you control, because the API then trusts `X-Forwarded-For` for rate limiting. |
+| Somewhere **off the server** to keep backups | A second machine, object storage or an external disk. A backup kept on the same disk is lost with the disk. |
+| `openssl` | Used to generate secrets and to encrypt backups. |
+
+## 2. Secrets (`.env`)
+
+Copy `.env.example` to `.env` and fill every value. **Never commit `.env`.**
+
+```bash
+cp .env.example .env
+echo "DB_PASSWORD=$(openssl rand -hex 24)"   >> .env
+echo "JWT_SECRET=$(openssl rand -hex 32)"    >> .env
+echo "DATA_ENC_KEY=$(openssl rand -hex 32)"  >> .env
+```
+
+Remove the empty lines that came from the example. The server **refuses to start** with a value that is too short, looks like a placeholder (`change-me`, `generate-a-random…`) or has too little variety.
+
+| Variable | Purpose | If it is lost or leaked |
+|---|---|---|
+| `DB_PASSWORD` | Database password. | Change it in PostgreSQL and in `.env`. |
+| `JWT_SECRET` | Signs sign-in tokens. | Replace it and restart. **Everyone is signed out.** Nothing else is lost. |
+| `DATA_ENC_KEY` | Encrypts employee national IDs and bank accounts, supplier and company bank account numbers, and two-step-verification secrets. | **Keep a copy offline, separately from the backups.** Without it those fields cannot be read again, even from a backup. No tool exists yet to change this key (see `docs/gaps.md`). |
+| `TRUST_PROXY` | Set to `true` behind your reverse proxy. | Not a secret. |
+| `SCHEDULER` | Set to `off` to stop recurring jobs on an instance, for example a second server. | Not a secret. |
+| `PORT` | Port the API listens on. The default is `3000`. | Not a secret. |
+
+## 3. First installation
+
+```bash
+docker compose up -d --build                 # database + API; migrations run automatically at start
+docker compose run --rm \
+  -e OWNER_EMAIL=you@yourcompany.dz -e OWNER_PASSWORD='a-long-password-12+' \
+  -e COMPANY_NAME='MISSOUBLIN' api node dist/db/bootstrap-cli.js   # once: creates the company, default roles and the first CEO account
+curl -fsS http://localhost:3000/v1/readyz    # {"status":"ready"} when the API can reach the database
+```
+
+- `GET /v1/healthz` means the process is alive. `GET /v1/readyz` means it can serve requests, because the database answers. Point your proxy or orchestrator at `/v1/readyz`. The container's own `HEALTHCHECK` already uses it.
+- The bootstrap step works only once. It refuses to run a second time.
+
+**First things to configure** after signing in as the CEO. Nothing below is filled in for you on purpose.
+
+1. Sign in, then turn on two-step verification for your own account (`POST /v1/me/mfa/setup`, then `/enable`).
+2. Optionally set `security.mfa_required_for_admins = true`. From then on, every staff account must set up two-step verification before it can do anything else. You cannot switch this on before your own account has it.
+3. The accountant enters the chart of accounts and the posting mappings. Accounting events wait, marked "blocked" with the reason, until this is done.
+4. Management confirms or edits the proposed approval limits, settings (VAT rate, delivery fee, loyalty rates) and roles.
+5. A legal reviewer verifies or retires each imported compliance example. Unverified examples never count as obligations.
+6. Choose and connect an SMS provider. Until then customers cannot verify their phone, so they cannot sign in or order.
+
+## 4. Updating to a new version
+
+Database changes (migrations) are applied automatically when the API starts. Each one runs in a single transaction: a failing migration is fully undone and the API does not start. If two copies start at the same moment, they take turns.
+
+**Migrations only go forward.** The way back from a bad update is to restore the backup taken just before it. Always:
+
+```bash
+# 1. back up first (section 5) and check the file is there
+# 2. get the new version
+git pull
+# 3. rebuild and restart; migrations run at start
+docker compose up -d --build
+# 4. confirm
+curl -fsS http://localhost:3000/v1/readyz
+docker compose logs --tail=50 api
+```
+
+If the API does not become ready, the logs name the migration that failed and why. Your data is unchanged by a failed migration, so you can go back to the previous version (`git checkout <previous-tag>`, then `docker compose up -d --build`) while the problem is fixed.
+
+## 5. Backups
+
+### 5.1 With Docker Compose (simplest; tools always match the server version)
+
+```bash
+mkdir -p backups
+docker compose exec -T db pg_dump -U missoublin --format=custom --no-owner missoublin > "backups/missoublin-$(date -u +%Y%m%d-%H%M%SZ).dump"
+```
+
+To encrypt the file:
+
+```bash
+docker compose exec -T db pg_dump -U missoublin --format=custom --no-owner missoublin \
+ | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_PASSPHRASE -out "backups/missoublin-$(date -u +%Y%m%d-%H%M%SZ).dump.enc"
+```
+
+### 5.2 With the scripts in `ops/` (any host that can reach the database)
+
+```bash
+DATABASE_URL=postgres://missoublin:...@host:5432/missoublin \
+BACKUP_DIR=/srv/backups BACKUP_PASSPHRASE='…' BACKUP_KEEP_DAYS=30 \
+ops/backup.sh
+```
+
+- The script writes `missoublin-<UTC time>.dump`, or `.dump.enc` when `BACKUP_PASSPHRASE` is set, and a `.sha256` checksum beside it. The file is readable only by you.
+- It refuses to run with `pg_dump` and `psql` of a different major version than the server. A dump from a newer tool cannot be restored into an older server, and CI caught exactly this.
+- With `BACKUP_KEEP_DAYS` set, it deletes its own backups older than N days. Nothing is deleted when it is unset.
+
+### 5.3 Schedule it and copy it away
+
+Example cron entry: a backup every night at 02:30, kept 30 days, then copied off the server.
+
+```cron
+30 2 * * *  cd /srv/missoublin && set -a && . ./.env.backup && set +a && ops/backup.sh && rclone copy /srv/backups remote:missoublin-backups
+```
+
+Use any copy tool you trust, such as `rclone`, `rsync` or `aws s3 cp`. **A backup that never leaves the server does not protect you from losing the server.**
+
+What a nightly dump does **not** give you: recovery to a moment between two backups. For that you need continuous WAL archiving (point-in-time recovery), which is not set up (see `docs/gaps.md`).
+
+## 6. Restoring, and the restore drill
+
+`ops/restore.sh` only restores into an **empty** database. It refuses a target that already has tables, and it refuses a file whose checksum no longer matches.
+
+```bash
+# restore into a NEW empty database, check it, then point the API at it
+createdb -h host -U postgres missoublin_restored
+BACKUP_PASSPHRASE='…' ops/restore.sh /srv/backups/missoublin-20260101-023000Z.dump.enc postgres://postgres:...@host:5432/missoublin_restored
+```
+
+**Restore drill.** Do it now, and then every month. A backup you have never restored is a hope, not a backup.
+
+```bash
+DATABASE_URL=postgres://...@host:5432/missoublin \
+ADMIN_DATABASE_URL=postgres://postgres:...@host:5432/postgres \
+BACKUP_PASSPHRASE='…' \
+ops/verify-backup.sh /srv/backups/missoublin-<latest>.dump.enc
+# -> OK: 154 tables restored with identical row counts (… rows)
+```
+
+The script restores into a temporary database, compares the row count of every table with the live database, prints the number of tables compared, and removes the temporary database. Run it right after a backup. On a busy system the counts can differ slightly if people used the system in between.
+
+## 7. Security switches and good practice
+
+- Turn on **two-step verification** for all staff (section 3).
+- Use HTTPS only. Do not expose the database port, which is not published in `docker-compose.yml`.
+- Keep `DATA_ENC_KEY` and the backup passphrase in a password manager or a sealed envelope, **apart from** the backups.
+- Accounts lock for 15 minutes after 5 wrong passwords or codes. Sign-in tokens last 15 minutes and sessions 30 days. Changing a password ends every session.
+- Money, audit and history tables reject UPDATE, DELETE and TRUNCATE at the database level. The application still connects as the table owner, which could remove those protections. A separate, restricted runtime role is listed in `docs/gaps.md`.
+
+## 8. Without Docker
+
+You need Node.js 22 and PostgreSQL 16.
+
+```bash
+cd api && npm ci && npm run build
+export DATABASE_URL=… JWT_SECRET=… DATA_ENC_KEY=…
+OWNER_EMAIL=… OWNER_PASSWORD=… npm run bootstrap    # once
+npm start                                           # runs migrations, then listens on $PORT
+```
+
+Run it under a process manager such as systemd or pm2 so it restarts after a crash or a reboot.

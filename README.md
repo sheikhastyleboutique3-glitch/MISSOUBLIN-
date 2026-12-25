@@ -1,2 +1,434 @@
-# MISSOUBLIN – المسبلين
-منظومة أعمال رقمية جزائرية متكاملة. الوثائق في `docs/`، والحالة: Phase 0 (تصميم).
+<p align="center">
+  <img src="docs/images/banner.svg" alt="MISSOUBLIN — المسبلين" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/sheikhastyleboutique3-glitch/MISSOUBLIN-/actions/workflows/ci.yml"><img src="https://github.com/sheikhastyleboutique3-glitch/MISSOUBLIN-/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white" alt="NestJS 11">
+  <img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
+  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/languages-dz%20%C2%B7%20ar%20%C2%B7%20fr%20%C2%B7%20en-006233" alt="4 languages">
+  <img src="https://img.shields.io/badge/status-API%20only%2C%20pre--production-D49B2A" alt="Status: API only, pre-production">
+</p>
+
+<p align="center">
+  <b>One self-hosted platform to run an Algerian delivery marketplace and the company behind it.</b><br>
+  Marketplace · delivery · customer service · HR & payroll · double-entry accounting · procurement · contracts, risk, audit and IT · dashboards.
+</p>
+
+---
+
+<div dir="rtl">
+
+### 🇩🇿 بالعربية باختصار
+
+**MISSOUBLIN (المسبلين)** منظومة أعمال جزائرية متكاملة تُستضاف على خادمك. الكود والبيانات ملكك، ولا ارتباط بمزوّد واحد. تجمع في خادم واحد وقاعدة بيانات PostgreSQL واحدة:
+- سوق التجار والطلبات مع الدفع عند الاستلام
+- التوصيل والمخزون
+- خدمة العملاء
+- الموارد البشرية والرواتب
+- المحاسبة بالقيد المزدوج
+- المشتريات
+- العقود والأصول والالتزامات القانونية والمخاطر والتدقيق الداخلي وتقنية المعلومات
+- لوحات المؤشرات
+
+**الحالة الحالية:**
+- واجهة برمجية (API) كاملة ومُختبرة.
+- **لا توجد واجهات مستخدم بعد.**
+- لا قيم قانونية أو ضريبية جزائرية مدمجة: كل نسبة وقاعدة يُدخلها المختص ويعتمدها.
+- اقرأ [ما ينقص](docs/gaps.md) و[دليل التشغيل والنسخ الاحتياطي](docs/operations.md) قبل أي استعمال حقيقي.
+
+</div>
+
+---
+
+## 📑 Contents
+
+- [Why it exists](#-why-it-exists)
+- [Status, said plainly](#-status-said-plainly)
+- [Architecture](#-architecture)
+- [Modules](#-modules)
+- [Key workflows](#-key-workflows)
+- [Quick start](#-quick-start)
+- [Configuration](#-configuration)
+- [Updates](#-updates)
+- [Backups and restore](#-backups-and-restore)
+- [Security model](#-security-model)
+- [Testing and quality](#-testing-and-quality)
+- [What is missing](#-what-is-missing)
+- [Repository layout](#-repository-layout)
+- [Project rules](#-project-rules)
+
+---
+
+## 🎯 Why it exists
+
+Running a delivery marketplace means running many businesses at once:
+- orders and merchants;
+- drivers and cash on delivery;
+- support and refunds;
+- staff and payroll;
+- the books, suppliers, contracts, risks and IT.
+
+MISSOUBLIN keeps all of them in **one system with one set of rules**:
+
+| Principle | What it means in the code |
+|---|---|
+| 🏠 **You own it** | Plain NestJS and PostgreSQL in Docker, with no proprietary cloud service. Your data stays in your database ([ADR-001](docs/adr/ADR-001-portable-architecture.md)). |
+| 🔐 **The server decides** | Every permission is checked on the server, with branch or department scope. Screens hide things for convenience only. |
+| 🧾 **Nothing is rewritten** | Ledger entries, audit events, stock movements, payments and history rows refuse UPDATE, DELETE and TRUNCATE in the database. Corrections are made by reversal. |
+| 👥 **Two people for money** | Approvals, payroll, settlements, invoices, coupons, contracts, policies and disposals all refuse to let the person who prepared something also approve it. |
+| ⚖️ **No invented law** | No Algerian tax rate, payroll rule, chart of accounts or legal deadline is built in. Experts enter them as data; until then the system waits and says why. |
+| 📏 **Honest numbers** | Dashboards compute live figures with a written definition. "Cannot be measured" is shown as `null`, never as `0`. |
+| 🌍 **Four languages** | Every message exists in Algerian Darija, Arabic, French and English. A check fails the build if one is missing. |
+
+---
+
+## 🚦 Status, said plainly
+
+> [!IMPORTANT]
+> **This is a back end without screens.** All 435 routes are reachable over HTTP and covered by automated tests. No web or mobile app exists yet. Do not put real customers, staff or money on it before working through the [P0 list](docs/gaps.md#p0-before-going-live).
+
+| Area | State |
+|---|---|
+| Back-end modules (Phases 0 to 9) | ✅ Implemented and tested at API level. Per-module honest labels are in [`docs/module-status.md`](docs/module-status.md). |
+| Business scenarios A to E (order, payroll, procurement, complaint, reconciliation) | 🟡 Each runs as one automated chain at API level. None is marked "passed", because there is no UI. |
+| Real PostgreSQL, real server, Docker image, backup and restore | ✅ Run in CI on PostgreSQL 16 on every change. |
+| Web and mobile apps | ⛔ Not started. |
+| Online payments, SMS, push and e-mail, file uploads | 🔌 Need external integrations. Nothing is simulated. |
+| Legal, tax and payroll values | 🧑‍⚖️ Waiting for the accountant and the legal reviewer. Defaults are 0 or off. |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients["Clients (to be built)"]
+    C1[Customer app]:::todo
+    C2[Merchant portal]:::todo
+    C3[Driver app]:::todo
+    C4[Staff back office]:::todo
+  end
+  P[HTTPS reverse proxy]
+  subgraph API["MISSOUBLIN API · NestJS 11"]
+    G[Auth guard<br/>JWT · MFA policy · rate limit]
+    Z[Authorization<br/>permission + branch / department scope]
+    M[Domain modules]
+    A[Approvals engine]
+    O[Finance outbox]
+    S[Scheduler]
+    AU[Audit log]
+  end
+  DB[(PostgreSQL 16<br/>constraints · triggers · append-only tables)]
+  X[[External: SMS · payments · LLM · storage]]:::todo
+  C1 & C2 & C3 & C4 --> P --> G --> Z --> M
+  M --> A & O & AU
+  S --> M
+  M --> DB
+  O -->|posted by accountant or scheduler| DB
+  M -. ports and adapters .-> X
+  classDef todo stroke-dasharray: 5 5,stroke:#D49B2A,color:#8a6a1c;
+```
+
+- **One deployable, many modules.** It is a modular monolith: modules call each other through services, never through each other's tables.
+- **Rules live in the database too.** Balance checks, immutability, frozen documents, one-open-thing-at-a-time indexes and CHECK constraints hold even if application code has a bug.
+- **Integrations are ports.** SMS, the assistant and future payment or storage providers sit behind interfaces. The default adapter **fails loudly**; it never pretends.
+
+---
+
+## 🧩 Modules
+
+<p align="center"><img src="docs/images/modules.svg" alt="Module map" width="100%"></p>
+
+<details>
+<summary><b>Open the full list (25 back-end modules)</b></summary>
+
+| Domain | Modules | Highlights |
+|---|---|---|
+| 🛒 Commerce | customers, merchants, catalog, cart, orders, promotions | Phone verification by SMS code; prices always from the database; idempotent checkout; order status graph stored as data; platform-funded coupons with atomic use counting; loyalty points as single-use vouchers. |
+| 🚚 Logistics | logistics, inventory | Driver approval and zones; automatic or manual dispatch with override reasons; random tracking numbers and public tracking; 4-digit delivery code with limited attempts; COD collection; fleet; FEFO stock lots, transfers, counts and adjustments by approval. |
+| 🎧 Service | crm, support, messaging, assistant, notifications | Segments; tickets with 7 statuses; refund decisions with approval levels; live chat with queues; rule-based assistant answering only from the customer's own orders and the knowledge base; call log and callbacks. |
+| 👥 People | hr, payroll | Encrypted national ID and bank details; contracts; recruitment; shifts and attendance; leave ledger; payroll from approved, frozen rule sets with separate verification, validation and payment. |
+| 💰 Finance | accounting, settlements | Double-entry ledger enforced by triggers; monthly periods that close in order; outbox events posted by the accountant; tills, bank import and matching; merchant and driver settlements built from ledger lines. |
+| 📦 Procurement | procurement | Supplier approval; purchase requests with two approval levels; orders within the approved amount; goods receipts into stock; three-way-match invoices with holds; duplicate detection; payments; AP ageing. |
+| ⚖️ Corporate | corporate | Commercial contracts with immutable versions; fixed assets with custody and disposal; legal obligations that need a legal reviewer's citation; policies with per-version acknowledgment; risk register; internal audit with independence rules; IT tickets, service targets and change control. |
+| 🧭 Platform | identity, org, approvals, audit, settings, workflow, bi | Roles and scopes; TOTP two-step verification; approvals engine with levels, amount limits and guards; immutable audit; validated settings; scheduler with leases and run history; dashboards; management assistant. |
+
+Counts: 127 permissions, 47 default roles, 20 migrations, 454 translation keys per language.
+</details>
+
+---
+
+## 🔁 Key workflows
+
+<details open>
+<summary><b>🛵 Customer order to cash in the books</b></summary>
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor C as Customer
+  participant API
+  actor M as Merchant
+  actor D as Driver
+  actor Acc as Accountant
+  C->>API: register + verify phone (SMS code)
+  C->>API: checkout (COD, optional coupon)
+  Note over API: prices from DB · stock reserved · coupon use counted atomically
+  M->>API: accept → preparing → ready
+  API->>D: assignment (auto or manual)
+  D->>API: pick up (scan tracking no.)
+  D->>API: deliver with customer's 4-digit code
+  Note over API: COD collected · order completed · accounting event queued
+  Acc->>API: post outbox (or the scheduler does)
+  Note over API: Dr cash with drivers / Cr merchant payable, commission, delivery, tax, Dr promotion expense
+  D->>API: cash handover at the till
+  Acc->>API: merchant settlement → approval by another person → payment
+```
+</details>
+
+<details>
+<summary><b>✅ Approvals (used by every sensitive action)</b></summary>
+
+```mermaid
+flowchart TD
+  R[Request created<br/>amount + reason] --> P{Policy for this type}
+  P -- none --> X[Refused: no approval policy]
+  P --> L1[Level 1 approver]
+  L1 -->|amount above level limit<br/>or always escalate| L2[Level 2 approver]
+  L1 -->|within limit| H[Handler applies the change<br/>in the same transaction]
+  L2 --> H
+  H -->|handler fails| F[Recorded as failed · nothing applied]
+  L1 & L2 -. "requester, or someone who already decided,<br/>or a guard (e.g. invoice recorder)" .-> D[Refused: separation of duties]
+```
+</details>
+
+<details>
+<summary><b>📦 Procurement: request → order → receipt → invoice → payment</b></summary>
+
+```mermaid
+flowchart LR
+  PR[Purchase request] -->|dept head, 2nd level above limit| PO[Purchase order<br/>≤ approved amount · lines frozen]
+  PO --> GR[Goods receipt<br/>not by the buyer · stock at order price]
+  GR -->|outbox| L1[(Dr inventory / Cr goods received not invoiced)]
+  GR --> INV{Supplier invoice<br/>3-way match}
+  INV -->|qty > received| HOLDQ[Held · cannot be overridden]
+  INV -->|price over tolerance| HOLDP[Held · override approval]
+  INV -->|matched| AP[Approval · not by the recorder]
+  HOLDP --> AP
+  AP --> L2[(Dr GRNI ± price variance + input tax / Cr supplier payable)]
+  AP --> PAY[Payment · not by the recorder] --> L3[(Dr supplier payable / Cr bank or till)]
+```
+</details>
+
+<details>
+<summary><b>🧑‍💼 Payroll</b></summary>
+
+```mermaid
+flowchart LR
+  RS[Rule set drafted] -->|2 people approve| FR[Frozen rule set]
+  FR --> RUN[Run calculated] --> VA[Attendance verified] --> RV[Reviewed] --> FV[Finance validated] --> MA[Management approved] --> PD[Paid]
+  PD -->|outbox| GL[(Salary expense, withholdings, net pay)]
+  RUN -. no active rule set .-> STOP[Refused: no payroll without approved rules]
+```
+</details>
+
+<details>
+<summary><b>⚖️ Legal obligations (no invented law)</b></summary>
+
+```mermaid
+flowchart LR
+  EX[Example library<br/>topic + authority only] -->|import| DR[Draft · unverified]
+  NEW[Company adds its own] --> DR
+  DR -->|legal reviewer ≠ author<br/>writes the official citation| AC[Active · tracked]
+  AC -->|wording changes| DR
+  AC --> DUE[Reminders before due date] --> EV[Filing recorded with evidence<br/>immutable] --> AC
+```
+</details>
+
+<details>
+<summary><b>💾 Update and backup cycle</b></summary>
+
+```mermaid
+flowchart LR
+  B[Back up<br/>pg_dump or ops/backup.sh] --> OFF[Copy off the server]
+  B --> U[git pull · docker compose up -d --build]
+  U --> MIG{Migrations at start<br/>one transaction each · advisory lock}
+  MIG -->|ok| READY[/v1/readyz = ready/]
+  MIG -->|fails| RB[Fully undone · API stays down<br/>go back to previous version]
+  OFF --> DRILL[Monthly drill<br/>ops/verify-backup.sh]
+```
+</details>
+
+---
+
+## 🚀 Quick start
+
+> [!NOTE]
+> You need Docker with Compose, and `openssl`. The full guide, including HTTPS and first configuration, is in [`docs/operations.md`](docs/operations.md).
+
+```bash
+git clone https://github.com/sheikhastyleboutique3-glitch/MISSOUBLIN-.git && cd MISSOUBLIN-
+cp .env.example .env
+#   fill .env:  DB_PASSWORD=$(openssl rand -hex 24)  JWT_SECRET=$(openssl rand -hex 32)  DATA_ENC_KEY=$(openssl rand -hex 32)
+docker compose up -d --build
+docker compose run --rm -e OWNER_EMAIL=you@company.dz -e OWNER_PASSWORD='at-least-12-chars' api node dist/db/bootstrap-cli.js
+curl -fsS http://localhost:3000/v1/readyz        # {"status":"ready"}
+```
+
+Sign in:
+
+```bash
+curl -s -X POST http://localhost:3000/v1/auth/login -H 'content-type: application/json' \
+  -d '{"identifier":"you@company.dz","password":"at-least-12-chars"}'
+```
+
+### Developing
+
+```bash
+cd api
+npm ci
+npm test                 # all tests on PGlite (PostgreSQL in WebAssembly); no database needed
+npm run typecheck
+npm run i18n:check       # every error code translated in all 4 languages
+npm run build
+```
+
+---
+
+## ⚙️ Configuration
+
+| Where | What |
+|---|---|
+| `.env` | `DB_PASSWORD`, `JWT_SECRET`, `DATA_ENC_KEY` (required; weak or placeholder values are refused), `TRUST_PROXY`, `SCHEDULER=off`, `PORT`. |
+| `PATCH /v1/settings/:key` | Validated business settings: time zone, VAT rate, delivery fee, minimum order, support windows, alert windows, loyalty rates, procurement tolerances, risk threshold, and the two-step requirement for staff. Each change needs a reason and is audited. |
+| Approval policies | Levels, permissions and amount limits per request type, stored as data. Seeded values are **proposals**. |
+| Posting mappings | The accountant chooses which account carries each business meaning, such as merchant payable or promotion expense. |
+| `/v1/admin/workflow/jobs` | Turn scheduled jobs on or off and set their time. The job that posts to the ledger is **off** until finance enables it. |
+
+---
+
+## 🔄 Updates
+
+```bash
+mkdir -p backups && docker compose exec -T db pg_dump -U missoublin -Fc missoublin > backups/before-update.dump   # 1. always back up first
+git pull                                        # 2. new version
+docker compose up -d --build                    # 3. migrations run automatically, once, in order
+curl -fsS http://localhost:3000/v1/readyz       # 4. confirm
+```
+
+- Migrations only go forward.
+- A failing migration is completely undone, and the API does not start. Your data is unchanged, and you can return to the previous version.
+- Going back after a *successful* update means restoring the backup from step 1.
+
+Details: [`docs/operations.md` § 4](docs/operations.md#4-updating-to-a-new-version).
+
+---
+
+## 💾 Backups and restore
+
+| Script | Does |
+|---|---|
+| [`ops/backup.sh`](ops/backup.sh) | Writes a time-stamped `pg_dump` with a `.sha256` checksum. It encrypts the file when `BACKUP_PASSPHRASE` is set, and can prune old backups. It refuses client tools whose version differs from the server. |
+| [`ops/restore.sh`](ops/restore.sh) | Restores **only into an empty database**, after checking the checksum. |
+| [`ops/verify-backup.sh`](ops/verify-backup.sh) | Restores into a temporary database, compares the row count of **every table** with the live one, and cleans up. This is your monthly restore drill. |
+
+CI runs all three on PostgreSQL 16 on every change: 154 tables compared, for plain and encrypted backups. CI also confirms the scripts refuse a wrong passphrase, a damaged file, a non-empty target and mismatched tools.
+
+> [!WARNING]
+> Keep backups **off the server**, and keep `DATA_ENC_KEY` and the backup passphrase **apart from the backups**. Without `DATA_ENC_KEY`, encrypted fields can never be read again: national IDs, bank accounts and two-step secrets. Nightly dumps do not cover the hours between two backups. Point-in-time recovery is listed in [gaps](docs/gaps.md).
+
+---
+
+## 🛡️ Security model
+
+- **Sign-in:**
+  - 15-minute access tokens and 30-day rotating refresh tokens. Reuse of a refresh token ends every session of that user.
+  - Lockout after 5 failures for 15 minutes. Lockout, refresh rotation and delivery-code attempts are counted atomically.
+  - TOTP two-step verification with single-use recovery codes. It can be made mandatory for all staff.
+  - Changing a password ends every session.
+- **Customers** get no session until their phone number is verified. Registering again over an unverified number replaces the earlier claim, so a number cannot be squatted.
+- **Authorization:** each service checks a named permission and its scope. A test confirms that every route requires sign-in except a fixed, reviewed list of 12 public routes.
+- **Data:**
+  - Sensitive fields are encrypted with AES-256-GCM and masked unless the reader holds the matching permission. Every full view is audited.
+  - The append-only tables refuse UPDATE, DELETE and TRUNCATE in the database.
+- **Input:** strict validation on every DTO. Unknown fields are rejected, and arrays and amounts are bounded.
+- **Start-up** refuses short, placeholder or low-variety secrets.
+
+An independent review found **no high-severity issues**. Medium findings were fixed in Phase 9; the remaining items are listed with priorities in [`docs/gaps.md`](docs/gaps.md).
+
+---
+
+## 🧪 Testing and quality
+
+| Check | Runs |
+|---|---|
+| 412 tests in 23 files: unit, API and multi-step business chains | Every change, on PGlite |
+| Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
+| Type check, translation completeness, production build | Every change |
+| Migrations, real server start, login, anonymous refusal, placeholder-secret refusal | Every change, real PostgreSQL 16 |
+| Docker image: build, health check, login, non-root user | Every change |
+| Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
+| Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
+
+---
+
+## 🧭 What is missing
+
+The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md)**. The main items:
+
+1. ⛔ **User interfaces** for customers, merchants, drivers and staff.
+2. 📱 **SMS provider**, which customers need to verify their phone.
+3. 📒 **Accountant set-up**: chart of accounts, posting mappings, VAT and tax treatment.
+4. 🧑‍⚖️ **Legal review**: payroll rules, verification of compliance examples, approval limits.
+5. 🗂️ **File storage** for driver and merchant documents, images and attachments.
+6. 🔑 **Password reset**, **monitoring**, **off-site backups** and a **restore drill** on your server.
+7. 💳 **Online payments** (CIB, Edahabia, BaridiMob) and push or e-mail notifications.
+
+---
+
+## 🗂️ Repository layout
+
+```text
+.
+├── api/                     NestJS API
+│   ├── src/
+│   │   ├── modules/         domain modules (25)
+│   │   ├── db/migrations/   numbered SQL migrations (applied in order, once)
+│   │   ├── i18n/locales/    dz · ar · fr · en
+│   │   ├── common/          auth guard, crypto, money, secrets, rate limit…
+│   │   └── *.controllers.ts HTTP routes
+│   ├── test/                vitest suites (PGlite)
+│   └── scripts/check-i18n.mjs
+├── ops/                     backup.sh · restore.sh · verify-backup.sh
+├── docs/
+│   ├── module-status.md     honest per-module status
+│   ├── gaps.md              what is missing, prioritised
+│   ├── operations.md        install · update · backup · restore
+│   ├── payroll-policy.md    how payroll rules are governed
+│   ├── architecture.md · data-model.md · permissions-matrix.md · workflows.md · roadmap.md
+│   ├── adr/                 architecture decisions
+│   └── images/              banner and module map
+├── docker-compose.yml
+├── .env.example
+└── AGENTS.md                rules for anyone (or any AI agent) changing this code
+```
+
+---
+
+## 📜 Project rules
+
+From [`AGENTS.md`](AGENTS.md):
+- Permissions are always enforced on the server.
+- No legal, tax or payroll values from memory. They are dated settings, reviewed by an expert.
+- Financial and audit records are never edited or deleted; they are reversed.
+- Every user-facing text goes through the four translation files.
+- No secrets in code.
+- No feature is announced as done without a test that proves it.
+
+Brand colours: <img src="https://img.shields.io/badge/-%23006233-006233" alt="#006233"> <img src="https://img.shields.io/badge/-%23D21034-D21034" alt="#D21034"> <img src="https://img.shields.io/badge/-%23D49B2A-D49B2A" alt="#D49B2A"> <img src="https://img.shields.io/badge/-%231C2421-1C2421" alt="#1C2421">
+
+The slogan «توصيل بالأمانة» is still to be confirmed, and the banner is a placeholder until the official logo is added.
+
+> **Licence:** none has been chosen yet. Until one is added, all rights are reserved by the owner.

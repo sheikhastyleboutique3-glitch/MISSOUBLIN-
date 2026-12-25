@@ -1,5 +1,7 @@
 # معمارية MISSOUBLIN (Phase 0 - B)
 
+> **ملاحظة (بعد التنفيذ):** هذا التصميم الأصلي. لم يُبنَ بعد: الواجهات (React/PWA/Expo)، ووثائق OpenAPI، وpgvector، وBullMQ، وAI Gateway. الأعمال المتكررة تعمل عبر مُجدول مدمج (Phase 8a) بدل BullMQ، والمساعدان قائمان على القواعد بلا نموذج لغوي. انظر [`gaps.md`](gaps.md).
+
 ## الطبقات
 Presentation (React web / PWA / Expo) → API (NestJS, OpenAPI) → Authz (RBAC + branch/department/owner scope) → Domain modules → Data (PostgreSQL + pgvector) ← Background (BullMQ) ← Integrations (ports/adapters) ← AI Gateway. حول الكل: Audit + Monitoring.
 
