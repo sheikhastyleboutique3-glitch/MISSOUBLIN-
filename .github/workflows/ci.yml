@@ -49,7 +49,12 @@ jobs:
           ADMIN_DATABASE_URL: postgres://postgres:ci@localhost:5432/postgres
           BACKUP_DIR: ${{ runner.temp }}/backups
         run: |
+          # match the client tools to the PostgreSQL 16 server (the runner ships a newer client by default)
+          sudo apt-get install -y -qq postgresql-client-16 >/dev/null
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
           pg_dump --version
+          # a mismatched client must be refused with a clear message, not produce an unusable backup
+          if command -v /usr/lib/postgresql/18/bin/pg_dump >/dev/null; then ! PATH="/usr/lib/postgresql/18/bin:$PATH" bash ../ops/backup.sh; fi
           bash ../ops/backup.sh
           file="$(ls "$BACKUP_DIR"/missoublin-*.dump | head -1)"
           bash ../ops/verify-backup.sh "$file"

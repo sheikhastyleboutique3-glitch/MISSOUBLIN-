@@ -4,11 +4,14 @@
 #   BACKUP_DIR          optional   where to write (default ./backups)
 #   BACKUP_PASSPHRASE   optional   if set, the file is encrypted (AES-256) and ends in .dump.enc. KEEP THIS PASSPHRASE SAFE: without it the backup cannot be opened.
 #   BACKUP_KEEP_DAYS    optional   if set, backups made by this script and older than N days are deleted (nothing is deleted when unset)
-# Needs: pg_dump (and openssl when encrypting). The file name carries the time, the file is only readable by you, and a .sha256 file is written next to it.
+# Needs: pg_dump and psql of the SAME major version as the server (and openssl when encrypting). The file name carries the time, the file is only readable by you, and a .sha256 file is written next to it.
 set -euo pipefail
 umask 077
 : "${DATABASE_URL:?set DATABASE_URL}"
-command -v pg_dump >/dev/null || { echo "pg_dump not found: install the PostgreSQL client tools" >&2; exit 2; }
+for c in pg_dump psql; do command -v "$c" >/dev/null || { echo "$c not found: install the PostgreSQL client tools" >&2; exit 2; }; done
+# The client tools must have the SAME major version as the server: a dump made by a newer pg_dump contains settings an older server refuses on restore.
+srv="$(psql "$DATABASE_URL" -At -c 'show server_version_num' | cut -c1-2)"; cli="$(pg_dump --version | grep -oE '[0-9]+' | head -1)"
+[ "$srv" = "$cli" ] || { echo "pg_dump is version $cli but the server is version $srv: install the PostgreSQL $srv client tools (for example postgresql-client-$srv) and run again" >&2; exit 2; }
 dir="${BACKUP_DIR:-./backups}"; mkdir -p "$dir"
 stamp="$(date -u +%Y%m%d-%H%M%SZ)"; base="$dir/missoublin-$stamp.dump"; tmp="$base.partial"
 trap 'rm -f "$tmp"' EXIT
