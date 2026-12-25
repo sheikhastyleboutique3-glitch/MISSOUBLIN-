@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="MISSOUBLIN module map">
+  <style>
+    .t{font-family:Segoe UI,Helvetica,Arial,sans-serif;fill:#1C2421}
+    .h{font-size:22px;font-weight:700;fill:#ffffff}
+    .i{font-size:15px}
+    .c{font-size:13px;fill:#5b6662}
+  </style>
+  <rect width="1200" height="560" rx="20" fill="#f6f8f7"/>
+  <text x="40" y="46" class="t" font-size="26" font-weight="800">Module map</text>
+  <text x="40" y="72" class="t c">One API, one PostgreSQL database. Every box enforces permissions on the server and writes to the audit log.</text>
+  <!-- row 1 -->
+  <g transform="translate(40 100)">
+    <rect width="260" height="200" rx="14" fill="#ffffff" stroke="#006233" stroke-width="2"/><rect width="260" height="44" rx="14" fill="#006233"/><rect y="30" width="260" height="14" fill="#006233"/>
+    <text x="18" y="30" class="t h">🛒 Commerce</text>
+    <text x="18" y="74" class="t i">Customers · phone OTP</text><text x="18" y="98" class="t i">Merchants · catalog</text><text x="18" y="122" class="t i">Cart · checkout (COD)</text><text x="18" y="146" class="t i">Orders · status graph</text><text x="18" y="170" class="t i">Coupons · loyalty</text>
+  </g>
+  <g transform="translate(320 100)">
+    <rect width="260" height="200" rx="14" fill="#ffffff" stroke="#D21034" stroke-width="2"/><rect width="260" height="44" rx="14" fill="#D21034"/><rect y="30" width="260" height="14" fill="#D21034"/>
+    <text x="18" y="30" class="t h">🚚 Logistics</text>
+    <text x="18" y="74" class="t i">Drivers · zones</text><text x="18" y="98" class="t i">Dispatch · tracking</text><text x="18" y="122" class="t i">Delivery code · COD</text><text x="18" y="146" class="t i">Fleet · warehouses</text><text x="18" y="170" class="t i">Inventory (FEFO lots)</text>
+  </g>
+  <g transform="translate(600 100)">
+    <rect width="260" height="200" rx="14" fill="#ffffff" stroke="#D49B2A" stroke-width="2"/><rect width="260" height="44" rx="14" fill="#D49B2A"/><rect y="30" width="260" height="14" fill="#D49B2A"/>
+    <text x="18" y="30" class="t h">🎧 Service</text>
+    <text x="18" y="74" class="t i">CRM · segments</text><text x="18" y="98" class="t i">Tickets · refunds</text><text x="18" y="122" class="t i">Live chat · queues</text><text x="18" y="146" class="t i">Assistant (rules)</text><text x="18" y="170" class="t i">Knowledge base · calls</text>
+  </g>
+  <g transform="translate(880 100)">
+    <rect width="280" height="200" rx="14" fill="#ffffff" stroke="#1C2421" stroke-width="2"/><rect width="280" height="44" rx="14" fill="#1C2421"/><rect y="30" width="280" height="14" fill="#1C2421"/>
+    <text x="18" y="30" class="t h">👥 People</text>
+    <text x="18" y="74" class="t i">Employees (encrypted IDs)</text><text x="18" y="98" class="t i">Contracts · recruitment</text><text x="18" y="122" class="t i">Shifts · attendance</text><text x="18" y="146" class="t i">Leave ledger</text><text x="18" y="170" class="t i">Payroll (rules as data)</text>
+  </g>
+  <!-- row 2 -->
+  <g transform="translate(40 320)">
+    <rect width="260" height="200" rx="14" fill="#ffffff" stroke="#006233" stroke-width="2"/><rect width="260" height="44" rx="14" fill="#006233"/><rect y="30" width="260" height="14" fill="#006233"/>
+    <text x="18" y="30" class="t h">💰 Finance</text>
+    <text x="18" y="74" class="t i">Double-entry ledger</text><text x="18" y="98" class="t i">Outbox → posting</text><text x="18" y="122" class="t i">Treasury · bank match</text><text x="18" y="146" class="t i">Merchant / driver pay</text><text x="18" y="170" class="t i">Periods · reversals</text>
+  </g>
+  <g transform="translate(320 320)">
+    <rect width="260" height="200" rx="14" fill="#ffffff" stroke="#D21034" stroke-width="2"/><rect width="260" height="44" rx="14" fill="#D21034"/><rect y="30" width="260" height="14" fill="#D21034"/>
+    <text x="18" y="30" class="t h">📦 Procurement</text>
+    <text x="18" y="74" class="t i">Suppliers (approved)</text><text x="18" y="98" class="t i">Requests · orders</text><text x="18" y="122" class="t i">Goods receipts</text><text x="18" y="146" class="t i">3-way match invoices</text><text x="18" y="170" class="t i">Payments · AP ageing</text>
+  </g>
+  <g transform="translate(600 320)">
+    <rect width="260" height="200" rx="14" fill="#ffffff" stroke="#D49B2A" stroke-width="2"/><rect width="260" height="44" rx="14" fill="#D49B2A"/><rect y="30" width="260" height="14" fill="#D49B2A"/>
+    <text x="18" y="30" class="t h">⚖️ Corporate</text>
+    <text x="18" y="74" class="t i">Contracts · assets</text><text x="18" y="98" class="t i">Legal obligations</text><text x="18" y="122" class="t i">Policies · risks</text><text x="18" y="146" class="t i">Internal audit</text><text x="18" y="170" class="t i">IT tickets · changes</text>
+  </g>
+  <g transform="translate(880 320)">
+    <rect width="280" height="200" rx="14" fill="#ffffff" stroke="#1C2421" stroke-width="2"/><rect width="280" height="44" rx="14" fill="#1C2421"/><rect y="30" width="280" height="14" fill="#1C2421"/>
+    <text x="18" y="30" class="t h">🧭 Platform</text>
+    <text x="18" y="74" class="t i">Identity · RBAC · MFA</text><text x="18" y="98" class="t i">Approvals engine</text><text x="18" y="122" class="t i">Immutable audit log</text><text x="18" y="146" class="t i">Scheduler · dashboards</text><text x="18" y="170" class="t i">4 languages (dz ar fr en)</text>
+  </g>
+</svg>

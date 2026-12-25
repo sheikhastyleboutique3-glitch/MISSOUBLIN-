@@ -1,0 +1,89 @@
+# What is missing, and what needs to be added
+
+This is an honest list, in priority order. It comes from:
+- the module status in `docs/module-status.md`;
+- an independent security review of the code (Phase 9);
+- what the CI checks did and did not exercise.
+
+Each item says **who** has to act. Many items are business, legal or hosting decisions, not code.
+
+Priority levels:
+- **P0:** must be done before real customers, staff or money use the system.
+- **P1:** needed soon after launch, or before growth.
+- **P2:** improvements and later features.
+
+---
+
+## P0: before going live
+
+| # | Gap | Why it matters | Who |
+|---|---|---|---|
+| 1 | **No user interface.** There are no web or mobile apps for customers, merchants, drivers or staff. Everything is an HTTP API (435 routes). | Nobody can use the system without a screen. Scenarios A to E are tested at API level only and are not marked "passed". | Development |
+| 2 | **SMS provider not connected.** | Customers must verify their phone by SMS code before they can sign in or order. Until a provider is connected, registration stops at that step, and it fails loudly by design. | Management chooses a provider; development connects it |
+| 3 | **Accounting set-up not entered.** No chart of accounts, posting mappings or opening balances. | Orders, payroll, receipts and coupons are recorded, but their accounting entries wait as "blocked" with a reason until the accountant does this. | Accountant |
+| 4 | **Legal and tax values not confirmed.** VAT rate (the setting defaults to 0), tax on discounted sales, payroll rule sets (none are built in), and the 12 imported compliance examples (unverified). | The system deliberately contains no Algerian rate or rule. Any figure invented from memory could be wrong. | Accountant and legal reviewer |
+| 5 | **Proposed business limits not confirmed.** Approval limits (for example 5,000 DZD refunds, 100,000 DZD purchase requests, 50,000 DZD stock adjustments), segment thresholds, alert windows, the high-risk score of 15, and the loyalty rates (0 = off). | They are stored as editable data and marked as proposals. | Management |
+| 6 | **Hosting not decided or tested.** Server, domain, HTTPS proxy, off-site backup location, and a **restore drill on your own server**. | CI proves backup and restore work on a clean PostgreSQL 16. It cannot prove your server, your copy job or your passphrase handling work. | Management and whoever runs the server (`docs/operations.md`) |
+| 7 | **No file storage.** There is nowhere to upload driver licences, merchant legal documents, product images, CVs, contract scans or ticket attachments. | Driver and merchant approval currently relies on checks done outside the system. Contracts store only a text reference. | Development; management chooses where files live |
+| 8 | **No password reset.** "Forgot password" by SMS or e-mail does not exist. Users can only change a password they still know. | Without a reset, every forgotten password needs an administrator. | Development (depends on #2) |
+| 9 | **No monitoring or alerting.** There is no error tracking, no metrics and no uptime alert. Only `/v1/readyz` and the logs exist. | Nobody would be told the system is down or failing. | Whoever runs the server |
+
+## P1: soon after launch
+
+| # | Gap | Notes |
+|---|---|---|
+| 10 | **Online payments** (CIB, Edahabia, BaridiMob) and online refunds | Only cash on delivery exists. Nothing is simulated. |
+| 11 | **Push, SMS and e-mail notifications** | Notifications exist in the app inbox only, in each user's language. |
+| 12 | **Approver scope by branch** | A branch-scoped approver can currently decide a company-wide request. This is documented as a known limit. |
+| 13 | **Restricted database role** | The app connects as the owner of the tables, so it could drop the triggers that protect money and audit records. Use a separate runtime role without ownership. |
+| 14 | **Changing `DATA_ENC_KEY`** | There is no tool to re-encrypt protected fields under a new key. Today the key can never be changed safely. |
+| 15 | **Point-in-time recovery** | Nightly dumps lose everything since the last dump. Continuous WAL archiving would close that window. |
+| 16 | **Separation of duties: remaining cases** | The person who requested or approved a refund can also pay it out. The person who approved a supplier invoice can also pay it, provided they did not record it. Loyalty point adjustments need no second person. The CEO role holds every permission, so its users should be few and should use two-step verification. |
+| 17 | **Rate limits across several servers** | Limits are counted in memory, per server. One server is fine. With more than one, a shared store such as Redis is needed. |
+| 18 | **Access tokens after sign-out** | A sign-in token stays valid for up to 15 minutes after logout or suspension. Suspension is enforced immediately, because the user is re-read on every request. Logout of that one token is not. |
+| 19 | **Long lists are capped, not paged** | Most admin lists return the newest 200 to 500 rows with no "next page". Large companies will need paging. |
+| 20 | **API documentation (OpenAPI/Swagger)** | `docs/architecture.md` plans it, but it is not built. Front-end developers will need it for #1. |
+| 21 | **More scheduled jobs** | Already scheduled: contract and obligation reminders, loyalty, and accounting posting. Not yet: vehicle-document expiry, policy acknowledgment reminders, IT ticket deadline reminders, and expired-voucher cleanup. There are also no retries with back-off. |
+| 22 | **Coupon use on cancelled orders** | A cancelled order keeps its coupon use; the use is not given back. |
+| 23 | **Performance and load tests** | No load test has been run. Database pool size and timeouts use library defaults. |
+| 24 | **HTTP security headers and CORS** | These are not configured in the API. Set them in the reverse proxy, or add them to the app before a web front end exists. |
+
+## P2: improvements and later features
+
+- **Commerce:** subscriptions and delivery passes; merchant-funded promotions (needs a payout rule); coupon stacking rules; loyalty tiers and point expiry; reviews moderation.
+- **Finance:** asset depreciation and its ledger entries; tax returns; the legal invoice format; supplier credit notes and returns; invoices without a purchase order.
+- **Intelligence:**
+  - Dashboard: trends over time, comparison with the previous period, branch breakdown, exports and charts.
+  - Management assistant: an optional language-model adapter, limited to the figures the rule-based assistant already returns.
+- **Operations and IT:** business-hours and holiday calendars for IT deadlines; problem management; an IT asset database (CMDB); e-mail intake for tickets.
+- **Legal and governance:**
+  - Contracts: clause library and e-signature.
+  - Audit: audit universe and annual audit plan.
+  - Policies: acknowledgment targeting by department.
+- **Contact centre:** call recording. This needs a legal review of notice and consent first.
+- **Repository hygiene:**
+  - no `LICENSE` file (no licence has been chosen);
+  - no `SECURITY.md` or `CONTRIBUTING.md`;
+  - no automated dependency update or vulnerability scanning;
+  - CI uses actions that run on a Node.js version GitHub is retiring.
+- **Brand:**
+  - The slogan «توصيل بالأمانة» is still marked "to be confirmed" in `AGENTS.md`.
+  - The official logo files are not in the repository. The README banner is a placeholder built from the brand colours.
+- **Docs drift:** `docs/architecture.md` still describes components that were planned but not used: React/Expo apps, pgvector, a BullMQ queue and an AI gateway. Recurring work runs in the built-in scheduler instead of a queue. Update the document when the front-end stack is chosen.
+
+---
+
+## What was checked, and how
+
+| Check | Where | Result |
+|---|---|---|
+| Unit and API tests | `api/test/`, on PGlite (PostgreSQL compiled to WebAssembly) | All pass in CI on every change |
+| Mutation checks | Each critical rule was deliberately broken to confirm a test fails | Done for every phase; see the pull request descriptions |
+| Migrations on real PostgreSQL 16 | CI | Pass |
+| Real server start, login, refusal of anonymous access, refusal of placeholder secrets | CI | Pass |
+| Backup, encrypted backup, restore, full-table row-count verification, plus refusals for mismatched tools, non-empty target, damaged file and wrong passphrase | CI, PostgreSQL 16 | Pass (154 tables compared) |
+| Every route requires sign-in except a fixed, reviewed list of public ones | `api/test/hardening.test.ts` | Pass |
+| Every foreign key has an index | `api/test/hardening.test.ts` | Pass |
+| Independent security review | Phase 9 | No high-severity findings. Medium findings fixed: phone squatting, placeholder secrets, two-step requirement not enforced, append-only gaps. The rest are listed above. |
+| Docker image | CI | The image is built and started, its health check turns healthy, it serves a login, and it runs as a non-root user. Docker Compose on your own server is **not** exercised. |
+| Load, performance, penetration test | — | **Not done** |
