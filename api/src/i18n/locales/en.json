@@ -425,5 +425,9 @@
   "notify.it_ticket_reply": "IT replied to your ticket {ref}.",
   "notify.it_ticket_question": "IT needs information from you on ticket {ref}.",
   "notify.it_ticket_resolved": "Your ticket {ref} was resolved. Confirm or reopen it.",
-  "notify.it_ticket_reopened": "The requester reopened ticket {ref}."
+  "notify.it_ticket_reopened": "The requester reopened ticket {ref}.",
+  "error.job_not_found": "Scheduled job not found.",
+  "error.one_schedule_only": "Choose one schedule: every N minutes or daily at a time.",
+  "error.job_running": "The job is running right now.",
+  "notify.job_failed": "Scheduled job \"{title}\" failed: {error}"
 }

@@ -292,3 +292,6 @@ export class ItLinkDto { @IsUUID() changeId: string }
 export class ItTargetDto { @IsIn(PRIORITY) priority: string; @IsInt() @Min(1) @Max(525600) responseMinutes: number; @IsInt() @Min(1) @Max(525600) resolveMinutes: number }
 export class ItChangeDto { @IsString() @MinLength(5) @MaxLength(200) title: string; @IsString() @MinLength(10) @MaxLength(4000) description: string; @IsIn(['standard', 'normal', 'emergency']) kind: string; @IsIn(['low', 'medium', 'high']) riskLevel: string; @IsString() @MinLength(10) @MaxLength(4000) plan: string; @IsString() @MinLength(10) @MaxLength(4000) rollbackPlan: string; @IsDateString() windowStart: string; @IsDateString() windowEnd: string }
 export class ItChangeFinishDto { @IsBoolean() success: boolean; @IsString() @MinLength(5) @MaxLength(2000) note: string }
+
+// ---- scheduler (Phase 8a) ----
+export class JobConfigDto { @IsOptional() @IsBoolean() enabled?: boolean; @IsOptional() @IsInt() @Min(5) @Max(10080) intervalMinutes?: number; @IsOptional() @Matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/) dailyAt?: string }

@@ -183,6 +183,12 @@ export class ComplianceService {
   /** Reminds each owner of duties that are due soon or overdue, at most once per day per obligation. */
   async runDueCheck(u: AuthUser) {
     await this.authz.assert(u.id, 'compliance.manage');
+    return this.dueCheckFor(u.companyId);
+  }
+
+  /** The same check without a person, for the scheduler. */
+  dueCheckFor(companyId: string) {
+    const u = { companyId };
     return this.db.tx(async q => {
       const today = await this.today(q, u.companyId); const window = await this.settings.getValue<number>(q, u.companyId, 'compliance.alert_days');
       const rows = (await q.query(`select id, title, owner_id, next_due_on::text as due, (next_due_on - $2::date) as left from compliance_obligations

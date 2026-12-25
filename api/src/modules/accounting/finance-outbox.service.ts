@@ -74,6 +74,12 @@ export class FinanceOutboxService {
   /** Tries every pending or blocked event. A problem blocks only that event, with its reason, and never loses it. */
   async process(u: AuthUser) {
     await this.authz.assert(u.id, 'accounting.post');
+    return this.processFor(u.companyId, u.id);
+  }
+
+  /** Posts every waiting event. `userId` is null when the scheduler does it. */
+  async processFor(companyId: string, userId: string | null) {
+    const u = { companyId, id: userId };
     const events = (await this.db.query(`select * from finance_outbox where company_id=$1 and status in ('pending','blocked') order by created_at, id`, [u.companyId])).rows;
     let posted = 0, blocked = 0;
     for (const ev of events) {

@@ -5,6 +5,7 @@ import { PgDb } from './db/db';
 import { migrate } from './db/migrate';
 import { syncPermissions } from './modules/identity/bootstrap';
 import { configureApp } from './setup';
+import { JobsService } from './modules/workflow/jobs.service';
 
 async function main() {
   const url = process.env.DATABASE_URL;
@@ -20,5 +21,7 @@ async function main() {
   if (process.env.TRUST_PROXY) (app.getHttpAdapter().getInstance() as any).set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : process.env.TRUST_PROXY);
   app.enableShutdownHooks();
   await app.listen(Number(process.env.PORT ?? 3000));
+  // Recurring jobs run only in the real server process, and can be switched off with SCHEDULER=off (for example on a read-only replica).
+  if (process.env.SCHEDULER !== 'off') app.get(JobsService).start();
 }
 main().catch(e => { console.error(e.message); process.exit(1); });

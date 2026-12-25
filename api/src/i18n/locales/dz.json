@@ -425,5 +425,9 @@
   "notify.it_ticket_reply": "فريق الدعم رد على التذكرة {ref}.",
   "notify.it_ticket_question": "فريق الدعم يحتاج معلومات منك للتذكرة {ref}.",
   "notify.it_ticket_resolved": "التذكرة {ref} تحلات. أكد الحل ولا عاود افتحها.",
-  "notify.it_ticket_reopened": "الطالب رجع فتح التذكرة {ref}."
+  "notify.it_ticket_reopened": "الطالب رجع فتح التذكرة {ref}.",
+  "error.job_not_found": "المهمة المجدولة ما كانتش.",
+  "error.one_schedule_only": "اختار جدولة وحدة: كل شحال من دقيقة ولا يوميا في ساعة.",
+  "error.job_running": "المهمة راهي تخدم دوك.",
+  "notify.job_failed": "المهمة المجدولة «{title}» فشلات: {error}"
 }
