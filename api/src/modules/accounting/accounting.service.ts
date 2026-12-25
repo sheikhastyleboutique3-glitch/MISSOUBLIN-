@@ -38,7 +38,7 @@ export class AccountingService {
   }
   /** Accounts that can receive postings, for pickers in cash, refund and settlement screens. Codes and names only: no balances. */
   async postableAccounts(u: AuthUser) {
-    const perms = ['accounting.read', 'treasury.cash', 'treasury.manage', 'refunds.pay', 'settlements.prepare', 'settlements.pay'];
+    const perms = ['accounting.read', 'treasury.cash', 'treasury.manage', 'refunds.pay', 'settlements.prepare', 'settlements.pay', 'procurement.pr.create', 'procurement.po.manage'];
     let ok = false; for (const p of perms) if (this.authz.has(await this.authz.scopeFor(u.id, p))) { ok = true; break; }
     if (!ok) throw new PermissionDenied('accounting.read');
     return (await this.db.query('select id, code, name, type from accounts where company_id=$1 and allow_posting and active order by code', [u.companyId])).rows;

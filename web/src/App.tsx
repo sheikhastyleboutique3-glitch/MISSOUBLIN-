@@ -15,6 +15,7 @@ import { UsersPage } from './pages/UsersPage';
 import { EmployeesPage, LeavePage, RecruitmentPage } from './pages/hr';
 import { PayrollPage } from './pages/payroll';
 import { SettlementsPage, TreasuryPage } from './pages/finance';
+import { ProcurementPage } from './pages/procurement';
 import { CustomersPage, DispatchPage, DriversPage, MerchantsPage, OrdersPage, TicketsPage } from './pages/ops';
 
 function Signed({ children }: { children: ReactNode }) {
@@ -51,6 +52,7 @@ export function AppRoutes() {
         <Route path="payroll" element={<Need perms={['payroll.read']}><PayrollPage /></Need>} />
         <Route path="treasury" element={<Need perms={['treasury.read', 'refunds.pay']}><TreasuryPage /></Need>} />
         <Route path="settlements" element={<Need perms={['settlements.read']}><SettlementsPage /></Need>} />
+        <Route path="procurement" element={<Need perms={['procurement.read']}><ProcurementPage /></Need>} />
         <Route path="accounting" element={<Need perms={['accounting.read']}><AccountingPage /></Need>} />
         <Route path="compliance" element={<Need perms={['compliance.read']}><CompliancePage /></Need>} />
         <Route path="users" element={<Need perms={['identity.users.read']}><UsersPage /></Need>} />
