@@ -429,5 +429,21 @@
   "error.job_not_found": "المهمة المجدولة ما كانتش.",
   "error.one_schedule_only": "اختار جدولة وحدة: كل شحال من دقيقة ولا يوميا في ساعة.",
   "error.job_running": "المهمة راهي تخدم دوك.",
-  "notify.job_failed": "المهمة المجدولة «{title}» فشلات: {error}"
+  "notify.job_failed": "المهمة المجدولة «{title}» فشلات: {error}",
+  "error.percent_over_100": "نسبة التخفيض ما تفوتش 100%.",
+  "error.coupon_code_exists": "رمز القسيمة مستعمل ديجا.",
+  "error.coupon_not_found": "القسيمة ما كانتش.",
+  "error.coupon_not_draft": "القسيمة ماشي مسودة.",
+  "error.coupon_status_invalid": "الإجراء هذا ما يتطبقش على حالة القسيمة.",
+  "error.coupon_invalid": "رمز القسيمة ماشي صالح.",
+  "error.coupon_not_started": "القسيمة مازال ما بداتش.",
+  "error.coupon_expired": "القسيمة سالات صلاحيتها.",
+  "error.coupon_wrong_merchant": "القسيمة هادي ما تخدمش مع هاد التاجر.",
+  "error.coupon_below_minimum": "قيمة الطلب أقل من الحد الأدنى للقسيمة.",
+  "error.coupon_exhausted": "سالاو استعمالات القسيمة.",
+  "error.coupon_already_used": "استعملت القسيمة هادي ديجا.",
+  "error.coupon_unavailable": "القسيمات مش متاحة دوك.",
+  "error.coupon_no_discount": "القسيمة هادي ما تعطي حتى تخفيض على طلبك.",
+  "error.loyalty_off": "برنامج الولاء ماشي مفعّل دوك.",
+  "error.not_enough_points": "رصيد النقاط ما يكفيش."
 }

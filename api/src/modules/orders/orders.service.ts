@@ -6,6 +6,7 @@ import { AuditService } from '../audit/audit.service';
 import { AuthzService } from '../identity/authz.service';
 import { AuthUser } from '../identity/auth.service';
 import { MerchantsService } from '../merchants/merchants.service';
+import { PromotionsService } from '../promotions/promotions.service';
 import { OrderStatusService } from './order-status.service';
 import { randomInt } from 'crypto';
 import { SettingsService } from '../settings/settings.service';
@@ -32,10 +33,10 @@ export async function seedOrderTransitions(q: Queryable, companyId: string) {
 @Injectable()
 export class OrdersService {
   constructor(@Inject(DB) private readonly db: Db, private readonly authz: AuthzService, private readonly audit: AuditService,
-    private readonly merchants: MerchantsService, private readonly settings: SettingsService, private readonly status: OrderStatusService) {}
+    private readonly merchants: MerchantsService, private readonly settings: SettingsService, private readonly status: OrderStatusService, private readonly promotions: PromotionsService) {}
 
   // ================= checkout =================
-  async checkout(u: AuthUser, idempotencyKey: string, d: { addressId: string; branchId?: string; scheduledFor?: string; notes?: string; paymentMethod: 'cod' }) {
+  async checkout(u: AuthUser, idempotencyKey: string, d: { addressId: string; branchId?: string; scheduledFor?: string; notes?: string; paymentMethod: 'cod'; couponCode?: string }) {
     if (!idempotencyKey || idempotencyKey.length < 8 || idempotencyKey.length > 100) throw new BadRequestException({ code: 'idempotency_key_required' });
     if (u.type !== 'customer') throw new ForbiddenException({ code: 'wrong_account_type' });
     try {
@@ -50,7 +51,7 @@ export class OrdersService {
     }
   }
 
-  private async checkoutTx(q: Queryable, u: AuthUser, key: string, d: { addressId: string; branchId?: string; scheduledFor?: string; notes?: string; paymentMethod: 'cod' }) {
+  private async checkoutTx(q: Queryable, u: AuthUser, key: string, d: { addressId: string; branchId?: string; scheduledFor?: string; notes?: string; paymentMethod: 'cod'; couponCode?: string }) {
     const existing = (await q.query('select id from orders where customer_id=$1 and idempotency_key=$2', [u.id, key])).rows[0];
     if (existing) return { id: existing.id, replayed: true };
 
@@ -98,16 +99,20 @@ export class OrdersService {
     const delivery = toCents(await this.settings.getValue<number>(q, u.companyId, 'orders.delivery_fee_dzd'));
     const taxRate = await this.settings.getValue<number>(q, u.companyId, 'orders.tax_rate_percent');
     const tax = Math.round(subtotal * taxRate / 100);
-    const total = subtotal + delivery + tax;
+    // A coupon lowers what the customer pays. Tax stays on the undiscounted subtotal (existing rule, unchanged); the discount can never exceed the subtotal.
+    const promo = d.couponCode ? await this.promotions.redeemCheck(q, u, d.couponCode, subtotal, merchantId) : null;
+    const discount = promo?.discountCents ?? 0;
+    const total = subtotal - discount + delivery + tax;
 
     const no = (await q.query(`select nextval('order_no_seq') as n`)).rows[0].n;
     const type = scheduledFor ? 'scheduled' : FOOD_CATEGORIES.has(m.category) ? 'food' : 'retail';
     const snapshot = { label: addr.label, wilaya: addr.wilaya, commune: addr.commune, street: addr.street, details: addr.details, lat: addr.lat, lng: addr.lng };
     const order = (await q.query(
-      `insert into orders(company_id,order_no,customer_id,merchant_id,merchant_branch_id,type,scheduled_for,subtotal,delivery_fee,tax_total,total,delivery_address,notes,payment_method,idempotency_key,delivery_code)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'cod',$14,$15) returning *`,
+      `insert into orders(company_id,order_no,customer_id,merchant_id,merchant_branch_id,type,scheduled_for,subtotal,delivery_fee,tax_total,total,delivery_address,notes,payment_method,idempotency_key,delivery_code,discount_total)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'cod',$14,$15,$16) returning *`,
       [u.companyId, `ORD-${String(no).padStart(8, '0')}`, u.id, merchantId, branch.id, type, scheduledFor, fromCents(subtotal), fromCents(delivery), fromCents(tax), fromCents(total),
-        JSON.stringify(snapshot), d.notes ?? null, key, String(randomInt(0, 10000)).padStart(4, '0')])).rows[0];
+        JSON.stringify(snapshot), d.notes ?? null, key, String(randomInt(0, 10000)).padStart(4, '0'), fromCents(discount)])).rows[0];
+    if (promo) await this.promotions.recordRedemption(q, promo.id, order.id, u.id, discount);
 
     for (const l of priced) {
       let deducted: 'product' | 'variant' | null = null;

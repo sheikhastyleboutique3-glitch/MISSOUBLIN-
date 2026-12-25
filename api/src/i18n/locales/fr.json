@@ -429,5 +429,21 @@
   "error.job_not_found": "Tâche planifiée introuvable.",
   "error.one_schedule_only": "Choisissez une seule planification : toutes les N minutes ou chaque jour à une heure.",
   "error.job_running": "La tâche est en cours d'exécution.",
-  "notify.job_failed": "La tâche planifiée « {title} » a échoué : {error}"
+  "notify.job_failed": "La tâche planifiée « {title} » a échoué : {error}",
+  "error.percent_over_100": "Une remise en pourcentage ne peut pas dépasser 100 %.",
+  "error.coupon_code_exists": "Ce code promo existe déjà.",
+  "error.coupon_not_found": "Code promo introuvable.",
+  "error.coupon_not_draft": "Le code promo n'est pas un brouillon.",
+  "error.coupon_status_invalid": "Cette action ne s'applique pas à l'état actuel du code promo.",
+  "error.coupon_invalid": "Ce code promo n'est pas valide.",
+  "error.coupon_not_started": "Ce code promo n'est pas encore actif.",
+  "error.coupon_expired": "Ce code promo a expiré.",
+  "error.coupon_wrong_merchant": "Ce code ne s'applique pas à ce commerçant.",
+  "error.coupon_below_minimum": "La commande est sous le minimum de ce code.",
+  "error.coupon_exhausted": "Ce code promo est épuisé.",
+  "error.coupon_already_used": "Vous avez déjà utilisé ce code.",
+  "error.coupon_unavailable": "Les codes promo ne sont pas disponibles pour le moment.",
+  "error.coupon_no_discount": "Ce code ne donne aucune remise sur votre commande.",
+  "error.loyalty_off": "Le programme de fidélité n'est pas activé.",
+  "error.not_enough_points": "Points insuffisants."
 }

@@ -429,5 +429,21 @@
   "error.job_not_found": "المهمة المجدولة غير موجودة.",
   "error.one_schedule_only": "اختر جدولة واحدة: كل عدد من الدقائق أو يوميًا في ساعة محددة.",
   "error.job_running": "المهمة قيد التشغيل الآن.",
-  "notify.job_failed": "فشلت المهمة المجدولة «{title}»: {error}"
+  "notify.job_failed": "فشلت المهمة المجدولة «{title}»: {error}",
+  "error.percent_over_100": "نسبة الخصم لا تتجاوز 100%.",
+  "error.coupon_code_exists": "رمز القسيمة مستعمل بالفعل.",
+  "error.coupon_not_found": "القسيمة غير موجودة.",
+  "error.coupon_not_draft": "القسيمة ليست مسودة.",
+  "error.coupon_status_invalid": "لا ينطبق هذا الإجراء على حالة القسيمة الحالية.",
+  "error.coupon_invalid": "رمز القسيمة غير صالح.",
+  "error.coupon_not_started": "القسيمة لم تبدأ بعد.",
+  "error.coupon_expired": "انتهت صلاحية القسيمة.",
+  "error.coupon_wrong_merchant": "هذه القسيمة لا تنطبق على هذا التاجر.",
+  "error.coupon_below_minimum": "قيمة الطلب أقل من الحد الأدنى لهذه القسيمة.",
+  "error.coupon_exhausted": "استُنفدت استعمالات هذه القسيمة.",
+  "error.coupon_already_used": "استعملت هذه القسيمة بالفعل.",
+  "error.coupon_unavailable": "القسيمات غير متاحة حاليًا.",
+  "error.coupon_no_discount": "لا ينتج عن هذه القسيمة أي خصم على طلبك.",
+  "error.loyalty_off": "برنامج الولاء غير مفعّل حاليًا.",
+  "error.not_enough_points": "رصيد النقاط غير كافٍ."
 }
