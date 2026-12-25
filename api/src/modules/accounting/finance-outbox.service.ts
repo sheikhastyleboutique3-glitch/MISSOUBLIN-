@@ -25,11 +25,14 @@ export class FinanceOutboxService {
     if (ev.type === 'order_completed') {
       const o = (await q.query('select o.*, mc.commission_rate from orders o join merchants mc on mc.id=o.merchant_id where o.id=$1', [ev.ref_id])).rows[0];
       if (o.commission_rate === null) block('commission_not_set');        // we never guess a commission
-      if (toCents(o.discount_total) > 0) block('discount_accounting_not_defined');
+      const discount = toCents(o.discount_total);
+      // A discount is the company's own cost (platform-funded coupons only). It needs the accountant's expense account and a recorded coupon redemption behind it.
+      if (discount > 0 && !(await q.query('select 1 from promotion_redemptions where order_id=$1', [o.id])).rowCount) block('discount_without_promotion');
       const subtotal = toCents(o.subtotal), delivery = toCents(o.delivery_fee), tax = toCents(o.tax_total), total = toCents(o.total);
       const commission = Math.round((subtotal * Number(o.commission_rate)) / 100);
       const lines: LineIn[] = [
         { accountId: await m('cash_with_drivers'), debitCents: total, memo: `Cash collected, ${o.order_no}` },
+        ...(discount > 0 ? [{ accountId: await m('promotion_expense'), debitCents: discount, memo: `Coupon discount, ${o.order_no}` }] : []),
         { accountId: await m('merchant_payable'), creditCents: subtotal - commission, memo: `Merchant share, ${o.order_no}`, party: { type: 'merchant', id: o.merchant_id } },
         ...(commission > 0 ? [{ accountId: await m('commission_revenue'), creditCents: commission, memo: `Commission ${o.commission_rate}%` }] : []),
         ...(delivery > 0 ? [{ accountId: await m('delivery_revenue'), creditCents: delivery, memo: 'Delivery fee' }] : []),

@@ -40,7 +40,7 @@ export class AddressDto {
 export class CartItemDto { @IsUUID() productId: string; @IsOptional() @IsUUID() variantId?: string; @IsInt() @Min(0) @Max(99) qty: number }
 export class CheckoutDto {
   @IsUUID() addressId: string; @IsOptional() @IsUUID() branchId?: string; @IsOptional() @IsDateString() scheduledFor?: string;
-  @IsOptional() @IsString() @MaxLength(500) notes?: string; @IsIn(['cod']) paymentMethod: 'cod';
+  @IsOptional() @IsString() @MaxLength(500) notes?: string; @IsIn(['cod']) paymentMethod: 'cod'; @IsOptional() @IsString() @MaxLength(40) couponCode?: string;
 }
 export class TransitionDto { @IsString() @MaxLength(30) to: string; @IsOptional() @IsString() @MaxLength(500) reason?: string }
 export class RegisterMerchantDto {
@@ -295,3 +295,9 @@ export class ItChangeFinishDto { @IsBoolean() success: boolean; @IsString() @Min
 
 // ---- scheduler (Phase 8a) ----
 export class JobConfigDto { @IsOptional() @IsBoolean() enabled?: boolean; @IsOptional() @IsInt() @Min(5) @Max(10080) intervalMinutes?: number; @IsOptional() @Matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/) dailyAt?: string }
+
+// ---- promotions and loyalty (Phase 8b) ----
+export class PromotionDto { @IsString() @Matches(/^[A-Za-z0-9_-]{3,30}$/) code: string; @IsString() @MinLength(3) @MaxLength(200) title: string; @IsIn(['percent', 'fixed']) kind: 'percent' | 'fixed'; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @Max(1e7) value: number; @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @Max(1e7) maxDiscount?: number; @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(1e9) minSubtotal?: number; @IsDateString() startsAt: string; @IsDateString() endsAt: string; @IsOptional() @IsInt() @Min(1) @Max(1e7) maxUses?: number; @IsOptional() @IsInt() @Min(1) @Max(1000) perCustomerLimit?: number; @IsOptional() @IsUUID() merchantId?: string }
+export class CouponCheckDto { @IsString() @MinLength(3) @MaxLength(40) code: string }
+export class RedeemPointsDto { @IsInt() @Min(1) @Max(1e7) points: number }
+export class AdjustPointsDto { @IsUUID() customerId: string; @IsInt() @Min(-1e7) @Max(1e7) points: number; @IsString() @MinLength(5) @MaxLength(300) note: string }

@@ -429,5 +429,21 @@
   "error.job_not_found": "Scheduled job not found.",
   "error.one_schedule_only": "Choose one schedule: every N minutes or daily at a time.",
   "error.job_running": "The job is running right now.",
-  "notify.job_failed": "Scheduled job \"{title}\" failed: {error}"
+  "notify.job_failed": "Scheduled job \"{title}\" failed: {error}",
+  "error.percent_over_100": "A percentage discount cannot exceed 100%.",
+  "error.coupon_code_exists": "This coupon code already exists.",
+  "error.coupon_not_found": "Coupon not found.",
+  "error.coupon_not_draft": "The coupon is not a draft.",
+  "error.coupon_status_invalid": "This action does not apply to the coupon's current status.",
+  "error.coupon_invalid": "This coupon code is not valid.",
+  "error.coupon_not_started": "This coupon is not active yet.",
+  "error.coupon_expired": "This coupon has expired.",
+  "error.coupon_wrong_merchant": "This coupon does not apply to this merchant.",
+  "error.coupon_below_minimum": "The order is below this coupon's minimum.",
+  "error.coupon_exhausted": "This coupon has been fully used.",
+  "error.coupon_already_used": "You already used this coupon.",
+  "error.coupon_unavailable": "Coupons are not available right now.",
+  "error.coupon_no_discount": "This coupon gives no discount on your order.",
+  "error.loyalty_off": "The loyalty programme is not switched on.",
+  "error.not_enough_points": "Not enough points."
 }

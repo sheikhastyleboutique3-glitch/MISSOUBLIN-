@@ -9,6 +9,7 @@ import { SettingsService } from '../settings/settings.service';
 import { FinanceOutboxService } from '../accounting/finance-outbox.service';
 import { LegalContractsService } from '../corporate/contracts.service';
 import { ComplianceService } from '../corporate/compliance.service';
+import { PromotionsService } from '../promotions/promotions.service';
 
 export interface JobDef {
   key: string; title: string; description: string;
@@ -32,13 +33,14 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
   private timer: NodeJS.Timeout | null = null;
 
   constructor(@Inject(DB) private readonly db: Db, private readonly authz: AuthzService, private readonly audit: AuditService, private readonly settings: SettingsService,
-    private readonly notifications: NotificationsService, private readonly outbox: FinanceOutboxService, private readonly contracts: LegalContractsService, private readonly compliance: ComplianceService) {}
+    private readonly notifications: NotificationsService, private readonly outbox: FinanceOutboxService, private readonly contracts: LegalContractsService, private readonly compliance: ComplianceService, private readonly promotions: PromotionsService) {}
 
   register(d: JobDef) { this.defs.set(d.key, d); }
 
   onModuleInit() {
     this.register({ key: 'contract_expiry_check', title: 'Contract expiry reminders', description: 'Tells contract owners about contracts ending soon or already ended.', defaultEnabled: true, schedule: { kind: 'daily', at: '08:00' }, run: id => this.contracts.expiryCheckFor(id) });
     this.register({ key: 'compliance_due_check', title: 'Legal obligation reminders', description: 'Tells owners about obligations that are due soon or overdue.', defaultEnabled: true, schedule: { kind: 'daily', at: '08:00' }, run: id => this.compliance.dueCheckFor(id) });
+    this.register({ key: 'loyalty_award', title: 'Award loyalty points', description: 'Gives points for completed orders. Does nothing while the points rate is 0.', defaultEnabled: true, schedule: { kind: 'interval', minutes: 60 }, run: id => this.promotions.awardFor(id) });
     this.register({ key: 'finance_outbox_process', title: 'Post waiting accounting events', description: 'Posts business events (completed orders, paid payroll, goods receipts) to the ledger. Changes the books: off until finance turns it on.', defaultEnabled: false,
       schedule: { kind: 'interval', minutes: 15 }, requiredPermission: 'accounting.post', run: id => this.outbox.processFor(id, null) });
   }

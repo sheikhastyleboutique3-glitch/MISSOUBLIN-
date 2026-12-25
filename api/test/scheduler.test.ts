@@ -28,7 +28,7 @@ describe('defaults', () => {
     const c = await job('contract_expiry_check'); expect(c).toMatchObject({ enabled: true, schedule_kind: 'daily', daily_at: '08:00' });
     expect(new Date(c.next_run_at).toISOString()).toBe('2030-01-15T07:00:00.000Z');          // 08:00 in Algiers
     const o = await job('finance_outbox_process'); expect(o).toMatchObject({ enabled: false, next_run_at: null });
-    const list = (await as(U.sched.tok).get(`${W}/jobs`)).body; expect(list.map((x: any) => x.key)).toEqual(['compliance_due_check', 'contract_expiry_check', 'finance_outbox_process']);
+    const list = (await as(U.sched.tok).get(`${W}/jobs`)).body; expect(list.map((x: any) => x.key)).toEqual(['compliance_due_check', 'contract_expiry_check', 'finance_outbox_process', 'loyalty_award']);
     expect(list.find((x: any) => x.key === 'finance_outbox_process').requiresPermission).toBe('accounting.post');
     expect((await as(U.none.tok).get(`${W}/jobs`)).status).toBe(403);
   });
@@ -44,7 +44,7 @@ describe('running', () => {
     await t.db.query(`insert into legal_contracts(company_id,contract_no,title,kind,counterparty,owner_id,start_date,end_date,status,created_by) values ($1,'CT-T1','Lease','lease','Landlord',$2,current_date - 100,current_date + 5,'active',$2)`, [cid(), U.owner.id]);
     await t.db.query(`update scheduled_jobs set next_run_at=$2 where company_id=$1 and key in ('contract_expiry_check','compliance_due_check')`, [cid(), new Date('2030-01-15T07:00:00Z')]);
     const at = new Date('2030-01-15T07:30:00Z');
-    const r = await jobs.runDue(at); expect(r.map(x => x.key).sort()).toEqual(['compliance_due_check', 'contract_expiry_check']); expect(r.every(x => x.status === 'ok')).toBe(true);
+    const r = await jobs.runDue(at); expect(r.map(x => x.key).sort()).toEqual(['compliance_due_check', 'contract_expiry_check', 'loyalty_award']); expect(r.every(x => x.status === 'ok')).toBe(true);
     expect((await runs('contract_expiry_check'))[0]).toMatchObject({ status: 'ok', trigger: 'schedule' }); expect((await runs('contract_expiry_check'))[0].result).toEqual({ notified: 1 });
     expect((await t.db.query(`select 1 from notifications where user_id=$1 and kind='contract_expiring'`, [U.owner.id])).rowCount).toBe(1);
     expect(new Date((await job('contract_expiry_check')).next_run_at).toISOString()).toBe('2030-01-16T07:00:00.000Z');
