@@ -35,7 +35,7 @@ jobs:
           npm run bootstrap
           node dist/main.js > server.log 2>&1 &
           echo $! > server.pid
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3999/v1/readyz && break; sleep 1; done
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3999/v1/readyz && break; sleep 1; done || { echo '--- server log ---'; cat server.log; exit 1; }
           curl -fsS http://127.0.0.1:3999/v1/readyz
           curl -fsS -X POST http://127.0.0.1:3999/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3999/v1/admin/risks); test "$code" = "401"
