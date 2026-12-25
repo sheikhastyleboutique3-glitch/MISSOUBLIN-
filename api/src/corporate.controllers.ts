@@ -34,6 +34,7 @@ export class AdminAssetsController {
   @Post() register(@CurrentUser() u: AuthUser, @Body() b: D.AssetDto) { return this.a.register(u, b); }
   @Get() list(@CurrentUser() u: AuthUser, @Query('status') status?: string, @Query('categoryId') categoryId?: string, @Query('branchId') branchId?: string) { return this.a.list(u, { status, categoryId, branchId }); }
   @Get('maintenance-due') due(@CurrentUser() u: AuthUser, @Query('days', new ParseIntPipe({ optional: true })) days?: number) { return this.a.maintenanceDue(u, days); }
+  @Get('holders') holders(@CurrentUser() u: AuthUser) { return this.a.holders(u); }
   @Get('held-by/:employeeId') heldBy(@CurrentUser() u: AuthUser, @Param('employeeId', ParseUUIDPipe) id: string) { return this.a.heldBy(u, id); }
   @Get(':id') get(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.a.get(u, id); }
   @Post(':id/assign') @HttpCode(200) assign(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.AssetAssignDto) { return this.a.assign(u, id, b); }
@@ -101,6 +102,7 @@ export class AdminInternalAuditController {
   @Get('engagements/:id') get(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.a.getEngagement(u, id); }
   @Post('engagements/:id/advance') @HttpCode(200) adv(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.a.advance(u, id); }
   @Post('engagements/:id/findings') raise(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.FindingDto) { return this.a.raiseFinding(u, id, b); }
+  @Get('mine') mine(@CurrentUser() u: AuthUser) { return this.a.mine(u); }
   @Get('overdue-actions') overdue(@CurrentUser() u: AuthUser) { return this.a.overdueActions(u); }
   @Post('findings/:id/respond') @HttpCode(200) respond(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ResponseDto) { return this.a.respond(u, id, b.response); }
   @Post('findings/:id/actions') addA(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.IaActionDto) { return this.a.addAction(u, id, b); }

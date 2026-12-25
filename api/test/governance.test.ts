@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, seedUser, PW } from './helpers';
+import { normalizePhone } from '../src/common/phone';
 
 // Titles, scores and dates are test fixtures.
 let t: Awaited<ReturnType<typeof setup>>;
@@ -23,6 +24,22 @@ beforeAll(async () => {
   await mk('ia', ['internal_auditor']); await mk('ia2', ['internal_auditor']); await mk('aud', []); await mk('aud2', ['risk_acceptor']); await mk('none', []);
 });
 afterAll(async () => { await t.app.close(); });
+
+describe('staff directory (name pickers)', () => {
+  it('lists active colleagues by id and name only, to any staff account, and to no other kind of account', async () => {
+    const r = await as(U.none.tok).get('/v1/staff/directory');
+    expect(r.status).toBe(200); expect(r.body.map((x: any) => x.id)).toContain(U.pm.id); expect(Object.keys(r.body[0]).sort()).toEqual(['full_name', 'id']);
+    await t.db.query(`update users set status='suspended' where id=$1`, [U.aud2.id]);
+    expect((await as(U.none.tok).get('/v1/staff/directory')).body.map((x: any) => x.id)).not.toContain(U.aud2.id);
+    await t.db.query(`update users set status='active' where id=$1`, [U.aud2.id]);
+    const phone = '0557999001';
+    await http().post('/v1/shop/register').send({ phone, fullName: 'Customer dir', password: 'secret-pass' });
+    await http().post('/v1/shop/phone/verify').send({ phone, code: t.sms.last(normalizePhone(phone)!)!.text.match(/\d{6}/)![0] });
+    const ctok = (await http().post('/v1/auth/login').send({ identifier: phone, password: 'secret-pass' })).body.accessToken as string;
+    expect(ctok).toBeTruthy();
+    expect((await as(ctok).get('/v1/staff/directory')).status).toBe(403);
+  });
+});
 
 describe('policies', () => {
   let p: string;
@@ -139,6 +156,9 @@ describe('internal audit', () => {
     expect((await as(U.ia.tok).post(`${IA}/findings/${f1}/actions`, { action: 'Sign every till count', ownerId: U.ia.id, dueOn: day(-1) })).body.code).toBe('separation_of_duties');
     const a = await as(U.ia.tok).post(`${IA}/findings/${f1}/actions`, { action: 'Sign every till count', ownerId: U.ia2.id, dueOn: day(-1) }); expect(a.status).toBe(201); act = a.body.id;
     expect((await as(U.ia.tok).get(`${IA}/overdue-actions`)).body.map((x: any) => x.id)).toContain(act);
+    const mine = (await as(U.ia2.tok).get(`${IA}/mine`)).body; expect(mine.actions.map((x: any) => x.id)).toContain(act); expect(mine.findings).toHaveLength(0); // the action owner sees it in their own list
+    expect((await as(U.aud.tok).get(`${IA}/mine`)).body.findings.map((x: any) => x.id)).toContain(f1);
+    expect((await as(U.none.tok).get(`${IA}/mine`)).body).toEqual({ findings: [], actions: [] });
     expect((await as(U.ia.tok).post(`${IA}/findings/${f1}/close`)).body.code).toBe('actions_not_verified');
     expect((await as(U.ia.tok).post(`${IA}/actions/${act}/verify`, { accept: true, note: 'Looks fine to me' })).body.code).toBe('action_not_done');
     expect((await as(U.aud.tok).post(`${IA}/actions/${act}/complete`, { note: 'Not my action' })).body.code).toBe('not_the_action_owner');

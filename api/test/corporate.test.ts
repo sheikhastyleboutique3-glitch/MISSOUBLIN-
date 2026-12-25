@@ -120,6 +120,8 @@ describe('fixed assets', () => {
   it('custody: one holder at a time, only active employees, full history, shown by employee', async () => {
     const a = (await reg(am)).body.id;
     expect((await as(am).post(`${AS}/${a}/assign`, { employeeId: inactiveEmployee, conditionOut: 'New' })).body.code).toBe('employee_not_active');
+    const holders = (await as(am).get(`${AS}/holders`)).body.map((h: any) => h.id); expect(holders).toContain(employee); expect(holders).not.toContain(inactiveEmployee); // the picker offers only people who can receive it
+    expect((await as(aa).get(`${AS}/holders`)).status).toBe(403);
     expect((await as(am).post(`${AS}/${a}/assign`, { employeeId: employee, conditionOut: 'New, charger included' })).body.status).toBe('assigned');
     expect((await as(am).post(`${AS}/${a}/assign`, { employeeId: employee, conditionOut: 'Again' })).body.code).toBe('asset_not_available');
     expect((await as(am).get(`${AS}/held-by/${employee}`)).body.map((x: any) => x.id)).toEqual([a]);

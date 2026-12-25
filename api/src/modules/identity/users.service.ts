@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB } from '../../db/db';
 import { hashPassword } from '../../common/password';
 import { AuditService } from '../audit/audit.service';
@@ -16,6 +16,12 @@ export class UsersService {
    * Who the caller is and what they may do, for the user interface to decide which screens to show.
    * Showing a screen is a convenience only: every action is still checked on the server.
    */
+  /** Colleagues' names for "owner", "auditee" and similar pickers: active staff of the same company, id and name only. Staff accounts only. */
+  async directory(u: AuthUser) {
+    if (u.type !== 'staff') throw new ForbiddenException({ code: 'wrong_account_type' });
+    return (await this.db.query(`select id, full_name from users where company_id=$1 and user_type='staff' and status='active' order by full_name limit 2000`, [u.companyId])).rows;
+  }
+
   async profile(u: AuthUser) {
     const me = (await this.db.query('select id, email, phone, full_name, preferred_language, user_type, status from users where id=$1', [u.id])).rows[0];
     const perms = (await this.db.query(

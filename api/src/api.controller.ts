@@ -33,6 +33,7 @@ export class ApiController {
   async logout(@Body() b: D.RefreshDto) { await this.auth.logout(b.refreshToken); }
 
   @Get('me') me(@CurrentUser() u: AuthUser) { return u; }
+  @Get('staff/directory') directory(@CurrentUser() u: AuthUser) { return this.users.directory(u); }
   @Get('me/profile') profile(@CurrentUser() u: AuthUser) { return this.users.profile(u); }
   @Patch('me/language') language(@CurrentUser() u: AuthUser, @Body() b: D.LanguageDto) { return this.users.setOwnLanguage(u, b.language); }
 

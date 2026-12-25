@@ -4,6 +4,7 @@ import { useAuth } from '../auth';
 import { useI18n } from '../i18n';
 import { ErrorBox, Field, Notice, Page } from '../components/ui';
 import { MyInterviews } from './hr';
+import { MyAuditWork, MyPolicies } from './corporate';
 
 export function AccountPage() {
   const { t } = useI18n();
@@ -15,6 +16,8 @@ export function AccountPage() {
         <p className="muted" dir="ltr">{profile?.email}</p>
         <p>{t('account.roles')}: {profile?.roles.map(r => r.name).join(t('common.list_sep')) || '—'}</p>
       </section>
+      <MyPolicies />
+      <MyAuditWork />
       <MyInterviews />
       <Mfa enabled={!!profile?.mfaEnabled} onChange={reload} />
       <Password onDone={logout} />
