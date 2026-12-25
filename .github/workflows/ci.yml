@@ -62,10 +62,14 @@ jobs:
           if command -v /usr/lib/postgresql/18/bin/pg_dump >/dev/null; then ! PATH="/usr/lib/postgresql/18/bin:$PATH" bash ../ops/backup.sh; fi
           bash ../ops/backup.sh
           file="$(ls "$BACKUP_DIR"/missoublin-*.dump | head -1)"
-          bash ../ops/verify-backup.sh "$file"
+          out="$(bash ../ops/verify-backup.sh "$file")"; echo "$out"
+          # the check must really have compared the whole schema (150+ tables), not a handful
+          n="$(echo "$out" | grep -oE 'OK: [0-9]+' | grep -oE '[0-9]+')"; test "$n" -ge 150
           BACKUP_PASSPHRASE='ci-passphrase-1' bash ../ops/backup.sh
           enc="$(ls "$BACKUP_DIR"/missoublin-*.dump.enc | head -1)"
-          BACKUP_PASSPHRASE='ci-passphrase-1' bash ../ops/verify-backup.sh "$enc"
+          out="$(BACKUP_PASSPHRASE='ci-passphrase-1' bash ../ops/verify-backup.sh "$enc")"; echo "$out"; n="$(echo "$out" | grep -oE 'OK: [0-9]+' | grep -oE '[0-9]+')"; test "$n" -ge 150
+          # a wrong passphrase must fail, not restore garbage
+          ! BACKUP_PASSPHRASE='wrong-passphrase' bash ../ops/verify-backup.sh "$enc"
           # restoring into a database that already has data must be refused
           ! bash ../ops/restore.sh "$file" "$DATABASE_URL"
           # a damaged backup must be refused

@@ -10,7 +10,7 @@ umask 077
 : "${DATABASE_URL:?set DATABASE_URL}"
 for c in pg_dump psql; do command -v "$c" >/dev/null || { echo "$c not found: install the PostgreSQL client tools" >&2; exit 2; }; done
 # The client tools must have the SAME major version as the server: a dump made by a newer pg_dump contains settings an older server refuses on restore.
-srv="$(psql "$DATABASE_URL" -At -c 'show server_version_num' | cut -c1-2)"; cli="$(pg_dump --version | grep -oE '[0-9]+' | head -1)"
+srv="$(psql "$DATABASE_URL" -At -c 'show server_version_num' </dev/null | cut -c1-2)"; cli="$(pg_dump --version | grep -oE '[0-9]+' | head -1)"
 [ "$srv" = "$cli" ] || { echo "pg_dump is version $cli but the server is version $srv: install the PostgreSQL $srv client tools (for example postgresql-client-$srv) and run again" >&2; exit 2; }
 dir="${BACKUP_DIR:-./backups}"; mkdir -p "$dir"
 stamp="$(date -u +%Y%m%d-%H%M%SZ)"; base="$dir/missoublin-$stamp.dump"; tmp="$base.partial"
