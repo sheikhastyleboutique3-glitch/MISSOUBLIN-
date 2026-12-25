@@ -16,6 +16,7 @@ const range = (from?: string, to?: string) => [from ?? new Date(Date.now() - 30 
 export class AdminHrController {
   constructor(private emp: EmployeesService, private contracts: ContractsService, private att: AttendanceService, private leave: LeaveService, private rec: RecruitmentService) {}
 
+  @Get('positions') positions(@CurrentUser() u: AuthUser) { return this.emp.listPositions(u); }
   @Post('positions') position(@CurrentUser() u: AuthUser, @Body() b: D.PositionDto) { return this.emp.createPosition(u, b); }
   @Get('employees') list(@CurrentUser() u: AuthUser, @Query('q') q?: string, @Query('status') status?: string, @Query('branchId') branchId?: string) { return this.emp.list(u, { q, status, branchId }); }
   @Post('employees') create(@CurrentUser() u: AuthUser, @Body() b: D.EmployeeDto) { return this.emp.create(u, b); }

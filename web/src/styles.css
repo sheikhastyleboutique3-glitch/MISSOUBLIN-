@@ -98,6 +98,9 @@ input, select, textarea { font: inherit; padding: .55rem .7rem; border: 1px soli
 .grid-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 1rem; align-items: end; }
 .grid-form h2, .grid-form .alert { grid-column: 1 / -1; }
 .grid-form .btn { justify-self: start; margin-block-end: .85rem; }
+
+.grid-form .wide { grid-column: 1 / -1; }
+.embedded { margin-top: .5rem; }
 .subform { border-top: 1px dashed var(--line); margin-top: .75rem; padding-top: .75rem; }
 .subform h3 { font-size: 1rem; margin: 0 0 .5rem; }
 .check { display: flex; gap: .5rem; align-items: center; margin-block-end: .85rem; }

@@ -11,7 +11,7 @@ const walk = dir => readdirSync(dir).flatMap(f => { const p = join(dir, f); retu
 const patterns = [/\bt\('([a-z0-9_.]+)'/g, /\b(?:label|title|intro|empty|done|note|hint|l): '([a-z][a-z0-9_]*\.[a-z0-9_.]*[a-z0-9_])'/g];
 for (const f of walk(new URL('../src', import.meta.url).pathname)) { const src = readFileSync(f, 'utf8'); for (const re of patterns) for (const m of src.matchAll(re)) if (!all.has(m[1])) { console.error(`unknown key in ${f}: ${m[1]}`); bad++; } }
 // enum prefixes used by screens ('enum:ord.st.' or opts('ord.st.', [...])): every listed value must have a label
-for (const f of walk(new URL('../src', import.meta.url).pathname)) { const src = readFileSync(f, 'utf8'); for (const m of src.matchAll(/opts\('([a-z0-9_.]+\.)', ([A-Z_]+|\[[^\]]*\])\)/g)) {
+for (const f of walk(new URL('../src', import.meta.url).pathname)) { const src = readFileSync(f, 'utf8'); for (const m of src.matchAll(/\b(?:opts|enumOf)\('([a-z0-9_.]+\.)', ([A-Z_]+|\[[^\]]*\])\)/g)) {
   const list = m[2].startsWith('[') ? m[2] : (src.match(new RegExp(`const ${m[2]} = (\\[[^\\]]*\\])`)) ?? [])[1];
   if (!list) continue; for (const v of list.matchAll(/'([a-z0-9_]+)'/g)) if (!all.has(m[1] + v[1])) { console.error(`missing label ${m[1]}${v[1]} (${f})`); bad++; } } }
 if (bad) { console.error(`${bad} problem(s)`); process.exit(1); }
