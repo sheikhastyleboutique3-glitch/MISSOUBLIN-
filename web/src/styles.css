@@ -89,3 +89,19 @@ input, select, textarea { font: inherit; padding: .55rem .7rem; border: 1px soli
 /* account */
 .secret { font-size: 1.2rem; letter-spacing: .12em; background: #eef2f1; padding: .35rem .6rem; border-radius: 6px; word-break: break-all; }
 .codes { columns: 2; padding-inline-start: 1.2rem; }
+
+/* tabs, forms in cards, extra badges */
+.tabs { display: flex; gap: .25rem; border-bottom: 2px solid var(--line); margin-block-end: 1rem; flex-wrap: wrap; }
+.tab { font: inherit; background: none; border: none; padding: .6rem 1rem; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tab.active { color: var(--green); border-bottom-color: var(--green); font-weight: 700; }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+.grid-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 1rem; align-items: end; }
+.grid-form h2, .grid-form .alert { grid-column: 1 / -1; }
+.grid-form .btn { justify-self: start; margin-block-end: .85rem; }
+.subform { border-top: 1px dashed var(--line); margin-top: .75rem; padding-top: .75rem; }
+.subform h3 { font-size: 1rem; margin: 0 0 .5rem; }
+.check { display: flex; gap: .5rem; align-items: center; margin-block-end: .85rem; }
+.badge-warn { background: #fbf3e3; color: #7a5510; }
+.badge-danger { background: #fdecef; color: #8a0b20; }
+tr.inactive td { color: var(--muted); }
+details > summary { cursor: pointer; }

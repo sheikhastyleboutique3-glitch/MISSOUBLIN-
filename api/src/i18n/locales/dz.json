@@ -452,5 +452,6 @@
   "error.password_unchanged": "كلمة السر الجديدة لازم تختلف على لي قبل.",
   "error.mfa_enrollment_required": "التحقق بخطوتين مطلوب لحسابك. فعّلو قبل.",
   "error.not_ready": "الخدمة مازالت ما واجدتش.",
-  "error.mfa_required_first": "فعّل التحقق بخطوتين لحسابك قبل ما تخليه إجباري للكل."
+  "error.mfa_required_first": "فعّل التحقق بخطوتين لحسابك قبل ما تخليه إجباري للكل.",
+  "error.invalid_user_type": "نوع الحساب ماشي صالح."
 }

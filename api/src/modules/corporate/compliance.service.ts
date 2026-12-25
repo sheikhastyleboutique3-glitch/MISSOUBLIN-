@@ -148,7 +148,7 @@ export class ComplianceService {
     });
   }
 
-  private readonly cols = `o.id, o.ref_no, o.title, o.authority, o.category, o.frequency, o.owner_id, o.next_due_on, o.status, o.verified, o.origin, o.source_ref, o.suggested_ref,
+  private readonly cols = `o.id, o.ref_no, o.title, o.authority, o.category, o.frequency, o.owner_id, (select full_name from users where id = o.owner_id) as owner_name, o.created_by, o.last_edited_by, o.next_due_on, o.status, o.verified, o.origin, o.source_ref, o.suggested_ref,
     case when o.status='active' and o.next_due_on is not null then (o.next_due_on - $2::date) end as days_left,
     (o.status='active' and o.next_due_on is not null and o.next_due_on < $2::date) as overdue`;
 

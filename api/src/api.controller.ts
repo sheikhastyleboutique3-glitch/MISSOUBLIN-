@@ -51,7 +51,8 @@ export class ApiController {
   @Get('departments') departments(@CurrentUser() u: AuthUser) { return this.org.listDepartments(u); }
   @Post('departments') createDepartment(@CurrentUser() u: AuthUser, @Body() b: D.CreateDepartmentDto) { return this.org.createDepartment(u, b); }
 
-  @Get('users') listUsers(@CurrentUser() u: AuthUser) { return this.users.list(u); }
+  @Get('users') listUsers(@CurrentUser() u: AuthUser, @Query('type') type?: string) { return this.users.list(u, type); }
+  @Get('roles') listRoles(@CurrentUser() u: AuthUser) { return this.roles.list(u); }
   @Post('users') createUser(@CurrentUser() u: AuthUser, @Body() b: D.CreateUserDto) { return this.users.create(u, b); }
   @Patch('users/:id/status')
   status(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.StatusDto) { return this.users.setStatus(u, id, b.status, b.reason); }

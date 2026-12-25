@@ -167,3 +167,19 @@ describe('my profile', () => {
     expect((await http().get('/v1/me/profile')).status).toBe(401);
   });
 });
+
+describe('users and roles lists', () => {
+  it('lists accounts with their roles, can narrow to staff, and lists roles with what they allow', async () => {
+    const ceo = (await loginRes('ceo@test.dz', PW)).body.accessToken;
+    const phone = '0557000011'; await http().post('/v1/shop/register').send({ phone, fullName: 'Shopper', password: 'secret-pass' });
+    const all = (await as(ceo).get('/v1/users')).body; const staff = (await as(ceo).get('/v1/users?type=staff')).body;
+    expect(all.some((x: any) => x.user_type === 'customer')).toBe(true); expect(staff.every((x: any) => x.user_type === 'staff')).toBe(true);
+    expect(staff.find((x: any) => x.email === 'ceo@test.dz').roles).toEqual([{ code: 'ceo', name: 'CEO', scopeType: 'company', scopeId: null }]);
+    expect(JSON.stringify(all)).not.toMatch(/password_hash/);
+    expect((await as(ceo).get('/v1/users?type=robot')).status).toBe(400);
+    const roles = (await as(ceo).get('/v1/roles')).body; const ap = roles.find((r: any) => r.code === 'ap_clerk');
+    expect(ap.permissions).toEqual(['procurement.invoice.record', 'procurement.read']);
+    await seedUser(t.db, t.boot, 'norole@test.dz'); const nr = (await loginRes('norole@test.dz', PW)).body.accessToken;
+    expect((await as(nr).get('/v1/roles')).status).toBe(403); expect((await as(nr).get('/v1/users')).status).toBe(403);
+  });
+});

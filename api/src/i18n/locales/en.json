@@ -452,5 +452,6 @@
   "error.password_unchanged": "The new password must differ from the current one.",
   "error.mfa_enrollment_required": "Two-step verification is required for your account. Set it up first.",
   "error.not_ready": "The service is not ready.",
-  "error.mfa_required_first": "Turn on two-step verification for your own account before requiring it for everyone."
+  "error.mfa_required_first": "Turn on two-step verification for your own account before requiring it for everyone.",
+  "error.invalid_user_type": "Unknown account type."
 }
