@@ -5,10 +5,11 @@ import { useI18n } from '../i18n';
 
 /** Shows an API error as the server worded it (already in the reader's language), with a way forward when one exists. */
 export function ErrorBox({ error }: { error: unknown }) {
-  const { t } = useI18n();
+  const { t, has } = useI18n();
   if (!error) return null;
   const e = error instanceof ApiError ? error : null;
-  const text = e?.code === 'network' ? t('error.network') : e?.code === 'staff_only' ? t('error.staff_only') : e?.message || t('error.generic');
+  // errors raised by the screen itself (status 0, no server text) carry a translation key: error.<code>
+  const text = e && e.status === 0 && !e.message && has(`error.${e.code}`) ? t(`error.${e.code}`) : e?.code === 'network' ? t('error.network') : e?.code === 'staff_only' ? t('error.staff_only') : e?.message || t('error.generic');
   return (
     <div role="alert" className="alert alert-error">
       <span>{text}</span>

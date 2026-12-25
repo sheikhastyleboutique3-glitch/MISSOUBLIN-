@@ -258,14 +258,14 @@ export class PayrollRunsService implements OnModuleInit {
   // ================= reading =================
   async list(u: AuthUser) {
     await this.authz.assert(u.id, 'payroll.read');
-    return (await this.db.query(`select id, period_start, period_end, status, total_gross::text, total_deductions::text, total_net::text, total_employer_cost::text, warnings, prepared_by, reviewed_by, validated_by, paid_by from payroll_runs where company_id=$1 order by period_start desc`, [u.companyId])).rows;
+    return (await this.db.query(`select id, period_start, period_end, status, total_gross::text, total_deductions::text, total_net::text, total_employer_cost::text, warnings, attendance_verified_at, prepared_by, reviewed_by, validated_by, paid_by from payroll_runs where company_id=$1 order by period_start desc`, [u.companyId])).rows;
   }
 
   async get(u: AuthUser, id: string) {
     await this.authz.assert(u.id, 'payroll.read');
     const run = (await this.db.query('select * from payroll_runs where id=$1 and company_id=$2', [id, u.companyId])).rows[0];
     if (!run) throw new NotFoundException({ code: 'payroll_run_not_found' });
-    const items = (await this.db.query(`select i.id, i.payslip_no, e.employee_no, e.full_name, i.base_salary::text, i.gross::text, i.reimbursements::text, i.deductions_total::text, i.net::text, i.employer_cost::text from payroll_items i join employees e on e.id=i.employee_id where i.run_id=$1 order by e.employee_no`, [id])).rows;
+    const items = (await this.db.query(`select i.id, i.employee_id, i.payslip_no, e.employee_no, e.full_name, i.base_salary::text, i.gross::text, i.reimbursements::text, i.deductions_total::text, i.net::text, i.employer_cost::text from payroll_items i join employees e on e.id=i.employee_id where i.run_id=$1 order by e.employee_no`, [id])).rows;
     const events = (await this.db.query('select step, actor_id, note, created_at from payroll_run_events where run_id=$1 order by id', [id])).rows;
     await this.db.tx(q => this.audit.log(q, { companyId: u.companyId, actorId: u.id, action: 'payroll.run.viewed', entityType: 'payroll_run', entityId: id })); // salary figures: access is logged
     return { ...run, items, events };

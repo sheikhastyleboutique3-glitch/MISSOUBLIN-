@@ -11,15 +11,23 @@ import { ErrorBox, Field, formatValue, Loading, Notice, Page } from './ui';
  */
 export type Fmt = 'text' | 'money' | 'date' | 'datetime' | 'number' | 'bool' | `enum:${string}`;
 export interface Column { key: string; label: string; fmt?: Fmt; ltr?: boolean; get?: (row: any) => unknown }
-export interface Opt { value: string; l: string }
-export interface FieldDef { name: string; label: string; type: 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'select' | 'checkbox'; required?: boolean; options?: Opt[]; min?: number; max?: number; minLength?: number; maxLength?: number; hint?: string; initial?: (row: any) => string | boolean; ltr?: boolean }
-export interface Action { key: string; label: string; perm?: string[]; when?: (row: any, me: { id: string }) => boolean; method: 'POST' | 'PATCH' | 'PUT'; path: (row: any) => string; fields?: FieldDef[]; body?: (v: Record<string, any>, row: any) => unknown; done: string; danger?: boolean }
+/** `l` is a translation key, or a name from the server when `raw` is set (branches, people, leave types). */
+export interface Opt { value: string; l: string; raw?: boolean }
+export interface FieldDef { name: string; label: string; type: 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'time' | 'month' | 'select' | 'checkbox'; required?: boolean; options?: Opt[]; min?: number; max?: number; minLength?: number; maxLength?: number; hint?: string; initial?: (row: any) => string | boolean; ltr?: boolean }
+export interface Action { key: string; label: string; perm?: string[]; when?: (row: any, me: { id: string }) => boolean; method: 'POST' | 'PATCH' | 'PUT'; path: (row: any) => string; fields?: FieldDef[]; body?: (v: Record<string, any>, row: any) => unknown; then?: (result: any, row: any, v: Record<string, any>) => Promise<unknown>; done: string; danger?: boolean }
 export interface Filter { name: string; label: string; options: Opt[] }
 export interface ResourceConfig {
   title: string; intro?: string; path: string; rowKey: string; columns: Column[]; filters?: Filter[]; search?: { name: string; label: string };
   empty: string; actions?: Action[]; create?: { label: string; perm: string[]; path: string; fields: FieldDef[]; body?: (v: Record<string, any>) => unknown; done: string };
   detail?: (row: any, reload: () => Promise<void>) => ReactNode; pick?: (data: any) => any[]; note?: string;
+  /** Shown inside a tab of a larger page: no page heading of its own. */
+  embedded?: boolean;
 }
+
+/** Options for a fixed list of values; each label is `${prefix}${value}` (the i18n check verifies every label exists). */
+export const opts = (prefix: string, values: string[]): Opt[] => values.map(v => ({ value: v, l: `${prefix}${v}` }));
+/** Display format for a fixed list of values. Listing the values lets the i18n check verify that every label exists. */
+export const enumOf = (prefix: string, values: string[]): Fmt => { void values; return `enum:${prefix}`; };
 
 export function useFormat() {
   const { t, has, lang } = useI18n();
@@ -53,7 +61,7 @@ export function FormFields({ fields, values, set }: { fields: FieldDef[]; values
     const common = { required: f.required, dir: f.ltr ? 'ltr' : undefined } as const;
     if (f.type === 'checkbox') return <label key={f.name} className="check"><input type="checkbox" checked={!!values[f.name]} onChange={e => set(f.name, e.target.checked)} /> {t(f.label)}</label>;
     const input = f.type === 'textarea' ? <textarea {...common} rows={3} value={values[f.name] ?? ''} minLength={f.minLength} maxLength={f.maxLength} onChange={e => set(f.name, e.target.value)} />
-      : f.type === 'select' ? <select {...common} value={values[f.name] ?? ''} onChange={e => set(f.name, e.target.value)}><option value="">—</option>{f.options!.map(o => <option key={o.value} value={o.value}>{t(o.l)}</option>)}</select>
+      : f.type === 'select' ? <select {...common} value={values[f.name] ?? ''} onChange={e => set(f.name, e.target.value)}><option value="">—</option>{f.options!.map(o => <option key={o.value} value={o.value}>{o.raw ? o.l : t(o.l)}</option>)}</select>
       : <input {...common} type={f.type === 'datetime' ? 'datetime-local' : f.type} step={f.type === 'number' ? 'any' : undefined} min={f.min} max={f.max} minLength={f.minLength} maxLength={f.maxLength} value={values[f.name] ?? ''} onChange={e => set(f.name, e.target.value)} />;
     return <Field key={f.name} label={t(f.label)} hint={f.hint ? t(f.hint) : undefined}>{input}</Field>;
   })}</>;
@@ -66,7 +74,7 @@ function ActionForm({ action, row, onDone, onCancel }: { action: Action; row: an
   const [error, setError] = useState<unknown>(null); const [busy, setBusy] = useState(false);
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setError(null); setBusy(true);
-    try { await api(action.method, action.path(row), action.body ? action.body(values, row) : toBody(fields, values)); await onDone(t(action.done)); } catch (x) { setError(x); } finally { setBusy(false); }
+    try { const res = await api(action.method, action.path(row), action.body ? action.body(values, row) : toBody(fields, values)); if (action.then) await action.then(res, row, values); await onDone(t(action.done)); } catch (x) { setError(x); } finally { setBusy(false); }
   };
   return (
     <form className="subform" onSubmit={submit} aria-label={t(action.label)}>
@@ -91,14 +99,18 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
   const allowed = (perm?: string[]) => !perm || can(...perm);
   const actions = (row: any) => (config.actions ?? []).filter(a => allowed(a.perm) && (!a.when || a.when(row, { id: profile?.id ?? '' })));
 
-  return (
-    <Page title={t(config.title)} intro={config.intro ? t(config.intro) : undefined}>
+  // a plain function, not a component: a component defined here would be new on every render and wipe the forms inside it
+  const wrap = (children: ReactNode) => config.embedded
+    ? <div className="embedded">{config.intro && <p className="muted">{t(config.intro)}</p>}{children}</div>
+    : <Page title={t(config.title)} intro={config.intro ? t(config.intro) : undefined}>{children}</Page>;
+  return wrap(
+    <>
       {config.note && <Notice>{t(config.note)}</Notice>}
       {msg && <Notice kind="ok">{msg}</Notice>}
       {config.create && allowed(config.create.perm) && <CreateForm create={config.create} onDone={done} />}
       {(config.filters || config.search) && (
         <form className="filters" onSubmit={e => { e.preventDefault(); load(); }}>
-          {config.filters?.map(f => <Field key={f.name} label={t(f.label)}><select value={filters[f.name] ?? ''} onChange={e => setFilters(x => ({ ...x, [f.name]: e.target.value }))}><option value="">{t('common.all')}</option>{f.options.map(o => <option key={o.value} value={o.value}>{t(o.l)}</option>)}</select></Field>)}
+          {config.filters?.map(f => <Field key={f.name} label={t(f.label)}><select value={filters[f.name] ?? ''} onChange={e => setFilters(x => ({ ...x, [f.name]: e.target.value }))}><option value="">{t('common.all')}</option>{f.options.map(o => <option key={o.value} value={o.value}>{o.raw ? o.l : t(o.l)}</option>)}</select></Field>)}
           {config.search && <Field label={t(config.search.label)}><input type="search" value={q} onChange={e => setQ(e.target.value)} /></Field>}
         </form>
       )}
@@ -125,7 +137,7 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
           })}</tbody>
         </table></div>
       )}
-    </Page>
+    </>
   );
 }
 

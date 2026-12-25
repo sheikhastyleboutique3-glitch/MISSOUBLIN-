@@ -80,6 +80,12 @@ export class EmployeesService implements OnModuleInit {
     catch (e) { if (dup(e)) throw new ConflictException({ code: 'duplicate_position' }); throw e; }
   }
 
+  /** Job titles for pickers. Anyone who may see the roster may see the list of titles (no people or salaries in it). */
+  async listPositions(u: AuthUser) {
+    await this.access.authz.assertAny(u.id, 'hr.roster.read');
+    return (await this.db.query('select id, title, department_id from job_positions where company_id=$1 order by title', [u.companyId])).rows;
+  }
+
   // ---- reading: full records need hr.employees.read in the branch; the roster needs only hr.roster.read ----
   async list(u: AuthUser, f: { q?: string; status?: string; branchId?: string }) {
     const full = await this.access.authz.scopeFor(u.id, 'hr.employees.read');
@@ -88,7 +94,7 @@ export class EmployeesService implements OnModuleInit {
     if (!this.access.authz.has(sc)) await this.access.authz.assertAny(u.id, 'hr.roster.read');
     const like = f.q ? `%${f.q.replace(/[\\%_]/g, m => '\\' + m)}%` : null;
     const rows = (await this.db.query(
-      `select e.id, e.employee_no, e.full_name, e.status, e.branch_id, e.department_id, e.job_position_id, p.title as position, e.hire_date, e.manager_id, e.phone, e.email
+      `select e.id, e.employee_no, e.full_name, e.status, e.branch_id, e.department_id, e.job_position_id, p.title as position, e.hire_date, e.manager_id, e.user_id, e.phone, e.email
          from employees e left join job_positions p on p.id=e.job_position_id
         where e.company_id=$1 and ($2::boolean or e.branch_id = any($3::uuid[])) and ($4::text is null or e.status=$4) and ($5::uuid is null or e.branch_id=$5)
           and ($6::text is null or e.full_name ilike $6 escape '\\' or e.employee_no ilike $6 escape '\\') order by e.full_name limit 500`,

@@ -71,6 +71,11 @@ describe('employee records and data protection', () => {
     expect((await t.db.query(`select 1 from audit_events where action='employee.sensitive_viewed' and entity_id=$1`, [id])).rowCount).toBeGreaterThan(0);
     expect((await t.db.query(`select after from audit_events where action='employee.created' and entity_id=$1`, [id])).rows[0].after).not.toHaveProperty('nationalId'); // personal data is not copied into the audit log
   });
+  it('lists job titles for pickers to anyone with the roster permission, and to nobody else', async () => {
+    const r = await as(hro).get(`${H}/positions`);
+    expect(r.status).toBe(200); expect(r.body.map((p: any) => p.title)).toContain('Operator'); expect(Object.keys(r.body[0]).sort()).toEqual(['department_id', 'id', 'title']);
+    expect((await as(outsider).get(`${H}/positions`)).status).toBe(403);
+  });
   it('only people with the sensitive permission may change ID or bank details', async () => {
     const id = emps.priv;
     expect((await as(hro).patch(`${H}/employees/${id}`, { bankAccount: '0000' })).status).toBe(403);
@@ -89,6 +94,7 @@ describe('employee records and data protection', () => {
     const r = (await as(auditor).get(`${H}/employees`)).body;
     expect(r.length).toBeGreaterThan(0); expect(Object.keys(r[0]).sort()).toEqual(['branch_id', 'department_id', 'employee_no', 'full_name', 'id', 'position']);
     expect((await as(auditor).get(`${H}/employees/${emps.priv}`)).status).toBe(403);
+    const full = (await as(hrm).get(`${H}/employees`)).body.find((e: any) => e.id === emps.priv); expect(full.user_id).toBe(users.priv.id); // full view carries the linked account (used to pick interviewers)
     expect((await as(outsider).get(`${H}/employees`)).status).toBe(403);
   });
   it('validates links: one account per employee, staff accounts only, no management loops', async () => {

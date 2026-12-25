@@ -284,6 +284,7 @@ describe('payroll controls', () => {
     expect(c.body.warnings.map((w: any) => w.code)).toContain('advance_partial_recovery');
     const w1 = (await as(po).get(`${P}/runs/${r}`)).body.items.find((i: any) => i.full_name === 'Emp w1');
     expect(num(w1.net)).toBe(0);
+    expect(w1.employee_id).toBe(emps.w1); // lets the screen put a name on per-employee warnings
   });
   it('a calculation that would produce negative pay fails as a whole and saves nothing', async () => {
     await activeEmployee('w4', { salary: 1000, items: [{ code: 'garnish', label: 'Court order deduction', kind: 'deduction', amount: 5000 }] });
@@ -297,6 +298,7 @@ describe('payroll controls', () => {
     const r = (await as(combo).post(`${P}/runs`, { periodStart: '2026-06-01' })).body.id;
     expect((await as(combo).post(`${P}/runs/${r}/calculate`)).status).toBe(200);
     expect((await as(combo).post(`${P}/runs/${r}/verify-attendance`)).status).toBe(200);
+    expect((await as(combo).get(`${P}/runs`)).body.find((x: any) => x.id === r).attendance_verified_at).toBeTruthy(); // the list tells the screen whether review is possible
     expect((await as(ceo).post(`${P}/runs/${r}/review`)).body.status).toBe('reviewed');
     expect((await as(combo).post(`${P}/runs/${r}/validate`)).body.code).toBe('separation_of_duties');   // combo holds payroll.validate but prepared the run
     const v = await as(fin).post(`${P}/runs/${r}/validate`); expect(v.body.status).toBe('validated');
