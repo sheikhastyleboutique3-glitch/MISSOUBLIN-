@@ -45,6 +45,8 @@ export const SETTING_DEFS: Record<string, Def> = {
   'contracts.expiry_alert_days': { default: 30, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 365 },
   // Compliance reminder window (placeholder, management decides).
   'compliance.alert_days': { default: 14, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 365 },
+  // Score at or above which a risk is listed as high (likelihood x impact, 1-25). Placeholder: management decides.
+  'risk.high_score': { default: 15, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 25 },
   'support.reopen_days': { default: 7, validate: v => typeof v === 'number' && v >= 0 && v <= 90 },
 };
 

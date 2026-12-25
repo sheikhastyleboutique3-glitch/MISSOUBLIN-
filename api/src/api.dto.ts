@@ -265,3 +265,17 @@ export class CompliancePatchDto { @IsOptional() @IsString() @MinLength(3) @MaxLe
 export class ComplianceImportDto { @IsString({ each: true }) @MaxLength(60, { each: true }) keys: string[]; @IsOptional() @IsUUID() ownerId?: string }
 export class ComplianceVerifyDto { @IsOptional() @IsString() @MinLength(3) @MaxLength(500) sourceRef?: string; @IsString() @MinLength(5) @MaxLength(1000) note: string }
 export class ComplianceCycleDto { @Matches(DATE) filedOn: string; @IsString() @MinLength(2) @MaxLength(200) reference: string; @IsOptional() @IsString() @MaxLength(500) note?: string; @IsOptional() @Matches(DATE) nextDueOn?: string }
+
+// ---- governance, risk, internal audit (Phase 7b-2) ----
+export class PolicyDto { @IsString() @MinLength(3) @MaxLength(200) title: string; @IsIn(['conduct', 'security', 'finance', 'hr', 'operations', 'safety', 'privacy', 'other']) category: string; @IsOptional() @IsUUID() ownerId?: string; @IsOptional() @IsBoolean() mandatory?: boolean; @IsString() @MinLength(3) @MaxLength(500) summary: string; @IsString() @MinLength(20) @MaxLength(60000) body: string }
+export class PolicyVersionDto { @IsString() @MinLength(3) @MaxLength(500) summary: string; @IsString() @MinLength(20) @MaxLength(60000) body: string }
+export class PolicyDraftPatchDto { @IsOptional() @IsString() @MinLength(3) @MaxLength(500) summary?: string; @IsOptional() @IsString() @MinLength(20) @MaxLength(60000) body?: string }
+export class RiskDto { @IsString() @MinLength(3) @MaxLength(200) title: string; @IsOptional() @IsString() @MaxLength(2000) description?: string; @IsIn(['operational', 'financial', 'legal', 'security', 'reputation', 'safety', 'strategic', 'other']) category: string; @IsOptional() @IsUUID() ownerId?: string; @IsInt() @Min(1) @Max(5) likelihood: number; @IsInt() @Min(1) @Max(5) impact: number }
+export class RiskReassessDto { @IsInt() @Min(1) @Max(5) likelihood: number; @IsInt() @Min(1) @Max(5) impact: number; @IsString() @MinLength(5) @MaxLength(1000) note: string }
+export class RiskTreatmentDto { @IsString() @MinLength(5) @MaxLength(500) action: string; @IsUUID() ownerId: string; @Matches(DATE) dueOn: string }
+export class WorkNoteDto { @IsString() @MinLength(3) @MaxLength(1000) note: string }
+export class EngagementDto { @IsString() @MinLength(3) @MaxLength(200) title: string; @IsString() @MinLength(5) @MaxLength(2000) scope: string; @IsOptional() @IsUUID() leadId?: string; @Matches(DATE) plannedStart: string; @Matches(DATE) plannedEnd: string }
+export class FindingDto { @IsString() @MinLength(3) @MaxLength(200) title: string; @IsString() @MinLength(10) @MaxLength(4000) description: string; @IsIn(['low', 'medium', 'high', 'critical']) severity: string; @IsUUID() auditeeId: string }
+export class IaActionDto { @IsString() @MinLength(5) @MaxLength(500) action: string; @IsUUID() ownerId: string; @Matches(DATE) dueOn: string }
+export class VerifyActionDto { @IsBoolean() accept: boolean; @IsString() @MinLength(3) @MaxLength(1000) note: string }
+export class ResponseDto { @IsString() @MinLength(5) @MaxLength(2000) response: string }

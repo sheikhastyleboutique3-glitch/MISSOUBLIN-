@@ -4,6 +4,9 @@ import { AuthUser } from './modules/identity/auth.service';
 import { LegalContractsService } from './modules/corporate/contracts.service';
 import { AssetsService } from './modules/corporate/assets.service';
 import { ComplianceService } from './modules/corporate/compliance.service';
+import { PoliciesService } from './modules/corporate/policies.service';
+import { RisksService } from './modules/corporate/risks.service';
+import { InternalAuditService } from './modules/corporate/internal-audit.service';
 import * as D from './api.dto';
 
 @Controller('v1/admin/contracts')
@@ -53,4 +56,54 @@ export class AdminComplianceController {
   @Post(':id/verify') @HttpCode(200) verify(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ComplianceVerifyDto) { return this.c.verify(u, id, b); }
   @Post(':id/retire') @HttpCode(200) retire(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ReasonDto) { return this.c.retire(u, id, b.reason); }
   @Post(':id/complete') @HttpCode(200) complete(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ComplianceCycleDto) { return this.c.completeCycle(u, id, b); }
+}
+
+@Controller('v1/admin/governance')
+@UserTypes('staff')
+export class AdminGovernanceController {
+  constructor(private p: PoliciesService) {}
+  @Post('policies') create(@CurrentUser() u: AuthUser, @Body() b: D.PolicyDto) { return this.p.create(u, b); }
+  @Get('policies') list(@CurrentUser() u: AuthUser) { return this.p.list(u); }
+  @Get('policies/pending-for-me') pending(@CurrentUser() u: AuthUser) { return this.p.pendingFor(u); }
+  @Get('policies/:id') get(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.get(u, id); }
+  @Get('policies/:id/read') read(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.read(u, id); }
+  @Get('policies/:id/coverage') coverage(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.coverage(u, id); }
+  @Post('policies/:id/versions') version(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.PolicyVersionDto) { return this.p.newVersion(u, id, b); }
+  @Post('policies/:id/draft') @HttpCode(200) draft(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.PolicyDraftPatchDto) { return this.p.editDraft(u, id, b); }
+  @Post('policies/:id/submit') @HttpCode(200) submit(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.submit(u, id); }
+  @Post('policies/:id/acknowledge') @HttpCode(200) ack(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.acknowledge(u, id); }
+}
+
+@Controller('v1/admin/risks')
+@UserTypes('staff')
+export class AdminRisksController {
+  constructor(private r: RisksService) {}
+  @Post() create(@CurrentUser() u: AuthUser, @Body() b: D.RiskDto) { return this.r.create(u, b); }
+  @Get() list(@CurrentUser() u: AuthUser, @Query('status') status?: string, @Query('category') category?: string, @Query('high') high?: string) { return this.r.list(u, { status, category, high: high === 'true' }); }
+  @Get('heatmap') heat(@CurrentUser() u: AuthUser) { return this.r.heatmap(u); }
+  @Get('overdue-treatments') overdue(@CurrentUser() u: AuthUser) { return this.r.overdueTreatments(u); }
+  @Post('treatments/:id/complete') @HttpCode(200) done(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.WorkNoteDto) { return this.r.completeTreatment(u, id, b.note); }
+  @Get(':id') get(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.r.get(u, id); }
+  @Post(':id/reassess') @HttpCode(200) reassess(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.RiskReassessDto) { return this.r.reassess(u, id, b); }
+  @Post(':id/treatments') addT(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.RiskTreatmentDto) { return this.r.addTreatment(u, id, b); }
+  @Post(':id/accept') @HttpCode(200) accept(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ReasonDto) { return this.r.requestAcceptance(u, id, b.reason); }
+  @Post(':id/close') @HttpCode(200) close(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ReasonDto) { return this.r.close(u, id, b.reason); }
+}
+
+@Controller('v1/admin/internal-audit')
+@UserTypes('staff')
+export class AdminInternalAuditController {
+  constructor(private a: InternalAuditService) {}
+  @Post('engagements') create(@CurrentUser() u: AuthUser, @Body() b: D.EngagementDto) { return this.a.createEngagement(u, b); }
+  @Get('engagements') list(@CurrentUser() u: AuthUser) { return this.a.listEngagements(u); }
+  @Get('engagements/:id') get(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.a.getEngagement(u, id); }
+  @Post('engagements/:id/advance') @HttpCode(200) adv(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.a.advance(u, id); }
+  @Post('engagements/:id/findings') raise(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.FindingDto) { return this.a.raiseFinding(u, id, b); }
+  @Get('overdue-actions') overdue(@CurrentUser() u: AuthUser) { return this.a.overdueActions(u); }
+  @Post('findings/:id/respond') @HttpCode(200) respond(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ResponseDto) { return this.a.respond(u, id, b.response); }
+  @Post('findings/:id/actions') addA(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.IaActionDto) { return this.a.addAction(u, id, b); }
+  @Post('findings/:id/close') @HttpCode(200) close(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.a.closeFinding(u, id); }
+  @Post('findings/:id/accept') @HttpCode(200) accept(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ReasonDto) { return this.a.requestAcceptance(u, id, b.reason); }
+  @Post('actions/:id/complete') @HttpCode(200) complete(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.WorkNoteDto) { return this.a.completeAction(u, id, b.note); }
+  @Post('actions/:id/verify') @HttpCode(200) verify(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.VerifyActionDto) { return this.a.verifyAction(u, id, b); }
 }
