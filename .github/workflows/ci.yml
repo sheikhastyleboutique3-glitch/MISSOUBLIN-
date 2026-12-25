@@ -50,8 +50,13 @@ jobs:
           BACKUP_DIR: ${{ runner.temp }}/backups
         run: |
           # match the client tools to the PostgreSQL 16 server (the runner ships a newer client by default)
-          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq postgresql-client-16 >/dev/null
-          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          # run the PostgreSQL 16 client tools from the same image as the server (the runner only has a newer client)
+          mkdir -p "$RUNNER_TEMP/pg16"
+          for t in pg_dump pg_restore psql; do
+            printf '#!/bin/sh\nexec docker run --rm -i --network host -v "%s:%s" postgres:16 %s "$@"\n' "$RUNNER_TEMP" "$RUNNER_TEMP" "$t" > "$RUNNER_TEMP/pg16/$t"
+            chmod +x "$RUNNER_TEMP/pg16/$t"
+          done
+          export PATH="$RUNNER_TEMP/pg16:$PATH"
           pg_dump --version
           # a mismatched client must be refused with a clear message, not produce an unusable backup
           if command -v /usr/lib/postgresql/18/bin/pg_dump >/dev/null; then ! PATH="/usr/lib/postgresql/18/bin:$PATH" bash ../ops/backup.sh; fi
