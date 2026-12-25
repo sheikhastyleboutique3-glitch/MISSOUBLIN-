@@ -5,15 +5,14 @@ import { PgDb } from './db/db';
 import { migrate } from './db/migrate';
 import { syncPermissions } from './modules/identity/bootstrap';
 import { configureApp } from './setup';
+import { assertStrongSecret } from './common/secrets';
 import { JobsService } from './modules/workflow/jobs.service';
 
 async function main() {
   const url = process.env.DATABASE_URL;
-  const secret = process.env.JWT_SECRET;
   if (!url) throw new Error('DATABASE_URL is required');
-  if (!secret || secret.length < 32) throw new Error('JWT_SECRET (>= 32 chars) is required');
-  const enc = process.env.DATA_ENC_KEY;
-  if (!enc || enc.length < 32) throw new Error('DATA_ENC_KEY (>= 32 chars) is required');
+  const secret = assertStrongSecret('JWT_SECRET', process.env.JWT_SECRET);
+  const enc = assertStrongSecret('DATA_ENC_KEY', process.env.DATA_ENC_KEY);
   const db = PgDb.fromUrl(url);
   await migrate(db);
   await syncPermissions(db);

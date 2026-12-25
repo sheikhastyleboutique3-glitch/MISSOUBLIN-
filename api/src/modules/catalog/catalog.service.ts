@@ -6,7 +6,8 @@ import { AuthUser } from '../identity/auth.service';
 import { MerchantsService } from '../merchants/merchants.service';
 
 const like = (s: string) => `%${s.replace(/[\\%_]/g, m => '\\' + m)}%`;
-const page = (limit?: number, offset?: number) => [Math.min(Math.max(limit ?? 20, 1), 50), Math.max(offset ?? 0, 0)] as const;
+const fin = (n: number | undefined, d: number) => (typeof n === 'number' && Number.isFinite(n) ? Math.trunc(n) : d);
+const page = (limit?: number, offset?: number) => [Math.min(Math.max(fin(limit, 20), 1), 50), Math.max(fin(offset, 0), 0)] as const;
 
 export interface ProductInput { name: string; description?: string; basePrice: number; trackStock?: boolean; stockQty?: number }
 

@@ -23,3 +23,42 @@ jobs:
       - name: Migrations apply on real PostgreSQL
         run: npm run migrate
         env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci" }
+      - name: Start the real server on real PostgreSQL and check it answers
+        env:
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/ci
+          JWT_SECRET: 3f9a1c7e5b2d4086a1e3c5f7092b4d6e8a0c1e3f5a7b9d2c4e6f8a0b1c3d5e7f
+          DATA_ENC_KEY: 7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e
+          OWNER_EMAIL: owner@ci.test
+          OWNER_PASSWORD: ci-owner-password-123
+          PORT: "3999"
+        run: |
+          npm run bootstrap
+          node dist/main.js > server.log 2>&1 &
+          echo $! > server.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3999/v1/readyz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:3999/v1/readyz
+          curl -fsS -X POST http://127.0.0.1:3999/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3999/v1/admin/risks); test "$code" = "401"
+          kill "$(cat server.pid)" || true
+      - name: The server refuses placeholder secrets
+        env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci", JWT_SECRET: "generate-a-random-string-of-at-least-32-characters", DATA_ENC_KEY: "7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e" }
+        run: "! node dist/main.js"
+      - name: Backup, encrypted backup, restore and verification work on real PostgreSQL
+        env:
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/ci
+          ADMIN_DATABASE_URL: postgres://postgres:ci@localhost:5432/postgres
+          BACKUP_DIR: ${{ runner.temp }}/backups
+        run: |
+          pg_dump --version
+          bash ../ops/backup.sh
+          file="$(ls "$BACKUP_DIR"/missoublin-*.dump | head -1)"
+          bash ../ops/verify-backup.sh "$file"
+          BACKUP_PASSPHRASE='ci-passphrase-1' bash ../ops/backup.sh
+          enc="$(ls "$BACKUP_DIR"/missoublin-*.dump.enc | head -1)"
+          BACKUP_PASSPHRASE='ci-passphrase-1' bash ../ops/verify-backup.sh "$enc"
+          # restoring into a database that already has data must be refused
+          ! bash ../ops/restore.sh "$file" "$DATABASE_URL"
+          # a damaged backup must be refused
+          cp "$file" "$BACKUP_DIR/damaged.dump" && cp "$file.sha256" "$BACKUP_DIR/damaged.dump.sha256" && sed -i 's#missoublin-[^ ]*#damaged.dump#' "$BACKUP_DIR/damaged.dump.sha256" && printf 'x' >> "$BACKUP_DIR/damaged.dump"
+          psql "$ADMIN_DATABASE_URL" -c 'create database empty_target'
+          ! bash ../ops/restore.sh "$BACKUP_DIR/damaged.dump" "postgres://postgres:ci@localhost:5432/empty_target"

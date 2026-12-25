@@ -447,5 +447,10 @@
   "error.loyalty_off": "The loyalty programme is not switched on.",
   "error.not_enough_points": "Not enough points.",
   "error.period_invalid": "Invalid period: use valid dates, at most 366 days apart.",
-  "error.question_invalid": "The question must be between 3 and 300 characters."
+  "error.question_invalid": "The question must be between 3 and 300 characters.",
+  "error.invalid_year": "The year is not valid.",
+  "error.password_unchanged": "The new password must differ from the current one.",
+  "error.mfa_enrollment_required": "Two-step verification is required for your account. Set it up first.",
+  "error.not_ready": "The service is not ready.",
+  "error.mfa_required_first": "Turn on two-step verification for your own account before requiring it for everyone."
 }

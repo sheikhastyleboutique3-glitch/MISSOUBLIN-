@@ -28,7 +28,7 @@ export class LeaveService {
     try { await this.db.query('insert into holidays(company_id,day,name) values ($1,$2,$3)', [u.companyId, day, name]); } catch (e) { if (dup(e)) throw new ConflictException({ code: 'duplicate_holiday' }); throw e; }
     return { day, name };
   }
-  async holidays(u: AuthUser, year: number) { return (await this.db.query(`select day::text, name from holidays where company_id=$1 and day between $2 and $3 order by day`, [u.companyId, `${year}-01-01`, `${year}-12-31`])).rows; }
+  async holidays(u: AuthUser, year: number) { if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new BadRequestException({ code: 'invalid_year' }); return (await this.db.query(`select day::text, name from holidays where company_id=$1 and day between $2 and $3 order by day`, [u.companyId, `${year}-01-01`, `${year}-12-31`])).rows; }
 
   // ---- balances ----
   private async balance(q: Queryable, employeeId: string, typeId: string) {

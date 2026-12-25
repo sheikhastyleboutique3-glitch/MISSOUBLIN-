@@ -16,6 +16,7 @@ export class PGliteDb implements Db {
   }
   query<T = any>(t: string, p?: unknown[]) { return this.wrap(this.pg).query<T>(t, p); }
   async exec(sql: string) { await this.pg.exec(sql); }
+  async execTx(fn: (s: import('../src/db/db').ScriptRunner) => Promise<void>) { await this.pg.transaction(async t => { await fn({ exec: async sql => { await t.exec(sql); }, query: async (x, p) => { const r: any = await t.query(x, p as any[]); return { rows: r.rows, rowCount: Math.max(r.rows.length, r.affectedRows ?? 0) }; } }); }); }
   tx<T>(fn: (q: Queryable) => Promise<T>) { return this.pg.transaction(t => fn(this.wrap(t as any))); }
   async close() { await this.pg.close(); }
 }

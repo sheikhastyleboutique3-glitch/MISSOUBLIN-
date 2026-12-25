@@ -77,10 +77,12 @@ export class DeliveryService {
   /** Delivery needs the customer's code. Cash is recorded as collected only here, never assumed. */
   async deliver(u: AuthUser, id: string, code: string, pos: Pos = {}) {
     await this.drivers.self(u);
+    // Take one attempt atomically BEFORE comparing: parallel guesses cannot all read the same counter and exceed the limit.
+    const claim = await this.db.query('update delivery_assignments set code_attempts = code_attempts + 1 where id=$1 and driver_id=$2 and code_attempts < $3 returning id', [id, u.id, MAX_CODE_ATTEMPTS]);
+    if (!claim.rowCount && ((await this.db.query('select 1 from delivery_assignments where id=$1 and driver_id=$2 and code_attempts >= $3', [id, u.id, MAX_CODE_ATTEMPTS])).rowCount)) throw new ForbiddenException({ code: 'delivery_code_locked' });
     const result = await this.db.tx(async q => {
       const { a, o } = await this.load(q, u, id);
       if (a.status !== 'picked_up' || o.status !== 'out_for_delivery') throw new ConflictException({ code: 'invalid_assignment_state' });
-      if (a.code_attempts >= MAX_CODE_ATTEMPTS) throw new ForbiddenException({ code: 'delivery_code_locked' });
       if (o.delivery_code !== code) {
         // Committed separately below: a rolled-back attempt counter would allow unlimited guessing.
         return { wrong: true as const };
@@ -100,7 +102,6 @@ export class DeliveryService {
       return { wrong: false as const, id, status: 'delivered', cashCollected: pay.amount };
     });
     if (result.wrong) {
-      await this.db.query('update delivery_assignments set code_attempts = code_attempts + 1 where id=$1 and driver_id=$2', [id, u.id]);
       throw new BadRequestException({ code: 'invalid_delivery_code' });
     }
     return result;

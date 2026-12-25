@@ -27,7 +27,7 @@ export class RoleRequestDto {
 export class DecisionDto { @IsIn(['approved', 'rejected']) decision: 'approved' | 'rejected'; @IsOptional() @IsString() @MaxLength(500) comment?: string }
 
 // ---- commerce ----
-import { IsBoolean, IsInt, IsNumber, Matches, Max, Min, ValidateNested, IsDateString } from 'class-validator';
+import { ArrayMaxSize, IsBoolean, IsInt, IsNumber, Matches, Max, Min, ValidateNested, IsDateString } from 'class-validator';
 import { Type } from 'class-transformer';
 export class RegisterCustomerDto { @IsString() @MaxLength(30) phone: string; @IsString() @MinLength(2) @MaxLength(120) fullName: string; @IsString() @MaxLength(200) password: string; @IsOptional() @IsIn(['dz', 'ar', 'fr', 'en']) language?: string }
 export class PhoneDto { @IsString() @MaxLength(30) phone: string }
@@ -79,7 +79,7 @@ export class DriverDecisionDto {
   @IsIn(['approved', 'rejected', 'suspended']) status: 'approved' | 'rejected' | 'suspended'; @IsString() @MinLength(3) @MaxLength(500) reason: string;
   @IsOptional() @IsUUID() zoneId?: string; @IsOptional() @IsInt() @Min(1) @Max(20) maxActive?: number;
 }
-export class ZoneDto { @IsString() @MinLength(2) @MaxLength(80) name: string; @IsString({ each: true }) @MaxLength(80, { each: true }) wilayas: string[] }
+export class ZoneDto { @IsString() @MinLength(2) @MaxLength(80) name: string; @ArrayMaxSize(70) @IsString({ each: true }) @MaxLength(80, { each: true }) wilayas: string[] }
 export class AvailabilityDto { @IsIn(['offline', 'available']) availability: 'offline' | 'available' }
 export class LocationDto { @IsNumber() @Min(-90) @Max(90) lat: number; @IsNumber() @Min(-180) @Max(180) lng: number }
 export class PickupDto { @IsString() @MaxLength(30) trackingNo: string; @IsOptional() @IsNumber() @Min(-90) @Max(90) lat?: number; @IsOptional() @IsNumber() @Min(-180) @Max(180) lng?: number }
@@ -117,7 +117,7 @@ export class AdjustmentDto {
 }
 export class StartCountDto { @IsUUID() warehouseId: string }
 export class CountLine { @IsUUID() lotId: string; @IsNumber({ maxDecimalPlaces: 3 }) @Min(0) countedQty: number }
-export class CountLinesDto { @ValidateNested({ each: true }) @Type(() => CountLine) lines: CountLine[] }
+export class CountLinesDto { @ArrayMaxSize(2000) @ValidateNested({ each: true }) @Type(() => CountLine) lines: CountLine[] }
 
 // ---- support / CRM ----
 const CATS = ['order_problem', 'delivery_delay', 'missing_parcel', 'damaged_goods', 'payment', 'refund', 'merchant_complaint', 'driver_complaint', 'account_problem', 'technical_issue', 'other'];
@@ -167,7 +167,7 @@ export class TransferEmployeeDto {
   @IsString() @MinLength(5) @MaxLength(500) reason: string;
 }
 export class TerminateDto { @Matches(DATE) endDate: string; @IsString() @MinLength(5) @MaxLength(500) reason: string }
-export class ContractItemDto { @IsString() @Matches(/^[a-z][a-z0-9_]{1,40}$/) code: string; @IsString() @MaxLength(100) label: string; @IsIn(['earning', 'deduction']) kind: 'earning' | 'deduction'; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) amount: number }
+export class ContractItemDto { @IsString() @Matches(/^[a-z][a-z0-9_]{1,40}$/) code: string; @IsString() @MaxLength(100) label: string; @IsIn(['earning', 'deduction']) kind: 'earning' | 'deduction'; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(1e12) amount: number }
 export class ContractDto {
   @IsIn(['permanent', 'fixed_term', 'internship', 'part_time', 'other']) type: string; @Matches(DATE) startDate: string; @IsOptional() @Matches(DATE) endDate?: string;
   @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(1e9) baseSalary: number; @IsOptional() @IsNumber() @Min(1) @Max(80) weeklyHours?: number; @IsOptional() @IsString() @MaxLength(500) notes?: string;
@@ -175,7 +175,7 @@ export class ContractDto {
 }
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export class ShiftTemplateDto { @IsString() @MinLength(2) @MaxLength(60) name: string; @Matches(TIME) startTime: string; @Matches(TIME) endTime: string; @IsOptional() @IsInt() @Min(0) @Max(240) breakMinutes?: number }
-export class AssignShiftDto { @IsUUID() templateId: string; @Matches(DATE, { each: true }) dates: string[] }
+export class AssignShiftDto { @IsUUID() templateId: string; @ArrayMaxSize(62) @Matches(DATE, { each: true }) dates: string[] }
 export class CorrectionDto { @IsOptional() @IsUUID() employeeId?: string; @IsOptional() @IsUUID() recordId?: string; @Matches(DATE) workDate: string; @IsDateString() clockIn: string; @IsDateString() clockOut: string; @IsString() @MinLength(5) @MaxLength(500) reason: string }
 export class LeaveTypeDto { @IsString() @Matches(/^[a-z][a-z0-9_]{1,30}$/) code: string; @IsString() @MinLength(2) @MaxLength(80) name: string; @IsOptional() @IsBoolean() paid?: boolean; @IsOptional() @IsBoolean() tracked?: boolean; @IsOptional() @IsBoolean() requiresDocument?: boolean }
 export class GrantLeaveDto { @IsUUID() leaveTypeId: string; @IsNumber({ maxDecimalPlaces: 1 }) @Min(-365) @Max(365) days: number; @IsString() @MinLength(3) @MaxLength(300) reason: string }
@@ -211,8 +211,8 @@ export class PayDto { @IsIn(['bank_transfer', 'cash', 'cheque']) method: string;
 export class AccountDto { @IsString() @MinLength(1) @MaxLength(20) code: string; @IsString() @MinLength(2) @MaxLength(150) name: string; @IsIn(['asset', 'liability', 'equity', 'revenue', 'expense']) type: string; @IsOptional() @IsUUID() parentId?: string; @IsOptional() @IsBoolean() allowPosting?: boolean }
 export class ActiveDto { @IsBoolean() active: boolean }
 export class MappingDto { @IsUUID() accountId: string }
-export class EntryLineDto { @IsUUID() accountId: string; @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) debit?: number; @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) credit?: number; @IsOptional() @IsString() @MaxLength(200) memo?: string }
-export class EntryDto { @Matches(DATE) date: string; @IsString() @MinLength(3) @MaxLength(300) memo: string; @ValidateNested({ each: true }) @Type(() => EntryLineDto) lines: EntryLineDto[] }
+export class EntryLineDto { @IsUUID() accountId: string; @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(1e12) debit?: number; @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(1e12) credit?: number; @IsOptional() @IsString() @MaxLength(200) memo?: string }
+export class EntryDto { @Matches(DATE) date: string; @IsString() @MinLength(3) @MaxLength(300) memo: string; @ArrayMaxSize(200) @ValidateNested({ each: true }) @Type(() => EntryLineDto) lines: EntryLineDto[] }
 export class ReverseDto { @Matches(DATE) date: string; @IsString() @MinLength(5) @MaxLength(300) reason: string }
 export class RegisterDto2 { @IsString() @MinLength(2) @MaxLength(80) name: string; @IsUUID() accountId: string; @IsOptional() @IsUUID() branchId?: string }
 export class BankDto { @IsString() @MinLength(2) @MaxLength(80) name: string; @IsUUID() accountId: string; @IsOptional() @IsString() @MaxLength(60) accountNumber?: string }
@@ -220,8 +220,8 @@ export class MovementDto { @IsIn(['receipt', 'payment']) kind: 'receipt' | 'paym
 export class CloseSessionDto { @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(1e10) counted: number }
 export class ReviewDto2 { @IsString() @MinLength(5) @MaxLength(300) note: string }
 export class HandoverDto { @IsUUID() driverId: string; @IsUUID() registerId: string; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(1e10) receivedAmount: number }
-export class BankTxRow { @Matches(DATE) date: string; @IsNumber({ maxDecimalPlaces: 2 }) amount: number; @IsString() @MinLength(1) @MaxLength(200) description: string; @IsOptional() @IsString() @MaxLength(100) reference?: string }
-export class BankImportDto { @ValidateNested({ each: true }) @Type(() => BankTxRow) rows: BankTxRow[] }
+export class BankTxRow { @Matches(DATE) date: string; @IsNumber({ maxDecimalPlaces: 2 }) @Min(-1e12) @Max(1e12) amount: number; @IsString() @MinLength(1) @MaxLength(200) description: string; @IsOptional() @IsString() @MaxLength(100) reference?: string }
+export class BankImportDto { @ArrayMaxSize(5000) @ValidateNested({ each: true }) @Type(() => BankTxRow) rows: BankTxRow[] }
 export class MatchDto { @IsUUID() lineId: string }
 export class RefundPayDto { @IsIn(['company', 'merchant']) borneBy: 'company' | 'merchant'; @IsIn(['cash', 'bank']) method: 'cash' | 'bank'; @IsUUID() sourceAccountId: string; @IsOptional() @IsString() @MaxLength(100) reference?: string }
 
@@ -307,3 +307,6 @@ export class PeriodQuery { @IsOptional() @Matches(DATE) from?: string; @IsOption
 
 // ---- management assistant (Phase 8d) ----
 export class AskDto { @IsString() @MinLength(3) @MaxLength(300) question: string; @IsOptional() @Matches(DATE) from?: string; @IsOptional() @Matches(DATE) to?: string }
+
+// ---- hardening (Phase 9) ----
+export class ChangePasswordDto { @IsString() @MinLength(1) @MaxLength(200) currentPassword: string; @IsString() @MinLength(8) @MaxLength(200) newPassword: string }

@@ -200,6 +200,7 @@ describe('onboarding, transfer and termination', () => {
   it('self-service needs an employee record and a staff account', async () => {
     expect((await as(outsider).get(`${ME}/profile`)).body.code).toBe('no_employee_profile');
     await http().post('/v1/shop/register').send({ phone: '0551234501', fullName: 'Cust', password: 'secret-pass' });
+    await http().post('/v1/shop/phone/verify').send({ phone: '0551234501', code: t.sms.last('+213551234501')!.text.match(/\d{6}/)![0] });
     const ct = (await http().post('/v1/auth/login').send({ identifier: '0551234501', password: 'secret-pass' })).body.accessToken;
     expect((await as(ct).get(`${ME}/profile`)).body.code).toBe('wrong_account_type');
   });

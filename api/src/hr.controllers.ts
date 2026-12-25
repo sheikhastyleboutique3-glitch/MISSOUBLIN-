@@ -47,7 +47,7 @@ export class AdminHrController {
   @Post('employees/:id/leave/grant') grant(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.GrantLeaveDto) { return this.leave.grant(u, id, b.leaveTypeId, b.days, b.reason); }
   @Get('employees/:id/leave/balances') balances(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.leave.balancesOf(u, id); }
   @Post('holidays') holiday(@CurrentUser() u: AuthUser, @Body() b: D.HolidayDto) { return this.leave.addHoliday(u, b.day, b.name); }
-  @Get('holidays') holidays(@CurrentUser() u: AuthUser, @Query('year') y?: string) { return this.leave.holidays(u, Number(y) || new Date().getUTCFullYear()); }
+  @Get('holidays') holidays(@CurrentUser() u: AuthUser, @Query('year') y?: string) { return this.leave.holidays(u, y === undefined ? new Date().getUTCFullYear() : Math.trunc(Number(y))); }
   @Get('leave/pending') pending(@CurrentUser() u: AuthUser) { return this.leave.pending(u); }
   @Post('leave/requests/:id/decision') @HttpCode(200) decide(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.LeaveDecisionDto) { return this.leave.decide(u, id, b); }
   @Get('leave/calendar') calendar(@CurrentUser() u: AuthUser, @Query('from') f?: string, @Query('to') t?: string) { const [a, b] = range(f, t); return this.leave.calendar(u, a, b < a ? a : b); }
