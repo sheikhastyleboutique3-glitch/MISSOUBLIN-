@@ -4,9 +4,10 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && cp -r src/db/migrations dist/db/",
+    "build": "tsc -p tsconfig.build.json && cp -r src/db/migrations dist/db/ && mkdir -p dist/i18n && cp -r src/i18n/locales dist/i18n/",
     "start": "node dist/main.js",
     "migrate": "node dist/db/migrate-cli.js",
+    "bootstrap": "node dist/db/bootstrap-cli.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "i18n:check": "node scripts/check-i18n.mjs"

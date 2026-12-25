@@ -24,6 +24,15 @@ export class CustomersService {
     if (d.password.length < 8) throw new BadRequestException({ code: 'weak_password_customer' });
     const cid = await this.companyId(); const hash = await hashPassword(d.password);
     let id: string;
+    // An unverified account is only a claim on the number. A new registration replaces it, so nobody can squat on someone else's phone.
+    const stale = (await this.db.query(`select id from users where phone=$1 and user_type='customer' and phone_verified_at is null`, [phone])).rows[0];
+    if (stale) {
+      await this.db.query('update users set full_name=$2, password_hash=$3, preferred_language=$4 where id=$1', [stale.id, d.fullName, hash, d.language ?? 'dz']);
+      await this.db.query('update sessions set revoked_at = now() where user_id=$1 and revoked_at is null', [stale.id]);
+      await this.db.query('update phone_otps set consumed_at = now() where phone=$1 and consumed_at is null', [phone]);
+      let sent = true; try { await this.sendOtp(phone); } catch { sent = false; }
+      return { id: stale.id as string, phone, otpSent: sent };
+    }
     try {
       id = (await this.db.query(
         `insert into users(company_id, phone, full_name, password_hash, preferred_language, user_type) values ($1,$2,$3,$4,$5,'customer') returning id`,

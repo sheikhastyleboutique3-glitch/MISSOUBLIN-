@@ -71,7 +71,7 @@ export class ItTicketsService {
       await this.needAgent(u, q);
       const t = await this.load(q, u, id);
       if (['resolved', 'closed', 'cancelled'].includes(t.status)) throw new ConflictException({ code: 'ticket_final', status: t.status });
-      if (!(await this.isAgent({ ...u, id: assigneeId } as AuthUser, q))) throw new BadRequestException({ code: 'it_assignee_not_agent' });
+      if (!(await q.query(`select 1 from users where id=$1 and company_id=$2 and status='active'`, [assigneeId, u.companyId])).rowCount || !(await this.isAgent({ ...u, id: assigneeId } as AuthUser, q))) throw new BadRequestException({ code: 'it_assignee_not_agent' });
       await q.query(`update it_tickets set assignee_id=$2, status=case when status='new' then 'assigned' else status end where id=$1`, [id, assigneeId]);
       await this.event(q, id, u.id, 'assigned', undefined, t.assignee_id ?? undefined, assigneeId);
       if (assigneeId !== u.id) await this.notifications.notify(q, assigneeId, 'it_ticket_assigned', { ref: t.ticket_no, title: t.title });

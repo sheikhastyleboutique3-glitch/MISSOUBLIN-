@@ -23,3 +23,56 @@ jobs:
       - name: Migrations apply on real PostgreSQL
         run: npm run migrate
         env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci" }
+      - name: Start the real server on real PostgreSQL and check it answers
+        env:
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/ci
+          JWT_SECRET: 3f9a1c7e5b2d4086a1e3c5f7092b4d6e8a0c1e3f5a7b9d2c4e6f8a0b1c3d5e7f
+          DATA_ENC_KEY: 7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e
+          OWNER_EMAIL: owner@ci.test
+          OWNER_PASSWORD: ci-owner-password-123
+          PORT: "3999"
+        run: |
+          npm run bootstrap
+          node dist/main.js > server.log 2>&1 &
+          echo $! > server.pid
+          ok=0; for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:3999/v1/readyz; then ok=1; break; fi; sleep 1; done
+          if [ "$ok" != 1 ]; then echo '--- server log ---'; cat server.log; exit 1; fi
+          curl -fsS -X POST http://127.0.0.1:3999/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3999/v1/admin/risks); test "$code" = "401"
+          kill "$(cat server.pid)" || true
+      - name: The server refuses placeholder secrets
+        env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci", JWT_SECRET: "generate-a-random-string-of-at-least-32-characters", DATA_ENC_KEY: "7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e" }
+        run: "! node dist/main.js"
+      - name: Backup, encrypted backup, restore and verification work on real PostgreSQL
+        env:
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/ci
+          ADMIN_DATABASE_URL: postgres://postgres:ci@localhost:5432/postgres
+          BACKUP_DIR: ${{ runner.temp }}/backups
+        run: |
+          # match the client tools to the PostgreSQL 16 server (the runner ships a newer client by default)
+          # run the PostgreSQL 16 client tools from the same image as the server (the runner only has a newer client)
+          mkdir -p "$RUNNER_TEMP/pg16"
+          for t in pg_dump pg_restore psql; do
+            printf '#!/bin/sh\nexec docker run --rm -i --network host -v "%s:%s" postgres:16 %s "$@"\n' "$RUNNER_TEMP" "$RUNNER_TEMP" "$t" > "$RUNNER_TEMP/pg16/$t"
+            chmod +x "$RUNNER_TEMP/pg16/$t"
+          done
+          export PATH="$RUNNER_TEMP/pg16:$PATH"
+          pg_dump --version
+          # a mismatched client must be refused with a clear message, not produce an unusable backup
+          if command -v /usr/lib/postgresql/18/bin/pg_dump >/dev/null; then ! PATH="/usr/lib/postgresql/18/bin:$PATH" bash ../ops/backup.sh; fi
+          bash ../ops/backup.sh
+          file="$(ls "$BACKUP_DIR"/missoublin-*.dump | head -1)"
+          out="$(bash ../ops/verify-backup.sh "$file")"; echo "$out"
+          # the check must really have compared the whole schema (150+ tables), not a handful
+          n="$(echo "$out" | grep -oE 'OK: [0-9]+' | grep -oE '[0-9]+')"; test "$n" -ge 150
+          BACKUP_PASSPHRASE='ci-passphrase-1' bash ../ops/backup.sh
+          enc="$(ls "$BACKUP_DIR"/missoublin-*.dump.enc | head -1)"
+          out="$(BACKUP_PASSPHRASE='ci-passphrase-1' bash ../ops/verify-backup.sh "$enc")"; echo "$out"; n="$(echo "$out" | grep -oE 'OK: [0-9]+' | grep -oE '[0-9]+')"; test "$n" -ge 150
+          # a wrong passphrase must fail, not restore garbage
+          ! BACKUP_PASSPHRASE='wrong-passphrase' bash ../ops/verify-backup.sh "$enc"
+          # restoring into a database that already has data must be refused
+          ! bash ../ops/restore.sh "$file" "$DATABASE_URL"
+          # a damaged backup must be refused
+          cp "$file" "$BACKUP_DIR/damaged.dump" && cp "$file.sha256" "$BACKUP_DIR/damaged.dump.sha256" && sed -i 's#missoublin-[^ ]*#damaged.dump#' "$BACKUP_DIR/damaged.dump.sha256" && printf 'x' >> "$BACKUP_DIR/damaged.dump"
+          psql "$ADMIN_DATABASE_URL" -c 'create database empty_target'
+          ! bash ../ops/restore.sh "$BACKUP_DIR/damaged.dump" "postgres://postgres:ci@localhost:5432/empty_target"

@@ -447,5 +447,10 @@
   "error.loyalty_off": "Le programme de fidélité n'est pas activé.",
   "error.not_enough_points": "Points insuffisants.",
   "error.period_invalid": "Période invalide : dates valides, 366 jours au plus.",
-  "error.question_invalid": "La question doit faire entre 3 et 300 caractères."
+  "error.question_invalid": "La question doit faire entre 3 et 300 caractères.",
+  "error.invalid_year": "L'année n'est pas valide.",
+  "error.password_unchanged": "Le nouveau mot de passe doit différer de l'actuel.",
+  "error.mfa_enrollment_required": "La vérification en deux étapes est requise pour votre compte. Activez-la d'abord.",
+  "error.not_ready": "Le service n'est pas prêt.",
+  "error.mfa_required_first": "Activez d'abord la vérification en deux étapes sur votre compte avant de l'exiger pour tous."
 }

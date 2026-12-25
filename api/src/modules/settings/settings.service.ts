@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
 import { Db, DB } from '../../db/db';
 import { AuditService } from '../audit/audit.service';
 import { AuthzService } from '../identity/authz.service';
@@ -73,11 +73,16 @@ export class SettingsService {
     return (r ? r.value : SETTING_DEFS[key].default) as T;
   }
 
+  /** Reads one setting with the service's own connection (for guards and other code outside a transaction). */
+  value<T = unknown>(companyId: string, key: string) { return this.getValue<T>(this.db, companyId, key); }
+
   async set(actor: AuthUser, key: string, value: unknown, reason: string) {
     await this.authz.assert(actor.id, 'settings.manage');
-    const def = SETTING_DEFS[key];
+    const def = Object.prototype.hasOwnProperty.call(SETTING_DEFS, key) ? SETTING_DEFS[key] : undefined;
     if (!def) throw new BadRequestException({ code: 'unknown_setting' });
     if (!def.validate(value)) throw new BadRequestException({ code: 'invalid_setting_value' });
+    // Requiring two-step verification for everyone must not lock out the person turning it on.
+    if (key === 'security.mfa_required_for_admins' && value === true && !(await this.db.query('select 1 from mfa_factors where user_id=$1 and enabled', [actor.id])).rowCount) throw new ConflictException({ code: 'mfa_required_first' });
     return this.db.tx(async q => {
       const before = (await q.query('select value from settings where company_id=$1 and key=$2 for update', [actor.companyId, key])).rows[0]?.value ?? def.default;
       await q.query(

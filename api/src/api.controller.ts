@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Headers, HttpCode, Ip, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { ServiceUnavailableException, BadRequestException, Body, Controller, Get, Headers, HttpCode, Inject, Ip, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { CurrentUser, Public } from './common/auth.guard';
 import { AuthService, AuthUser } from './modules/identity/auth.service';
 import { UsersService } from './modules/identity/users.service';
@@ -10,15 +10,18 @@ import { AuditService } from './modules/audit/audit.service';
 import { MfaService } from './modules/identity/mfa.service';
 import { SettingsService } from './modules/settings/settings.service';
 import { RateLimit } from './common/rate-limit';
+import { DB, Db } from './db/db';
 import * as D from './api.dto';
 
 @Controller('v1')
 export class ApiController {
   constructor(private auth: AuthService, private users: UsersService, private roles: RolesService, private org: OrgService,
     private approvals: ApprovalsService, private audit: AuditService, private authz: AuthzService,
-    private mfa: MfaService, private settings: SettingsService) {}
+    private mfa: MfaService, private settings: SettingsService, @Inject(DB) private db: Db) {}
 
   @Public() @Get('/healthz') health() { return { status: 'ok' }; }
+  /** Ready = the database answers. Load balancers and orchestrators should use this, not /healthz. */
+  @Public() @Get('/readyz') async ready() { try { await this.db.query('select 1'); return { status: 'ready' }; } catch { throw new ServiceUnavailableException({ code: 'not_ready' }); } }
 
   @Public() @RateLimit('auth') @Post('auth/login') @HttpCode(200)
   login(@Body() b: D.LoginDto, @Ip() ip: string, @Headers('user-agent') ua?: string) { { const id = b.identifier ?? b.email; if (!id) throw new BadRequestException({ code: 'missing_identifier' }); return this.auth.login(id, b.password, ip, ua); } }
@@ -32,6 +35,7 @@ export class ApiController {
   @Get('me') me(@CurrentUser() u: AuthUser) { return u; }
   @Patch('me/language') language(@CurrentUser() u: AuthUser, @Body() b: D.LanguageDto) { return this.users.setOwnLanguage(u, b.language); }
 
+  @RateLimit('auth') @Post('me/password') @HttpCode(200) changePassword(@CurrentUser() u: AuthUser, @Body() b: D.ChangePasswordDto, @Ip() ip: string) { return this.auth.changePassword(u.id, b.currentPassword, b.newPassword, ip); }
   @Post('me/mfa/setup') mfaSetup(@CurrentUser() u: AuthUser) { return this.mfa.setup(u); }
   @Post('me/mfa/enable') @HttpCode(200) mfaEnable(@CurrentUser() u: AuthUser, @Body() b: D.CodeDto) { return this.mfa.enable(u, b.code); }
   @Post('me/mfa/disable') @HttpCode(204) async mfaDisable(@CurrentUser() u: AuthUser, @Body() b: D.DisableMfaDto) { await this.mfa.disable(u, b.password, b.code); }
@@ -56,7 +60,7 @@ export class ApiController {
   @Post('approvals/:id/decision') @HttpCode(200)
   decide(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.DecisionDto) { return this.approvals.decide(u, id, b.decision, b.comment); }
 
-  @Get('audit') async auditLog(@CurrentUser() u: AuthUser, @Query('entityType') entityType?: string, @Query('entityId') entityId?: string) {
+  @Get('audit') async auditLog(@CurrentUser() u: AuthUser, @Query('entityType') entityType?: string, @Query('entityId', new ParseUUIDPipe({ optional: true })) entityId?: string) {
     await this.authz.assert(u.id, 'audit.read');
     return this.audit.list(u.companyId, { entityType, entityId });
   }

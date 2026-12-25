@@ -55,12 +55,24 @@ describe('helpers', () => {
 });
 
 describe('customer registration and phone verification', () => {
-  it('registers, verifies by OTP, and blocks checkout until verified', async () => {
-    const c = await newCustomer('0550000001', false);
-    const pr = (await as(c.tok).get('/v1/shop/me')).body; expect(pr.phone_verified).toBe(false);
-    const co = await as(c.tok).post('/v1/shop/orders', { addressId: c.addressId, paymentMethod: 'cod' }, { 'Idempotency-Key': 'unverified-1' });
-    // an empty cart is checked after the phone check, so an unverified customer is stopped first
-    expect(co.status).toBe(403); expect(co.body.code).toBe('phone_not_verified');
+  it('registers, and gets no session until the phone is verified by OTP', async () => {
+    const r = await http().post('/v1/shop/register').send({ phone: '0550000001', fullName: 'Cust 1', password: 'secret-pass' }); expect(r.status).toBe(201);
+    const l = await http().post('/v1/auth/login').send({ identifier: '0550000001', password: 'secret-pass' });
+    expect(l.status).toBe(403); expect(l.body.code).toBe('phone_not_verified'); expect(l.body.accessToken).toBeUndefined();
+    expect((await http().post('/v1/auth/login').send({ identifier: '0550000001', password: 'wrong-password' })).status).toBe(401);   // a wrong password learns nothing about the phone state
+    expect((await http().post('/v1/shop/phone/verify').send({ phone: '0550000001', code: t.sms.last('+213550000001')!.text.match(/\d{6}/)![0] })).status).toBe(200);
+    const tok = await login('0550000001', 'secret-pass'); expect((await as(tok).get('/v1/shop/me')).body.phone_verified).toBe(true);
+  });
+  it('registering again over an UNVERIFIED number replaces the earlier claim, so nobody can squat on someone else\'s phone', async () => {
+    await http().post('/v1/shop/register').send({ phone: '0550000077', fullName: 'Attacker', password: 'attacker-pass' });
+    const r = await http().post('/v1/shop/register').send({ phone: '0550000077', fullName: 'Real owner', password: 'owner-pass-1' }); expect(r.status).toBe(201);
+    expect(r.body.otpSent).toBe(false);                       // the SMS limit still applies, so re-registering cannot be used to flood someone's phone
+    await t.db.query(`update phone_otps set created_at = created_at - interval '10 minutes' where phone='+213550000077'`);
+    expect((await http().post('/v1/shop/phone/resend').send({ phone: '0550000077' })).status).toBe(200);
+    await http().post('/v1/shop/phone/verify').send({ phone: '0550000077', code: t.sms.last('+213550000077')!.text.match(/\d{6}/)![0] });
+    expect((await http().post('/v1/auth/login').send({ identifier: '0550000077', password: 'attacker-pass' })).status).toBe(401);   // the squatter's password died with the replaced claim
+    expect((await http().post('/v1/auth/login').send({ identifier: '0550000077', password: 'owner-pass-1' })).status).toBe(200);
+    expect((await http().post('/v1/shop/register').send({ phone: '0550000077', fullName: 'Late attacker', password: 'attacker-pass' })).status).toBe(409);   // verified numbers cannot be re-registered
   });
   it('rejects duplicate phones and invalid numbers', async () => {
     expect((await http().post('/v1/shop/register').send({ phone: '0550000001', fullName: 'Dup', password: 'secret-pass' })).status).toBe(409);

@@ -1,4 +1,4 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 import { Db, DB } from '../../db/db';
 import { MfaService } from './mfa.service';
@@ -50,6 +50,8 @@ export class AuthService {
     const ok = await verifyPassword(password, u.password_hash);
     if (!ok) { await this.registerFailure(u, email, 'login_failed', ip); this.bad(); }
     if (u.status !== 'active') { await this.event(u.id, email, 'login_suspended', ip); this.bad(); }
+    // Whoever knows the password but has not proved they own the phone gets no session (closes pre-registration takeover of someone else's number).
+    if (u.user_type === 'customer' && !u.phone_verified_at) { await this.event(u.id, email, 'login_unverified_phone', ip); throw new ForbiddenException({ code: 'phone_not_verified' }); }
     if (await this.mfa.isEnabled(u.id)) {
       await this.event(u.id, email, 'login_mfa_challenge', ip);
       const mfaToken = jwt.sign({ sub: u.id, purpose: 'mfa' }, this.secret, { algorithm: 'HS256', expiresIn: MFA_TTL_S });
@@ -62,11 +64,13 @@ export class AuthService {
 
   /** Wrong passwords and wrong second-factor codes share one counter and one lockout. */
   private async registerFailure(u: any, email: string, event: string, ip?: string) {
-    const n = u.failed_attempts + 1;
-    const lock = n >= MAX_FAILED_ATTEMPTS;
-    await this.db.query(
-      `update users set failed_attempts = $2, locked_until = case when $3 then now() + ($4 || ' minutes')::interval else locked_until end where id = $1`,
-      [u.id, lock ? 0 : n, lock, String(LOCK_MINUTES)]);
+    // One atomic statement: parallel wrong guesses cannot all read the same counter and slip under the limit.
+    const r = await this.db.query(
+      `update users set failed_attempts = case when failed_attempts + 1 >= $2 then 0 else failed_attempts + 1 end,
+                        locked_until = case when failed_attempts + 1 >= $2 then now() + ($3 || ' minutes')::interval else locked_until end
+        where id = $1 returning (failed_attempts = 0 and locked_until > now()) as locked`,
+      [u.id, MAX_FAILED_ATTEMPTS, String(LOCK_MINUTES)]);
+    const lock = !!r.rows[0]?.locked;
     await this.event(u.id, email, lock ? 'account_locked' : event, ip);
   }
 
@@ -97,8 +101,26 @@ export class AuthService {
       this.bad();
     }
     if (new Date(s.expires_at) < new Date() || s.status !== 'active') this.bad();
-    await this.db.query('update sessions set revoked_at = now() where id = $1', [s.id]);
+    // Claim the token atomically: of two simultaneous requests with the same token only one wins, the other is treated as reuse.
+    const claimed = await this.db.query('update sessions set revoked_at = now() where id = $1 and revoked_at is null returning id', [s.id]);
+    if (!claimed.rowCount) {
+      await this.db.query('update sessions set revoked_at = now() where user_id = $1 and revoked_at is null', [s.user_id]);
+      await this.event(s.user_id, null, 'refresh_reuse_detected');
+      this.bad();
+    }
     return this.issue({ id: s.user_id, company_id: s.company_id }, ua);
+  }
+
+  /** Changes the caller's password after checking the current one, and ends every session so a stolen session cannot outlive the change. */
+  async changePassword(userId: string, current: string, next: string, ip?: string) {
+    const u = (await this.db.query('select id, email, password_hash, user_type from users where id=$1', [userId])).rows[0];
+    if (!u || !(await verifyPassword(current, u.password_hash))) { await this.event(userId, u?.email ?? null, 'password_change_failed', ip); throw new UnauthorizedException({ code: 'invalid_credentials' }); }
+    if (next.length < (u.user_type === 'customer' ? 8 : 12)) throw new BadRequestException({ code: u.user_type === 'customer' ? 'weak_password_customer' : 'weak_password' });
+    if (next === current) throw new BadRequestException({ code: 'password_unchanged' });
+    await this.db.query('update users set password_hash=$2, failed_attempts=0, locked_until=null where id=$1', [userId, await hashPassword(next)]);
+    await this.db.query('update sessions set revoked_at = now() where user_id=$1 and revoked_at is null', [userId]);
+    await this.event(userId, u.email, 'password_changed', ip);
+    return { ok: true };
   }
 
   async logout(refreshToken: string) {
