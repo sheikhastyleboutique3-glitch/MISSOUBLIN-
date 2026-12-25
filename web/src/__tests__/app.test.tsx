@@ -152,7 +152,7 @@ describe('approvals', () => {
     let list = pending.slice(0, 1);
     const api = fakeApi(base(['approvals.read', 'support.refund.approve'], {
       'GET /approvals/pending': () => ({ body: list }),
-      'POST /approvals/r1/decision': b => (b.decision === 'rejected' ? { status: 403, body: { code: 'separation_of_duties', message: 'ما تقدرش تقرر في هاد الطلب.' } } : (list = [], { body: { id: 'r1', status: 'approved' } })),
+      'POST /approvals/r1/decision': (b: any) => (b.decision === 'rejected' ? { status: 403, body: { code: 'separation_of_duties', message: 'ما تقدرش تقرر في هاد الطلب.' } } : (list = [], { body: { id: 'r1', status: 'approved' } })),
     }));
     signedIn(); mount('/approvals');
     await screen.findByText('Item broken');
@@ -178,7 +178,7 @@ describe('settings', () => {
   it('sends the value with its real type and the reason, and shows the server\'s validation message', async () => {
     const api = fakeApi(base(['settings.read', 'settings.manage'], {
       'GET /settings': () => ({ body: values }),
-      'PATCH /settings/orders.tax_rate_percent': b => (b.value > 100 ? { status: 400, body: { code: 'invalid_setting_value', message: 'القيمة ماشي صالحة.' } } : { body: {} }),
+      'PATCH /settings/orders.tax_rate_percent': (b: any) => (b.value > 100 ? { status: 400, body: { code: 'invalid_setting_value', message: 'القيمة ماشي صالحة.' } } : { body: {} }),
       'PATCH /settings/hr.weekend_days': () => ({ body: {} }),
       'PATCH /settings/security.mfa_required_for_admins': () => ({ body: {} }),
     }));
