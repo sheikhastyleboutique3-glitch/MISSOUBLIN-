@@ -94,7 +94,7 @@ MISSOUBLIN keeps all of them in **one system with one set of rules**:
 | Back-end modules (Phases 0 to 9) | ✅ Implemented and tested at API level. Per-module honest labels are in [`docs/module-status.md`](docs/module-status.md). |
 | Business scenarios A to E (order, payroll, procurement, complaint, reconciliation) | 🟡 Each runs as one automated chain at API level. None is marked "passed", because there is no UI. |
 | Real PostgreSQL, real server, Docker image, backup and restore | ✅ Run in CI on PostgreSQL 16 on every change. |
-| Staff back office (web) | 🟡 Sign-in with two-step code, dashboard, approvals, settings, my account, and the set-up screens: accounting (chart, mappings, waiting events, trial balance), legal obligations, users and roles. Four languages, right-to-left for Arabic and Darija. |
+| Staff back office (web) | 🟡 Sign-in with two-step code, dashboard, approvals, settings, my account, the set-up screens (accounting, legal obligations, users and roles) and the daily operations screens (orders, dispatch, drivers, merchants, support, customers). Four languages, right-to-left for Arabic and Darija. |
 | Customer, merchant and driver apps | ⛔ Not started. |
 | Online payments, SMS, push and e-mail, file uploads | 🔌 Need external integrations. Nothing is simulated. |
 | Legal, tax and payroll values | 🧑‍⚖️ Waiting for the accountant and the legal reviewer. Defaults are 0 or off. |
@@ -376,7 +376,7 @@ An independent review found **no high-severity issues**. Medium findings were fi
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal | Every change, real PostgreSQL 16 |
 | Docker image: build, health check, login, non-root user | Every change |
-| Back office: 31 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
+| Back office: 42 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
 | Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
 | Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
 
