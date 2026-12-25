@@ -117,6 +117,8 @@ export const PERMISSIONS: Record<string, string> = {
   'promotions.read': 'View coupons and loyalty',
   'promotions.manage': 'Create coupons, pause them, adjust loyalty points',
   'promotions.approve': 'Approve a coupon before it can be used',
+  'bi.read': 'Open the dashboard (each section still needs its own domain permission)',
+  'bi.exec': 'Open the executive summary, which spans every domain',
   'assets.read': 'View the fixed-asset register',
   'assets.manage': 'Register assets, assign and take back, run maintenance',
   'assets.dispose.request': 'Request disposal of an asset',
@@ -176,6 +178,7 @@ export const DEFAULT_ROLES: Record<string, { name: string; permissions: string[]
   scheduler_admin: { name: 'Scheduler administrator', permissions: ['workflow.read', 'workflow.manage'] },
   marketing_manager: { name: 'Marketing manager', permissions: ['promotions.read', 'promotions.manage'] },
   promotion_approver: { name: 'Promotion approver', permissions: ['promotions.read', 'promotions.approve', 'approvals.read'] },
-  internal_auditor: { name: 'Internal auditor', permissions: ['org.branches.read', 'org.departments.read', 'identity.users.read', 'audit.read', 'approvals.read', 'merchants.read', 'orders.read', 'inventory.read', 'hr.roster.read', 'accounting.read', 'procurement.read', 'contracts.read', 'contracts.confidential.read', 'assets.read', 'compliance.read', 'governance.read', 'risks.read', 'ia.read', 'ia.manage', 'it.read', 'workflow.read', 'promotions.read'] },
+  executive_viewer: { name: 'Executive viewer', permissions: ['bi.read', 'bi.exec', 'orders.read', 'dispatch.read', 'support.read', 'support.supervise', 'hr.employees.read', 'inventory.read', 'accounting.read', 'procurement.read', 'compliance.read', 'risks.read', 'ia.read', 'it.read', 'contracts.read', 'assets.read', 'promotions.read', 'workflow.read', 'governance.read'] },
+  internal_auditor: { name: 'Internal auditor', permissions: ['org.branches.read', 'org.departments.read', 'identity.users.read', 'audit.read', 'approvals.read', 'merchants.read', 'orders.read', 'inventory.read', 'hr.roster.read', 'accounting.read', 'procurement.read', 'contracts.read', 'contracts.confidential.read', 'assets.read', 'compliance.read', 'governance.read', 'risks.read', 'ia.read', 'ia.manage', 'it.read', 'workflow.read', 'promotions.read', 'bi.read'] },
   it_admin: { name: 'IT administrator', permissions: ['identity.mfa.reset', 'identity.users.read', 'identity.users.create', 'identity.users.suspend', 'identity.roles.request', 'it.read', 'it.agent', 'it.sla.manage', 'it.change.manage'] },
 };

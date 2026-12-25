@@ -301,3 +301,6 @@ export class PromotionDto { @IsString() @Matches(/^[A-Za-z0-9_-]{3,30}$/) code: 
 export class CouponCheckDto { @IsString() @MinLength(3) @MaxLength(40) code: string }
 export class RedeemPointsDto { @IsInt() @Min(1) @Max(1e7) points: number }
 export class AdjustPointsDto { @IsUUID() customerId: string; @IsInt() @Min(-1e7) @Max(1e7) points: number; @IsString() @MinLength(5) @MaxLength(300) note: string }
+
+// ---- dashboards (Phase 8c) ----
+export class PeriodQuery { @IsOptional() @Matches(DATE) from?: string; @IsOptional() @Matches(DATE) to?: string }
