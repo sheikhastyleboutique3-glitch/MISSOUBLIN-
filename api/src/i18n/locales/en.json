@@ -453,5 +453,8 @@
   "error.mfa_enrollment_required": "Two-step verification is required for your account. Set it up first.",
   "error.not_ready": "The service is not ready.",
   "error.mfa_required_first": "Turn on two-step verification for your own account before requiring it for everyone.",
-  "error.invalid_user_type": "Unknown account type."
+  "error.invalid_user_type": "Unknown account type.",
+  "error.reset_by_sms_only": "Customers, merchants and drivers reset their password themselves with a code sent to their phone.",
+  "error.user_not_active": "This account is suspended. Reactivate it first.",
+  "error.reset_link_invalid": "This reset link is invalid, already used or expired. Ask an administrator for a new one."
 }

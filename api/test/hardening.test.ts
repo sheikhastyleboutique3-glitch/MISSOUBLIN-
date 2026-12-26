@@ -53,6 +53,7 @@ describe('every route is protected', () => {
       'GET /v1/healthz', 'GET /v1/readyz',
       'GET /v1/track/' + UUID,
       'POST /v1/auth/login', 'POST /v1/auth/logout', 'POST /v1/auth/mfa', 'POST /v1/auth/refresh',
+      'POST /v1/auth/password/forgot', 'POST /v1/auth/password/reset', 'POST /v1/auth/password/reset-link', // password reset: rate-limited, same answer for unknown numbers
       'POST /v1/driver/register', 'POST /v1/merchant/register', 'POST /v1/shop/phone/resend', 'POST /v1/shop/phone/verify', 'POST /v1/shop/register',
     ].sort());
   });

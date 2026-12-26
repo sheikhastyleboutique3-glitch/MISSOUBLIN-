@@ -4,6 +4,7 @@ import { api, configureSession } from '../api';
 import { I18nProvider, LANGUAGES, Lang, LOCALE, useI18n } from '../i18n';
 import { ErrorBox, Field, formatValue, Loading, Notice } from '../components/ui';
 import { enumOf, opts, useFormat } from '../components/Resource';
+import { ForgotPassword } from '../components/PasswordReset';
 import { PartyAuthProvider, useParty } from './shopAuth';
 
 const ORDER_ST = ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'rejected', 'cancelled', 'delivery_failed'];
@@ -47,7 +48,7 @@ function LoginScreen() {
       <Field label={t('shop.phone')}><input type="tel" dir="ltr" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} required maxLength={30} /></Field>
       <Field label={t('shop.password')}><input type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required /></Field>
       <button className="btn btn-primary btn-block" disabled={busy}>{t('shop.login.go')}</button></form>
-    <p><Link to="/register">{t('shop.register.link')}</Link> · <Link to="/track">{t('shop.track.link')}</Link></p>
+    <p><Link to="/register">{t('shop.register.link')}</Link> · <Link to="/forgot">{t('pwr.link')}</Link> · <Link to="/track">{t('shop.track.link')}</Link></p>
   </section>;
 }
 function RegisterScreen() {
@@ -279,7 +280,7 @@ function AccountScreen() {
 export function ShopRoutes() {
   return <Routes>
     <Route element={<Shell />}>
-      <Route path="login" element={<LoginScreen />} /><Route path="register" element={<RegisterScreen />} /><Route path="verify" element={<VerifyScreen />} />
+      <Route path="login" element={<LoginScreen />} /><Route path="register" element={<RegisterScreen />} /><Route path="forgot" element={<ForgotPassword minLength={8} />} /><Route path="verify" element={<VerifyScreen />} />
       <Route path="track" element={<TrackScreen />} /><Route path="track/:no" element={<TrackScreen />} />
       <Route index element={<Signed><HomeScreen /></Signed>} /><Route path="m/:id" element={<Signed><MerchantScreen /></Signed>} />
       <Route path="cart" element={<Signed><CartScreen /></Signed>} /><Route path="checkout" element={<Signed><CheckoutScreen /></Signed>} />

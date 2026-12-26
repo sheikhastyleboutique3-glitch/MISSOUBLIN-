@@ -87,7 +87,7 @@ MISSOUBLIN keeps all of them in **one system with one set of rules**:
 ## 🚦 Status, said plainly
 
 > [!IMPORTANT]
-> **Every screen exists; none is tested on real phones yet.** All 443 API routes are covered by automated tests. The staff back office and the customer, merchant and driver apps have screens. Before real customers, staff or money, work through the P0 list (SMS provider, HTTPS, backups off the server, legal values checked by specialists). Do not put real customers, staff or money on it before working through the [P0 list](docs/gaps.md#p0-before-going-live).
+> **Every screen exists; none is tested on real phones yet.** All 447 API routes are covered by automated tests. The staff back office and the customer, merchant and driver apps have screens. Before real customers, staff or money, work through the P0 list (SMS provider, HTTPS, backups off the server, legal values checked by specialists). Do not put real customers, staff or money on it before working through the [P0 list](docs/gaps.md#p0-before-going-live).
 
 | Area | State |
 |---|---|
@@ -343,7 +343,7 @@ Details: [`docs/operations.md` § 4](docs/operations.md#4-updating-to-a-new-vers
 | [`ops/restore.sh`](ops/restore.sh) | Restores **only into an empty database**, after checking the checksum. |
 | [`ops/verify-backup.sh`](ops/verify-backup.sh) | Restores into a temporary database, compares the row count of **every table** with the live one, and cleans up. This is your monthly restore drill. |
 
-CI runs all three on PostgreSQL 16 on every change: 154 tables compared, for plain and encrypted backups. CI also confirms the scripts refuse a wrong passphrase, a damaged file, a non-empty target and mismatched tools.
+CI runs all three on PostgreSQL 16 on every change: 155 tables compared, for plain and encrypted backups. CI also confirms the scripts refuse a wrong passphrase, a damaged file, a non-empty target and mismatched tools.
 
 > [!WARNING]
 > Keep backups **off the server**, and keep `DATA_ENC_KEY` and the backup passphrase **apart from the backups**. Without `DATA_ENC_KEY`, encrypted fields can never be read again: national IDs, bank accounts and two-step secrets. Nightly dumps do not cover the hours between two backups. Point-in-time recovery is listed in [gaps](docs/gaps.md).
@@ -373,12 +373,12 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 | Check | Runs |
 |---|---|
-| 418 API tests in 23 files: unit, API and multi-step business chains | Every change, on PGlite |
+| 425 API tests in 24 files: unit, API and multi-step business chains | Every change, on PGlite |
 | Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal | Every change, real PostgreSQL 16 |
 | Docker image: build, health check, login, non-root user | Every change |
-| Back office and the three apps: 142 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
+| Back office and the three apps: 147 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
 | Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
 | Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
 

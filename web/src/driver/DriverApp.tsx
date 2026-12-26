@@ -4,6 +4,7 @@ import { api, configureSession } from '../api';
 import { I18nProvider, LANGUAGES, Lang, useI18n } from '../i18n';
 import { ErrorBox, Field, Loading, Notice } from '../components/ui';
 import { enumOf, opts, useFormat } from '../components/Resource';
+import { ForgotPassword } from '../components/PasswordReset';
 import { PartyAuthProvider, useParty } from '../shop/shopAuth';
 import { HelpScreen, useMoney, useWhen } from '../shop/ShopApp';
 
@@ -48,7 +49,7 @@ function LoginScreen() {
       <Field label={t('shop.phone')}><input type="tel" dir="ltr" autoComplete="tel" value={id} onChange={e => setId(e.target.value)} required /></Field>
       <Field label={t('shop.password')}><input type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required /></Field>
       <button className="btn btn-primary btn-block" disabled={busy}>{t('shop.login.go')}</button></form>
-    <p><Link to="/register">{t('drv2.register_link')}</Link></p></section>;
+    <p><Link to="/register">{t('drv2.register_link')}</Link> · <Link to="/forgot">{t('pwr.link')}</Link></p></section>;
 }
 function RegisterScreen() {
   const { t } = useI18n(); const [v, setV] = useState<Record<string, string>>({ vehicleType: '' }); const [err, setErr] = useState<unknown>(null); const [done, setDone] = useState(false);
@@ -145,7 +146,7 @@ function MoneyScreen() {
 
 export function DriverRoutes() {
   return <Routes><Route element={<Shell />}>
-    <Route path="login" element={<LoginScreen />} /><Route path="register" element={<RegisterScreen />} />
+    <Route path="login" element={<LoginScreen />} /><Route path="register" element={<RegisterScreen />} /><Route path="forgot" element={<ForgotPassword minLength={12} />} />
     <Route index element={<Signed><WorkScreen /></Signed>} /><Route path="history" element={<Signed><HistoryScreen /></Signed>} />
     <Route path="money" element={<Signed><MoneyScreen /></Signed>} /><Route path="help" element={<Signed><HelpScreen base="/driver" ordersPath={null} /></Signed>} />
     <Route path="*" element={<Navigate to="/" replace />} />

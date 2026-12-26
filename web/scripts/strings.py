@@ -1399,6 +1399,27 @@ S.update({
 'drv2.settlements': ('Settlements', 'Règlements', 'التسويات', 'التسويات'),
 })
 
+# ---------------- password reset ----------------
+S.update({
+'pwr.link': ('Forgot password?', 'Mot de passe oublié ?', 'نسيت كلمة المرور؟', 'نسيت كلمة السر؟'),
+'pwr.title': ('New password', 'Nouveau mot de passe', 'كلمة مرور جديدة', 'كلمة سر جديدة'),
+'pwr.intro': ('Type the mobile number of your account. If it exists, we send it a 6-digit code.', 'Saisissez le numéro de votre compte. S\'il existe, nous lui envoyons un code à 6 chiffres.', 'اكتب رقم هاتف حسابك. إن كان موجودًا نرسل إليه رمزًا من 6 أرقام.', 'اكتب رقم التيليفون تاع الحساب. إذا كاين نبعثولو كود تاع 6 أرقام.'),
+'pwr.send': ('Send the code', 'Envoyer le code', 'إرسال الرمز', 'ابعث الكود'),
+'pwr.sent': ('If this number has an account, a code is on its way. It is valid for 10 minutes.', 'Si ce numéro a un compte, un code arrive. Il est valable 10 minutes.', 'إذا كان لهذا الرقم حساب فالرمز في الطريق، وهو صالح 10 دقائق.', 'إذا هاد الرقم عندو حساب، الكود جاي. يخدم 10 دقايق.'),
+'pwr.new': ('Set a new password', 'Définir un nouveau mot de passe', 'تعيين كلمة مرور جديدة', 'دير كلمة سر جديدة'),
+'pwr.password': ('New password', 'Nouveau mot de passe', 'كلمة المرور الجديدة', 'كلمة السر الجديدة'), 'pwr.password2': ('Type it again', 'Retapez-le', 'أعد كتابتها', 'عاود اكتبها'),
+'pwr.min': ('At least {n} characters.', 'Au moins {n} caractères.', '{n} أحرف على الأقل.', 'على الأقل {n} حروف.'),
+'pwr.mismatch': ('The two passwords are different.', 'Les deux mots de passe diffèrent.', 'كلمتا المرور مختلفتان.', 'الجوج ماشي كيف كيف.'),
+'pwr.save': ('Save the new password', 'Enregistrer', 'حفظ كلمة المرور', 'سجّل كلمة السر'),
+'pwr.done': ('Password changed. You were signed out everywhere; sign in with the new one.', 'Mot de passe changé. Vous êtes déconnecté partout ; reconnectez-vous avec le nouveau.', 'تم تغيير كلمة المرور. سُجّل خروجك من كل الأجهزة؛ ادخل بالجديدة.', 'كلمة السر تبدلت. خرجت من كل الأجهزة؛ ادخل بالجديدة.'),
+'pwr.no_token': ('This page needs the link your administrator gave you.', 'Cette page nécessite le lien donné par votre administrateur.', 'تحتاج هذه الصفحة الرابط الذي أعطاك إياه المسؤول.', 'هاد الصفحة تحتاج الرابط اللي عطاهولك المسؤول.'),
+'pwr.staff_forgot': ('Forgot your password? Ask your administrator for a reset link.', 'Mot de passe oublié ? Demandez un lien à votre administrateur.', 'نسيت كلمة المرور؟ اطلب رابط إعادة التعيين من المسؤول.', 'نسيت كلمة السر؟ اطلب رابط من المسؤول.'),
+'pwr.issue': ('Password reset link', 'Lien de réinitialisation', 'رابط إعادة كلمة المرور', 'رابط كلمة السر'),
+'pwr.issue_note': ('Give the link to the person directly (not by e-mail to a shared box). It works once, for 24 hours. You never see their new password.', 'Remettez le lien directement à la personne. Il sert une fois, pendant 24 heures. Vous ne voyez jamais son nouveau mot de passe.', 'سلّم الرابط للشخص مباشرة. يعمل مرة واحدة خلال 24 ساعة. لن ترى كلمة مروره الجديدة.', 'عطي الرابط للشخص مباشرة. يخدم مرة وحدة في 24 ساعة. ما تشوفش كلمة السر الجديدة تاعو.'),
+'pwr.link_once': ('Copy it now: it is shown only once. Issuing a new link cancels this one.', 'Copiez-le maintenant : il n\'est affiché qu\'une fois. Un nouveau lien annule celui-ci.', 'انسخه الآن: يظهر مرة واحدة فقط. إصدار رابط جديد يلغي هذا.', 'انسخو دركا: يبان مرة وحدة. رابط جديد يلغي هذا.'),
+'pwr.the_link': ('Reset link', 'Lien', 'الرابط', 'الرابط'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:

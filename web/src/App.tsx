@@ -5,6 +5,7 @@ import { I18nProvider, useI18n } from './i18n';
 import { Layout } from './components/Layout';
 import { Loading, Notice, Page } from './components/ui';
 import { LoginPage } from './pages/LoginPage';
+import { ResetLinkPage } from './components/PasswordReset';
 import { DashboardPage } from './pages/DashboardPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -40,6 +41,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/reset" element={<ResetLinkPage />} />
       <Route element={<Signed><Layout /></Signed>}>
         <Route index element={<Home />} />
         <Route path="approvals" element={<Need perms={['approvals.read']}><ApprovalsPage /></Need>} />

@@ -8,6 +8,7 @@ import { OrgService } from './modules/org/org.service';
 import { ApprovalsService } from './modules/approvals/approvals.service';
 import { AuditService } from './modules/audit/audit.service';
 import { MfaService } from './modules/identity/mfa.service';
+import { PasswordResetService } from './modules/identity/password-reset.service';
 import { SettingsService } from './modules/settings/settings.service';
 import { RateLimit } from './common/rate-limit';
 import { DB, Db } from './db/db';
@@ -17,7 +18,7 @@ import * as D from './api.dto';
 export class ApiController {
   constructor(private auth: AuthService, private users: UsersService, private roles: RolesService, private org: OrgService,
     private approvals: ApprovalsService, private audit: AuditService, private authz: AuthzService,
-    private mfa: MfaService, private settings: SettingsService, @Inject(DB) private db: Db) {}
+    private mfa: MfaService, private settings: SettingsService, @Inject(DB) private db: Db, private pw: PasswordResetService) {}
 
   @Public() @Get('/healthz') health() { return { status: 'ok' }; }
   /** Ready = the database answers. Load balancers and orchestrators should use this, not /healthz. */
@@ -41,6 +42,10 @@ export class ApiController {
   @Post('me/mfa/setup') mfaSetup(@CurrentUser() u: AuthUser) { return this.mfa.setup(u); }
   @Post('me/mfa/enable') @HttpCode(200) mfaEnable(@CurrentUser() u: AuthUser, @Body() b: D.CodeDto) { return this.mfa.enable(u, b.code); }
   @Post('me/mfa/disable') @HttpCode(204) async mfaDisable(@CurrentUser() u: AuthUser, @Body() b: D.DisableMfaDto) { await this.mfa.disable(u, b.password, b.code); }
+  @Public() @RateLimit('auth') @Post('auth/password/forgot') @HttpCode(200) forgot(@Body() b: D.PhoneDto) { return this.pw.requestCode(b.phone); }
+  @Public() @RateLimit('auth') @Post('auth/password/reset') @HttpCode(200) resetCode(@Body() b: D.ResetWithCodeDto, @Ip() ip: string) { return this.pw.resetWithCode(b.phone, b.code, b.password, ip); }
+  @Public() @RateLimit('auth') @Post('auth/password/reset-link') @HttpCode(200) resetLink(@Body() b: D.ResetWithLinkDto, @Ip() ip: string) { return this.pw.resetWithLink(b.token, b.password, ip); }
+  @Post('users/:id/password-reset-link') issueLink(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ReasonDto) { return this.pw.issueLink(u, id, b.reason); }
   @Post('users/:id/mfa-reset') @HttpCode(204)
   async mfaReset(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ReasonDto) { await this.mfa.adminReset(u, id, b.reason); }
 

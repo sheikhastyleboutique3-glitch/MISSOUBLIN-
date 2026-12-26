@@ -30,6 +30,8 @@ export class DecisionDto { @IsIn(['approved', 'rejected']) decision: 'approved' 
 import { ArrayMaxSize, IsBoolean, IsInt, IsNumber, Matches, Max, Min, ValidateNested, IsDateString } from 'class-validator';
 import { Type } from 'class-transformer';
 export class RegisterCustomerDto { @IsString() @MaxLength(30) phone: string; @IsString() @MinLength(2) @MaxLength(120) fullName: string; @IsString() @MaxLength(200) password: string; @IsOptional() @IsIn(['dz', 'ar', 'fr', 'en']) language?: string }
+export class ResetWithCodeDto { @IsString() @MaxLength(30) phone: string; @Matches(/^\d{6}$/) code: string; @IsString() @MaxLength(200) password: string }
+export class ResetWithLinkDto { @IsString() @MinLength(20) @MaxLength(200) token: string; @IsString() @MaxLength(200) password: string }
 export class PhoneDto { @IsString() @MaxLength(30) phone: string }
 export class VerifyPhoneDto { @IsString() @MaxLength(30) phone: string; @IsString() @Matches(/^\d{6}$/) code: string }
 export class AddressDto {

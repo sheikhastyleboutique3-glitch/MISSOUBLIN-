@@ -453,5 +453,8 @@
   "error.mfa_enrollment_required": "La vérification en deux étapes est requise pour votre compte. Activez-la d'abord.",
   "error.not_ready": "Le service n'est pas prêt.",
   "error.mfa_required_first": "Activez d'abord la vérification en deux étapes sur votre compte avant de l'exiger pour tous.",
-  "error.invalid_user_type": "Type de compte inconnu."
+  "error.invalid_user_type": "Type de compte inconnu.",
+  "error.reset_by_sms_only": "Les clients, commerçants et livreurs réinitialisent eux-mêmes leur mot de passe avec un code envoyé sur leur téléphone.",
+  "error.user_not_active": "Ce compte est suspendu. Réactivez-le d'abord.",
+  "error.reset_link_invalid": "Ce lien est invalide, déjà utilisé ou expiré. Demandez-en un nouveau à un administrateur."
 }

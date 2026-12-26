@@ -137,7 +137,7 @@ DATABASE_URL=postgres://...@host:5432/missoublin \
 ADMIN_DATABASE_URL=postgres://postgres:...@host:5432/postgres \
 BACKUP_PASSPHRASE='…' \
 ops/verify-backup.sh /srv/backups/missoublin-<latest>.dump.enc
-# -> OK: 154 tables restored with identical row counts (… rows)
+# -> OK: 155 tables restored with identical row counts (… rows)
 ```
 
 The script restores into a temporary database, compares the row count of every table with the live database, prints the number of tables compared, and removes the temporary database. Run it right after a backup. On a busy system the counts can differ slightly if people used the system in between.

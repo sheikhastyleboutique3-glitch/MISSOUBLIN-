@@ -29,7 +29,7 @@ export class CustomersService {
     if (stale) {
       await this.db.query('update users set full_name=$2, password_hash=$3, preferred_language=$4 where id=$1', [stale.id, d.fullName, hash, d.language ?? 'dz']);
       await this.db.query('update sessions set revoked_at = now() where user_id=$1 and revoked_at is null', [stale.id]);
-      await this.db.query('update phone_otps set consumed_at = now() where phone=$1 and consumed_at is null', [phone]);
+      await this.db.query(`update phone_otps set consumed_at = now() where phone=$1 and purpose='verify' and consumed_at is null`, [phone]);
       let sent = true; try { await this.sendOtp(phone); } catch { sent = false; }
       return { id: stale.id as string, phone, otpSent: sent };
     }
@@ -48,7 +48,7 @@ export class CustomersService {
   }
 
   async sendOtp(phone: string) {
-    const last = (await this.db.query(`select created_at from phone_otps where phone=$1 order by created_at desc limit 1`, [phone])).rows[0];
+    const last = (await this.db.query(`select created_at from phone_otps where phone=$1 and purpose='verify' order by created_at desc limit 1`, [phone])).rows[0];
     if (last && Date.now() - new Date(last.created_at).getTime() < OTP_RESEND_SECONDS * 1000) throw new BadRequestException({ code: 'otp_too_soon' });
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
     await this.db.query(`insert into phone_otps(phone, code_hash, expires_at) values ($1,$2, now() + ($3 || ' minutes')::interval)`, [phone, sha256(`${phone}:${code}`), String(OTP_TTL_MIN)]);
@@ -67,7 +67,7 @@ export class CustomersService {
     const phone = normalizePhone(rawPhone);
     if (!phone) throw new BadRequestException({ code: 'invalid_phone' });
     return this.db.tx(async q => {
-      const o = (await q.query(`select * from phone_otps where phone=$1 and consumed_at is null order by created_at desc limit 1 for update`, [phone])).rows[0];
+      const o = (await q.query(`select * from phone_otps where phone=$1 and purpose='verify' and consumed_at is null order by created_at desc limit 1 for update`, [phone])).rows[0];
       if (!o || new Date(o.expires_at) < new Date() || o.attempts >= OTP_MAX_ATTEMPTS) throw new UnauthorizedException({ code: 'invalid_otp' });
       if (o.code_hash !== sha256(`${phone}:${code}`)) {
         await q.query('update phone_otps set attempts = attempts + 1 where id=$1', [o.id]);
