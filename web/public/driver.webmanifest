@@ -1,0 +1,11 @@
+{
+  "id": "/driver/",
+  "name": "MISSOUBLIN Driver",
+  "short_name": "MSB Driver",
+  "start_url": "/driver/",
+  "scope": "/driver/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1C2421",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
