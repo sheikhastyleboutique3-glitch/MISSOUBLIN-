@@ -55,3 +55,19 @@ describe('pilot seed script', () => {
     expect(acts.filter((a: string) => a === 'driver.approved')).toHaveLength(2);
   });
 });
+
+describe('pilot seed under the sign-in rate limit', () => {
+  it('waits when the server says "too many requests" and still finishes', async () => {
+    const t2 = await setup({ default: { limit: 100000, windowMs: 60000 }, auth: { limit: 3, windowMs: 1000 } });
+    await t2.app.listen(0, '127.0.0.1');
+    const saved = process.env.API_URL; process.env.API_URL = `http://127.0.0.1:${(t2.app.getHttpServer().address() as any).port}`;
+    const waits: string[] = []; const spy = vi.spyOn(process.stderr, 'write').mockImplementation((s: any) => { waits.push(String(s)); return true; });
+    try {
+      vi.resetModules();
+      // @ts-ignore plain .mjs operations script
+      const r = await (await import('../../ops/pilot-seed.mjs')).seed();
+      expect(r.created).toHaveLength(5);
+      expect(waits.some(w => w.includes('rate limited'))).toBe(true);
+    } finally { spy.mockRestore(); process.env.API_URL = saved; await t2.app.close(); }
+  }, 60000);
+});

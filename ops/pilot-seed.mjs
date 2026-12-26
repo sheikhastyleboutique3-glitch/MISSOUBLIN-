@@ -19,10 +19,22 @@ const wilaya = env.PILOT_WILAYA ?? 'Alger', commune = env.PILOT_COMMUNE ?? 'Pilo
 const out = (s) => process.stdout.write(s + '\n');
 
 class ApiError extends Error { constructor(status, body) { super(`HTTP ${status}: ${JSON.stringify(body)}`); this.status = status; this.body = body; } }
-async function call(method, path, body, token) {
+async function call(method, path, body, token, tries = 4) {
+  for (;;) {
+    try { return await call1(method, path, body, token); }
+    catch (e) {
+      // Sign-in and registration are rate limited per address (10 a minute by default): wait as the server asks, then retry.
+      if (!(e instanceof ApiError) || e.status !== 429 || --tries <= 0) throw e;
+      const wait = Math.min(Math.max(Number(e.retryAfter) || 5, 1), 65);
+      process.stderr.write(`rate limited by the server, waiting ${wait}s...\n`);
+      await new Promise(res => setTimeout(res, wait * 1000));
+    }
+  }
+}
+async function call1(method, path, body, token) {
   const r = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const text = await r.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-  if (!r.ok) throw new ApiError(r.status, data);
+  if (!r.ok) { const e = new ApiError(r.status, data); e.retryAfter = r.headers.get('retry-after'); throw e; }
   return data;
 }
 const password = () => 'Pilot-' + randomBytes(12).toString('base64url');   // 22 characters
