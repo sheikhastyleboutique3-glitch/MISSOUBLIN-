@@ -1420,6 +1420,27 @@ S.update({
 'pwr.the_link': ('Reset link', 'Lien', 'الرابط', 'الرابط'),
 })
 
+# ---------------- files ----------------
+S.update({
+'error.file_too_large': ('The file is larger than 5 MB.', 'Le fichier dépasse 5 Mo.', 'حجم الملف يتجاوز 5 ميغابايت.', 'الملف فايت 5 ميغا.'),
+'files.title': ('Files', 'Fichiers', 'الملفات', 'الملفات'), 'files.none': ('No file yet.', 'Aucun fichier.', 'لا توجد ملفات بعد.', 'مازال حتى ملف.'),
+'files.view': ('View', 'Voir', 'عرض', 'شوف'), 'files.download': ('Download', 'Télécharger', 'تنزيل', 'نزّل'),
+'files.retire': ('Retire', 'Retirer', 'سحب', 'نحّي'), 'files.retired': ('Retired', 'Retiré', 'مسحوب', 'منحّي'),
+'files.add': ('Add the file', 'Ajouter le fichier', 'إضافة الملف', 'زيد الملف'), 'files.uploaded': ('File added.', 'Fichier ajouté.', 'أُضيف الملف.', 'الملف تزاد.'),
+'files.label': ('What it is', 'Ce que c\'est', 'ما هو', 'واش هو'), 'files.label_hint': ('For example: driving licence, trade register, signed contract.', 'Par exemple : permis, registre du commerce, contrat signé.', 'مثلًا: رخصة السياقة، السجل التجاري، العقد الموقّع.', 'مثلا: البرمي، السجل التجاري، العقد الممضي.'),
+'files.file': ('File', 'Fichier', 'الملف', 'الملف'),
+'files.hint': ('A photo (JPEG, PNG, WebP) or a PDF, up to 5 MB. Stored encrypted.', 'Une photo (JPEG, PNG, WebP) ou un PDF, 5 Mo maximum. Stocké chiffré.', 'صورة (JPEG أو PNG أو WebP) أو ملف PDF حتى 5 ميغابايت. يُخزَّن مشفّرًا.', 'تصويرة (JPEG ولا PNG ولا WebP) ولا PDF حتى 5 ميغا. يتخبّى مشفّر.'),
+'files.images_hint': ('A photo (JPEG, PNG, WebP), up to 5 MB. Customers see the newest one.', 'Une photo (JPEG, PNG, WebP), 5 Mo maximum. Les clients voient la plus récente.', 'صورة (JPEG أو PNG أو WebP) حتى 5 ميغابايت. يرى العملاء أحدثها.', 'تصويرة (JPEG ولا PNG ولا WebP) حتى 5 ميغا. الزبائن يشوفو الجديدة.'),
+'files.driver_docs': ('Driver documents', 'Documents du livreur', 'وثائق السائق', 'وثائق الليفرور'), 'files.merchant_docs': ('Business documents', 'Documents de l\'entreprise', 'وثائق النشاط التجاري', 'وثائق الحانوت'),
+'files.contract_docs': ('Signed copies', 'Copies signées', 'النسخ الموقّعة', 'النسخ الممضية'), 'files.cv': ('CV and documents', 'CV et documents', 'السيرة الذاتية والوثائق', 'CV والوثائق'),
+'files.employee_docs': ('Employee documents', 'Documents de l\'employé', 'وثائق الموظف', 'وثائق الخدام'), 'files.my_docs': ('My documents', 'Mes documents', 'وثائقي', 'الوثائق تاعي'),
+'drv2.nav.docs': ('Documents', 'Documents', 'الوثائق', 'الوثائق'),
+'drv2.docs_intro': ('Send your driving licence, vehicle registration and insurance. Our team checks them before approving you.', 'Envoyez permis, carte grise et assurance. Notre équipe les vérifie avant de vous approuver.', 'أرسل رخصة السياقة والبطاقة الرمادية والتأمين. يراجعها فريقنا قبل الموافقة.', 'ابعث البرمي والكارت غريز والتأمين. الفرقة تراجعهم قبل الموافقة.'),
+'drv2.send_docs': ('Send your documents', 'Envoyer vos documents', 'أرسل وثائقك', 'ابعث الوثائق تاعك'),
+'mer.pictures': ('Pictures', 'Photos', 'الصور', 'التصاور'),
+'mer.docs_intro': ('Send your trade register and tax documents. Our team checks them before approving your shop.', 'Envoyez registre du commerce et documents fiscaux. Notre équipe les vérifie avant d\'approuver la boutique.', 'أرسل السجل التجاري والوثائق الجبائية. يراجعها فريقنا قبل الموافقة على متجرك.', 'ابعث السجل التجاري والوثائق الجبائية. الفرقة تراجعهم قبل ما توافق.'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:

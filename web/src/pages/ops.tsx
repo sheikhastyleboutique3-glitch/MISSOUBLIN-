@@ -4,6 +4,7 @@ import { useAuth } from '../auth';
 import { useI18n } from '../i18n';
 import { ErrorBox, Field, Loading, Notice, Page } from '../components/ui';
 import { Facts, Opt, ResourceConfig, ResourcePage, useFormat, useRecord } from '../components/Resource';
+import { StaffFiles } from '../components/Files';
 
 const opts = (prefix: string, values: string[]): Opt[] => values.map(v => ({ value: v, l: `${prefix}${v}` }));
 const ORDER_ST = ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'rejected', 'cancelled', 'delivery_failed'];
@@ -49,6 +50,7 @@ export const merchantsConfig: ResourceConfig = {
   filters: [{ name: 'status', label: 'f.status', options: opts('party.st.', PARTY_ST) }],
   columns: [{ key: 'name', label: 'f.name' }, { key: 'phone', label: 'f.phone', ltr: true }, { key: 'status', label: 'f.status', fmt: 'enum:party.st.' }, { key: 'commission_rate', label: 'mer.commission', get: r => (r.commission_rate === null ? null : `${r.commission_rate}%`) }, { key: 'created_at', label: 'f.created', fmt: 'date' }],
   note: 'mer.note',
+  detail: row => <StaffFiles purpose="merchant_document" entityId={row.id} writePerm="merchants.decide" title="files.merchant_docs" />,
   actions: [
     { key: 'decide', label: 'f.decide', perm: ['merchants.decide'], method: 'POST', path: r => `/admin/merchants/${r.id}/decision`, done: 'f.decided',
       fields: [{ name: 'status', label: 'f.decision', type: 'select', required: true, options: opts('party.st.', ['approved', 'rejected', 'suspended']) }, reason, { name: 'commissionRate', label: 'mer.commission_pct', type: 'number', min: 0, max: 100, hint: 'mer.commission_hint' }] },
@@ -63,6 +65,7 @@ export const driversConfig: ResourceConfig = {
   filters: [{ name: 'status', label: 'f.status', options: opts('party.st.', PARTY_ST) }],
   columns: [{ key: 'full_name', label: 'f.name' }, { key: 'phone', label: 'f.phone', ltr: true }, { key: 'vehicle_type', label: 'drv.vehicle', fmt: 'enum:veh.' }, { key: 'status', label: 'f.status', fmt: 'enum:party.st.' }, { key: 'availability', label: 'drv.availability', fmt: 'enum:avail.' }, { key: 'active_deliveries', label: 'drv.active', fmt: 'number' }, { key: 'last_seen_at', label: 'drv.last_seen', fmt: 'datetime' }],
   note: 'drv.note',
+  detail: row => <StaffFiles purpose="driver_document" entityId={row.user_id} writePerm="drivers.decide" title="files.driver_docs" />,
   actions: [{ key: 'decide', label: 'f.decide', perm: ['drivers.decide'], method: 'POST', path: r => `/admin/drivers/${r.user_id}/decision`, done: 'f.decided',
     fields: [{ name: 'status', label: 'f.decision', type: 'select', required: true, options: opts('party.st.', ['approved', 'rejected', 'suspended']) }, reason, { name: 'maxActive', label: 'drv.max_active', type: 'number', min: 1, max: 20, hint: 'drv.max_active_hint' }] }],
 };

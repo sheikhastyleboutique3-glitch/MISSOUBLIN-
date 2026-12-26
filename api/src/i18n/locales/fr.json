@@ -456,5 +456,14 @@
   "error.invalid_user_type": "Type de compte inconnu.",
   "error.reset_by_sms_only": "Les clients, commerçants et livreurs réinitialisent eux-mêmes leur mot de passe avec un code envoyé sur leur téléphone.",
   "error.user_not_active": "Ce compte est suspendu. Réactivez-le d'abord.",
-  "error.reset_link_invalid": "Ce lien est invalide, déjà utilisé ou expiré. Demandez-en un nouveau à un administrateur."
+  "error.reset_link_invalid": "Ce lien est invalide, déjà utilisé ou expiré. Demandez-en un nouveau à un administrateur.",
+  "error.file_access_denied": "Vous ne pouvez pas voir ni modifier les fichiers de cet élément.",
+  "error.file_target_not_found": "L'élément de ce fichier n'existe pas.",
+  "error.invalid_file_purpose": "Type de fichier inconnu.",
+  "error.file_empty": "Le fichier est vide.",
+  "error.file_too_large": "Le fichier dépasse 5 Mo.",
+  "error.file_type_not_allowed": "Seules les photos JPEG, PNG ou WebP et les PDF sont acceptés (photos uniquement pour les produits).",
+  "error.file_label_required": "Indiquez ce qu'est ce fichier (2 caractères minimum).",
+  "error.file_not_found": "Fichier introuvable.",
+  "error.file_already_retired": "Ce fichier est déjà retiré."
 }

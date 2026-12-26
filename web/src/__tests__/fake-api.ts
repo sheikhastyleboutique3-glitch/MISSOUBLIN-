@@ -5,11 +5,12 @@ export function fakeApi(routes: Record<string, Handler>) {
   const calls: { method: string; path: string; body: any; headers: Record<string, string> }[] = [];
   const fetchMock = vi.fn(async (url: string, init: RequestInit = {}) => {
     const method = (init.method ?? 'GET').toUpperCase(); const path = String(url).replace(/^\/v1/, '');
-    const headers = (init.headers ?? {}) as Record<string, string>; const body = init.body ? JSON.parse(String(init.body)) : undefined;
+    const headers = (init.headers ?? {}) as Record<string, string>; const body = init.body ? (typeof init.body === 'string' ? JSON.parse(init.body) : init.body) : undefined;
     calls.push({ method, path, body, headers });
     const h = routes[`${method} ${path}`] ?? routes[`${method} ${path.split('?')[0]}`];
     const r = h ? h(body, headers) : { status: 404, body: { code: 'not_found', message: 'not found' } };
     const status = r.status ?? 200;
+    if (r.body instanceof Blob) return new Response(r.body, { status, headers: { 'content-type': r.body.type } });
     return new Response(status === 204 ? null : JSON.stringify(r.body ?? {}), { status, headers: { 'content-type': 'application/json' } });
   });
   vi.stubGlobal('fetch', fetchMock);

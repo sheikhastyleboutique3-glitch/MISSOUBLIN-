@@ -456,5 +456,14 @@
   "error.invalid_user_type": "نوع الحساب غير صالح.",
   "error.reset_by_sms_only": "يعيد العملاء والتجار والسائقون تعيين كلمة المرور بأنفسهم برمز يُرسل إلى هواتفهم.",
   "error.user_not_active": "هذا الحساب موقوف. أعد تفعيله أولًا.",
-  "error.reset_link_invalid": "رابط إعادة التعيين غير صالح أو مستعمل أو منتهي. اطلب رابطًا جديدًا من المسؤول."
+  "error.reset_link_invalid": "رابط إعادة التعيين غير صالح أو مستعمل أو منتهي. اطلب رابطًا جديدًا من المسؤول.",
+  "error.file_access_denied": "لا يمكنك رؤية ملفات هذا السجل أو تعديلها.",
+  "error.file_target_not_found": "السجل الخاص بهذا الملف غير موجود.",
+  "error.invalid_file_purpose": "نوع ملف غير معروف.",
+  "error.file_empty": "الملف فارغ.",
+  "error.file_too_large": "حجم الملف يتجاوز 5 ميغابايت.",
+  "error.file_type_not_allowed": "لا تُقبل إلا صور JPEG أو PNG أو WebP ومستندات PDF (صور فقط للمنتجات).",
+  "error.file_label_required": "اذكر ما هو هذا الملف (حرفان على الأقل).",
+  "error.file_not_found": "الملف غير موجود.",
+  "error.file_already_retired": "هذا الملف مسحوب مسبقًا."
 }

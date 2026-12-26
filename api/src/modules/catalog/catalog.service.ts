@@ -96,6 +96,7 @@ export class CatalogService {
     if (!m) throw new NotFoundException({ code: 'merchant_not_found' });
     return (await this.db.query(
       `select p.id, p.name, p.description, p.base_price,
+              (select f.id from files f where f.purpose='product_image' and f.entity_id=p.id and f.retired_at is null order by f.created_at desc limit 1) as image_id,
               (not p.track_stock or p.stock_qty > 0) as available,
               coalesce((select json_agg(json_build_object('id',v.id,'name',v.name,'price',v.price) order by v.name)
                           from product_variants v where v.product_id=p.id and v.active), '[]') as variants

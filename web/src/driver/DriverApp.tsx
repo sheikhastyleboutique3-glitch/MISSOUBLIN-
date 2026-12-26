@@ -7,6 +7,7 @@ import { enumOf, opts, useFormat } from '../components/Resource';
 import { ForgotPassword } from '../components/PasswordReset';
 import { PartyAuthProvider, useParty } from '../shop/shopAuth';
 import { HelpScreen, useMoney, useWhen } from '../shop/ShopApp';
+import { Files } from '../components/Files';
 
 const ASG_ST = ['assigned', 'accepted', 'picked_up', 'delivered', 'failed', 'cancelled', 'declined'];
 const PARTY_ST = ['pending', 'approved', 'suspended', 'rejected'];
@@ -25,7 +26,7 @@ export function currentPosition(): Promise<{ lat: number; lng: number } | null> 
 function Shell() {
   const { t, lang, setLang } = useI18n(); const { profile, logout } = useParty();
   const change = async (l: Lang) => { setLang(l); if (profile) { try { await api('PATCH', '/me/language', { language: l }); } catch { /* the screen already changed */ } } };
-  const tabs: [string, string, string][] = [['/', 'drv2.nav.work', '🛵'], ['/history', 'drv2.nav.history', '🗂'], ['/money', 'drv2.nav.money', '💰'], ['/help', 'shop.nav.help', '💬']];
+  const tabs: [string, string, string][] = [['/', 'drv2.nav.work', '🛵'], ['/history', 'drv2.nav.history', '🗂'], ['/money', 'drv2.nav.money', '💰'], ['/documents', 'drv2.nav.docs', '📄'], ['/help', 'shop.nav.help', '💬']];
   return <div className="app-shell">
     <header className="app-top"><Link to="/" className="brand-mini"><img src="/favicon.svg" alt="" width="28" height="28" /><strong>MISSOUBLIN</strong><small>{t('drv2.app')}</small></Link>
       <div className="row"><select aria-label={t('common.language')} value={lang} onChange={e => change(e.target.value as Lang)}>{LANGUAGES.map(l => <option key={l} value={l}>{t(`lang.${l}`)}</option>)}</select>{profile && <button className="btn btn-small btn-ghost" onClick={() => logout()}>{t('common.logout')}</button>}</div></header>
@@ -69,7 +70,7 @@ function RegisterScreen() {
 // ---------------- today's work ----------------
 function Availability({ me, onChange }: { me: any; onChange: () => Promise<void> }) {
   const { t } = useI18n(); const fmt = useFormat(); const [err, setErr] = useState<unknown>(null); const [busy, setBusy] = useState(false);
-  if (me.status !== 'approved') return <Notice kind="warn">{t('mer.status_is', { status: fmt(me.status, enumOf('party.st.', PARTY_ST)) })}{me.status_reason ? ` · ${me.status_reason}` : ''} {t('drv2.wait_approval')}</Notice>;
+  if (me.status !== 'approved') return <Notice kind="warn">{t('mer.status_is', { status: fmt(me.status, enumOf('party.st.', PARTY_ST)) })}{me.status_reason ? ` · ${me.status_reason}` : ''} {t('drv2.wait_approval')} <Link to="/documents">{t('drv2.send_docs')}</Link></Notice>;
   const on = me.availability !== 'offline';
   const toggle = async () => {
     setErr(null); setBusy(true);
@@ -144,11 +145,17 @@ function MoneyScreen() {
   </div>;
 }
 
+function DocumentsScreen() {
+  const { t } = useI18n(); const { profile } = useParty();
+  return <div><h1>{t('drv2.nav.docs')}</h1><p className="small muted">{t('drv2.docs_intro')}</p>{profile && <Files purpose="driver_document" entityId={profile.id} canUpload />}</div>;
+}
+
 export function DriverRoutes() {
   return <Routes><Route element={<Shell />}>
     <Route path="login" element={<LoginScreen />} /><Route path="register" element={<RegisterScreen />} /><Route path="forgot" element={<ForgotPassword minLength={12} />} />
     <Route index element={<Signed><WorkScreen /></Signed>} /><Route path="history" element={<Signed><HistoryScreen /></Signed>} />
     <Route path="money" element={<Signed><MoneyScreen /></Signed>} /><Route path="help" element={<Signed><HelpScreen base="/driver" ordersPath={null} /></Signed>} />
+    <Route path="documents" element={<Signed><DocumentsScreen /></Signed>} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Route></Routes>;
 }
