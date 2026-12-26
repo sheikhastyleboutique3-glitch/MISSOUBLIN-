@@ -67,6 +67,9 @@ jobs:
           curl -fsS http://127.0.0.1:8098/merchant/orders | grep -q 'merchant.webmanifest'       # merchant app deep links
           curl -fsS http://127.0.0.1:8098/merchant.webmanifest | grep -q '"scope": "/merchant/"'
           curl -fsS http://127.0.0.1:8098/merchants | grep -q '<div id="root">' && ! curl -fsS http://127.0.0.1:8098/merchants | grep -q 'merchant.webmanifest'   # the back-office /merchants screen is not taken by the merchant app
+          d="$(curl -fsS -D - -o drv.html http://127.0.0.1:8098/driver/history)"; grep -q 'driver.webmanifest' drv.html   # driver app deep links
+          echo "$d" | grep -qi 'permissions-policy: .*geolocation=(self)'; echo "$h" | grep -qi 'permissions-policy: .*geolocation=()'   # only the driver page may ask for the position
+          ! curl -fsS http://127.0.0.1:8098/drivers | grep -q 'driver.webmanifest'
           curl -fsS http://127.0.0.1:8098/v1/readyz | grep -q ready                          # API reached through the web container
           curl -fsS -X POST http://127.0.0.1:8098/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
           docker rm -f web-ci

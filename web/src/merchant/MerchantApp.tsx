@@ -83,7 +83,8 @@ function OrderCard({ o, onDone }: { o: any; onDone: () => Promise<void> }) {
     {o.scheduled_for && <p className="small"><strong>{t('mer.scheduled_for')}:</strong> {when(o.scheduled_for)}</p>}
     <ErrorBox error={err} />
     {d && <><ul>{(d.items ?? []).map((i: any, n: number) => <li key={n}><strong>{i.qty} ×</strong> {i.name}</li>)}</ul>{d.notes && <p className="small" dir="auto"><strong>{t('shop.notes')}:</strong> {d.notes}</p>}
-      <p className="small muted">{d.delivery_address?.commune}, {d.delivery_address?.wilaya}</p></>}
+      <p className="small muted">{d.delivery_address?.commune}, {d.delivery_address?.wilaya}</p>
+      {d.parcel?.tracking_no && ['accepted', 'preparing', 'ready'].includes(o.status) && <p className="parcel-label" data-label><span className="small">{t('mer.label')}</span> <strong dir="ltr">{d.parcel.tracking_no}</strong></p>}</>}
     <div className="row">
       {next && <button className="btn btn-primary" disabled={busy} onClick={() => go(next)}>{t(`mer.do.${next}`)}</button>}
       {o.status === 'pending' && !refusing && <button className="btn btn-danger-ghost" onClick={() => setRefusing(true)}>{t('mer.do.rejected')}</button>}

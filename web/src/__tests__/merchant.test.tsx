@@ -19,7 +19,7 @@ const orders = [
   { id: 'o2', order_no: 'ORD-2', status: 'preparing', total: '600', created_at: '2026-03-01T09:00:00Z' },
   { id: 'o3', order_no: 'ORD-3', status: 'completed', total: '900', created_at: '2026-02-28T09:00:00Z' },
 ];
-const detail = (id: string) => ({ body: { id, items: [{ name: 'Pizza', qty: 2 }], notes: 'Sans oignons', delivery_address: { commune: 'Hydra', wilaya: 'Alger' } } });
+const detail = (id: string) => ({ body: { id, items: [{ name: 'Pizza', qty: 2 }], notes: 'Sans oignons', delivery_address: { commune: 'Hydra', wilaya: 'Alger' }, parcel: { tracking_no: `MSB-${id.toUpperCase()}XXXXXXXX` } } });
 
 describe('merchant app', () => {
   it('a customer account is refused; the merchant keeps its own sign-in', async () => {
@@ -38,6 +38,8 @@ describe('merchant app', () => {
     expect(screen.getByText(dz['mer.waiting'].replace('{n}', '1'))).toBeInTheDocument();
     await waitFor(() => expect(o1).toHaveTextContent('Sans oignons'));
     expect(container.querySelector('[data-order="o3"]')).toBeNull();
+    expect(await found(container, '[data-order="o2"] [data-label]')).toHaveTextContent('MSB-O2XXXXXXXX'); // the number the driver will type at pickup
+    expect(o1.querySelector('[data-label]')).toBeNull(); // not before the order is accepted
     fireEvent.click(screen.getByLabelText(dz['mer.show_finished']));
     expect(within(await found(container, '[data-order="o3"]')).queryAllByRole('button')).toHaveLength(0);
   });

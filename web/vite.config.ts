@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: { port: 5173, proxy: { '/v1': 'http://localhost:3000' } },
-  // Pages: the back office (index.html), the customer app (shop.html, under /shop/) and the merchant app (merchant.html, under /merchant/).
-  build: { sourcemap: false, rollupOptions: { input: { main: 'index.html', shop: 'shop.html', merchant: 'merchant.html' } } },
+  // Pages: the back office (index.html), the customer app (shop.html, under /shop/) the merchant app (merchant.html, under /merchant/) and the driver app (driver.html, under /driver/).
+  build: { sourcemap: false, rollupOptions: { input: { main: 'index.html', shop: 'shop.html', merchant: 'merchant.html', driver: 'driver.html' } } },
   test: { environment: 'jsdom', globals: true, setupFiles: ['./src/test-setup.ts'] },
 });
