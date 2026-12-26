@@ -12,8 +12,8 @@ const TICKET_CAT = ['order_problem', 'delivery_delay', 'missing_parcel', 'damage
 const LOYALTY_KIND = ['earn', 'redeem', 'adjust'];
 const PARCEL_ST = ['created', 'assigned', 'picked_up', 'delivered', 'failed', 'cancelled'];
 
-function useMoney() { const { t, lang } = useI18n(); return useCallback((v: unknown) => formatValue(v, 'DZD', LOCALE[lang], t), [t, lang]); }
-function useWhen() { const { lang } = useI18n(); return useCallback((v: unknown) => (v ? new Date(String(v)).toLocaleString(LOCALE[lang]) : '—'), [lang]); }
+export function useMoney() { const { t, lang } = useI18n(); return useCallback((v: unknown) => formatValue(v, 'DZD', LOCALE[lang], t), [t, lang]); }
+export function useWhen() { const { lang } = useI18n(); return useCallback((v: unknown) => (v ? new Date(String(v)).toLocaleString(LOCALE[lang]) : '—'), [lang]); }
 /** A fresh key per checkout attempt: pressing the button twice, or a retry after a lost connection, never places two orders. */
 export const newIdempotencyKey = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `k-${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -111,7 +111,7 @@ function MerchantScreen() {
     {!rows && !err && <Loading />}{rows && rows.length === 0 && <Notice>{t('shop.no_products')}</Notice>}
     {rows && <ul className="cards">{rows.map(p => <li key={p.id} className="card product" data-product={p.id}><strong>{p.name}</strong>{p.description && <p className="small muted" dir="auto">{p.description}</p>}
       <span>{money(p.base_price)}</span>
-      {(p.variants ?? []).length > 0 && <select aria-label={t('shop.variant')} value={picked[p.id] ?? ''} onChange={e => setPicked(o => ({ ...o, [p.id]: e.target.value }))}><option value="">{t('shop.variant_base')}</option>{p.variants.map((v: any) => <option key={v.id} value={v.id}>{v.name}{v.price_delta && Number(v.price_delta) ? ` (+${money(v.price_delta)})` : ''}</option>)}</select>}
+      {(p.variants ?? []).length > 0 && <select aria-label={t('shop.variant')} value={picked[p.id] ?? ''} onChange={e => setPicked(o => ({ ...o, [p.id]: e.target.value }))}><option value="">{t('shop.variant_base')}</option>{p.variants.map((v: any) => <option key={v.id} value={v.id}>{v.name} · {money(v.price)}</option>)}</select>}
       {p.available ? <button className="btn btn-primary" onClick={() => add(p)}>{t('shop.add')}</button> : <span className="badge badge-muted">{t('shop.unavailable')}</span>}</li>)}</ul>}
   </div>;
 }
@@ -220,37 +220,38 @@ function TrackScreen() {
 }
 
 // ---------------- help (tickets) ----------------
-function HelpScreen() {
+/** Support requests. `base` is '/shop', '/merchant' or '/driver': each kind of account sees only its own requests. */
+export function HelpScreen({ base = '/shop', ordersPath = '/shop/orders' }: { base?: string; ordersPath?: string | null }) {
   const { t } = useI18n(); const fmt = useFormat(); const when = useWhen(); const [sp] = useSearchParams(); const orderParam = sp.get('order') ?? '';
   const [rows, setRows] = useState<any[] | null>(null); const [orders, setOrders] = useState<any[]>([]); const [open, setOpen] = useState<string | null>(null);
   const [v, setV] = useState({ category: orderParam ? 'order_problem' : '', subject: '', description: '', orderId: orderParam }); const [err, setErr] = useState<unknown>(null); const [ok, setOk] = useState(false);
-  const load = useCallback(async () => { try { setRows(await api('GET', '/shop/tickets')); } catch (x) { setErr(x); } }, []);
-  useEffect(() => { load(); api<any[]>('GET', '/shop/orders').then(setOrders).catch(() => setOrders([])); }, [load]);
+  const load = useCallback(async () => { try { setRows(await api('GET', `${base}/tickets`)); } catch (x) { setErr(x); } }, [base]);
+  useEffect(() => { load(); if (ordersPath) api<any[]>('GET', ordersPath).then(setOrders).catch(() => setOrders([])); }, [load, ordersPath]);
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV(o => ({ ...o, [k]: e.target.value }));
-  const send = async (e: FormEvent) => { e.preventDefault(); setErr(null); setOk(false); try { await api('POST', '/shop/tickets', { category: v.category, subject: v.subject.trim(), description: v.description.trim(), ...(v.orderId ? { orderId: v.orderId } : {}) }); setV({ category: '', subject: '', description: '', orderId: '' }); setOk(true); await load(); } catch (x) { setErr(x); } };
+  const send = async (e: FormEvent) => { e.preventDefault(); setErr(null); setOk(false); try { await api('POST', `${base}/tickets`, { category: v.category, subject: v.subject.trim(), description: v.description.trim(), ...(v.orderId ? { orderId: v.orderId } : {}) }); setV({ category: '', subject: '', description: '', orderId: '' }); setOk(true); await load(); } catch (x) { setErr(x); } };
   return <div><h1>{t('shop.nav.help')}</h1>
     <form className="card" onSubmit={send} aria-label={t('shop.help.new')}><h2>{t('shop.help.new')}</h2><ErrorBox error={err} />{ok && <Notice kind="ok">{t('shop.help.sent')}</Notice>}
       <Field label={t('tk.category')}><select value={v.category} onChange={set('category')} required><option value="">—</option>{opts('tk.cat.', TICKET_CAT).map(o => <option key={o.value} value={o.value}>{t(o.l)}</option>)}</select></Field>
-      <Field label={t('shop.help.order')}><select value={v.orderId} onChange={set('orderId')}><option value="">{t('shop.help.no_order')}</option>{orders.map(o => <option key={o.id} value={o.id}>{o.order_no}</option>)}</select></Field>
+      {ordersPath && <Field label={t('shop.help.order')}><select value={v.orderId} onChange={set('orderId')}><option value="">{t('shop.help.no_order')}</option>{orders.map(o => <option key={o.id} value={o.id}>{o.order_no}</option>)}</select></Field>}
       <Field label={t('tk.subject')}><input value={v.subject} onChange={set('subject')} required minLength={3} maxLength={150} /></Field>
       <Field label={t('shop.help.details')}><textarea rows={4} value={v.description} onChange={set('description')} required minLength={5} maxLength={3000} /></Field>
       <button className="btn btn-primary btn-block">{t('shop.help.send')}</button></form>
     <h2>{t('shop.help.mine')}</h2>{!rows ? <Loading /> : rows.length === 0 ? <p className="muted">{t('shop.help.none')}</p> : <ul className="list">{rows.map(r => <li key={r.id} data-ticket={r.id}>
       <button className="link-like approval-head" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}><strong dir="ltr">{r.ticket_no}</strong><span>{r.subject}</span><span className="badge">{fmt(r.status, enumOf('tk.st.', TICKET_ST))}</span><span className="muted small">{when(r.updated_at)}</span></button>
-      {open === r.id && <TicketThread id={r.id} onChange={load} />}</li>)}</ul>}
+      {open === r.id && <TicketThread base={base} id={r.id} onChange={load} />}</li>)}</ul>}
   </div>;
 }
-function TicketThread({ id, onChange }: { id: string; onChange: () => Promise<void> }) {
+function TicketThread({ base, id, onChange }: { base: string; id: string; onChange: () => Promise<void> }) {
   const { t } = useI18n(); const when = useWhen(); const [d, setD] = useState<any>(null); const [body, setBody] = useState(''); const [rating, setRating] = useState('5'); const [err, setErr] = useState<unknown>(null);
-  const load = useCallback(async () => { try { setD(await api('GET', `/shop/tickets/${id}`)); } catch (x) { setErr(x); } }, [id]);
+  const load = useCallback(async () => { try { setD(await api('GET', `${base}/tickets/${id}`)); } catch (x) { setErr(x); } }, [base, id]);
   useEffect(() => { load(); }, [load]);
   if (!d) return err ? <ErrorBox error={err} /> : <Loading />;
-  const send = async (e: FormEvent) => { e.preventDefault(); setErr(null); try { await api('POST', `/shop/tickets/${id}/comments`, { body: body.trim() }); setBody(''); await load(); await onChange(); } catch (x) { setErr(x); } };
+  const send = async (e: FormEvent) => { e.preventDefault(); setErr(null); try { await api('POST', `${base}/tickets/${id}/comments`, { body: body.trim() }); setBody(''); await load(); await onChange(); } catch (x) { setErr(x); } };
   const rate = async (e: FormEvent) => { e.preventDefault(); setErr(null); try { await api('POST', `/shop/tickets/${id}/rating`, { rating: Number(rating) }); await load(); } catch (x) { setErr(x); } };
   return <div className="subform"><ErrorBox error={err} /><p dir="auto">{d.description}</p>{d.resolution && <p><strong>{t('shop.help.answer')}:</strong> <span dir="auto">{d.resolution}</span></p>}
     <ol className="timeline">{(d.comments ?? []).map((c: any, n: number) => <li key={n}>{when(c.created_at)} · <span dir="auto">{c.body}</span></li>)}</ol>
     {!['resolved', 'closed'].includes(d.status) && <form className="row" onSubmit={send} aria-label={t('it.reply')}><input aria-label={t('it.reply')} value={body} onChange={e => setBody(e.target.value)} required maxLength={3000} /><button className="btn btn-small">{t('tk.send')}</button></form>}
-    {d.status === 'resolved' && !d.rating && <form className="row" onSubmit={rate} aria-label={t('shop.help.rate')}><select aria-label={t('shop.rating')} value={rating} onChange={e => setRating(e.target.value)}>{['5', '4', '3', '2', '1'].map(r => <option key={r} value={r}>{'★'.repeat(Number(r))}</option>)}</select><button className="btn btn-small">{t('shop.help.rate')}</button></form>}
+    {base === '/shop' && d.status === 'resolved' && !d.rating && <form className="row" onSubmit={rate} aria-label={t('shop.help.rate')}><select aria-label={t('shop.rating')} value={rating} onChange={e => setRating(e.target.value)}>{['5', '4', '3', '2', '1'].map(r => <option key={r} value={r}>{'★'.repeat(Number(r))}</option>)}</select><button className="btn btn-small">{t('shop.help.rate')}</button></form>}
   </div>;
 }
 

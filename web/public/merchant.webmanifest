@@ -1,0 +1,11 @@
+{
+  "id": "/merchant/",
+  "name": "MISSOUBLIN Merchant",
+  "short_name": "MSB Merchant",
+  "start_url": "/merchant/",
+  "scope": "/merchant/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1C2421",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

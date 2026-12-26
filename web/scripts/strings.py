@@ -1322,6 +1322,44 @@ S.update({
 'shop.privacy': ('Privacy', 'Confidentialité', 'الخصوصية', 'الخصوصية'), 'shop.marketing': ('Send me offers', 'M\'envoyer des offres', 'أرسلوا لي العروض', 'ابعثولي العروض'), 'shop.marketing_hint': ('Off unless you tick it. You can change it at any time.', 'Désactivé sauf si vous cochez. Modifiable à tout moment.', 'غير مفعّل ما لم تؤشر عليه. يمكنك تغييره في أي وقت.', 'مطفي إلا إذا علّمت. تقدر تبدلو وقتاش تحب.'),
 })
 
+# ---------------- UI-7b: merchant app ----------------
+S.update({
+'mer.app': ('Merchant', 'Commerçant', 'التاجر', 'التاجر'),
+'mer.nav.orders': ('Orders', 'Commandes', 'الطلبات', 'الطلبات'), 'mer.nav.products': ('Menu', 'Carte', 'المنتجات', 'المنتوجات'), 'mer.nav.branches': ('Shops', 'Points de vente', 'الفروع', 'الفروع'), 'mer.nav.money': ('Payments', 'Paiements', 'المدفوعات', 'الخلاص'),
+'mer.login': ('Merchant sign-in', 'Connexion commerçant', 'دخول التاجر', 'دخول التاجر'),
+'mer.register_link': ('New merchant? Apply to sell', 'Nouveau ? Demander à vendre', 'تاجر جديد؟ اطلب البيع', 'تاجر جديد؟ اطلب تبيع'),
+'mer.register': ('Apply to sell on MISSOUBLIN', 'Demande pour vendre sur MISSOUBLIN', 'طلب البيع على MISSOUBLIN', 'طلب البيع في MISSOUBLIN'),
+'mer.register_intro': ('Your application is checked by our team before you can receive orders.', 'Votre demande est vérifiée par notre équipe avant de recevoir des commandes.', 'يراجع فريقنا طلبك قبل أن تستقبل الطلبات.', 'الفرقة تاعنا تراجع الطلب قبل ما تستقبل الطلبات.'),
+'mer.business_name': ('Business name', 'Nom commercial', 'الاسم التجاري', 'الاسم التجاري'), 'mer.owner_name': ('Owner name', 'Nom du gérant', 'اسم المالك', 'اسم المول'),
+'mer.register_go': ('Send application', 'Envoyer la demande', 'إرسال الطلب', 'ابعث الطلب'),
+'mer.registered': ('Application received. You can sign in; orders open once it is approved.', 'Demande reçue. Vous pouvez vous connecter ; les commandes s\'ouvrent après approbation.', 'استُلم الطلب. يمكنك الدخول؛ وتُفتح الطلبات بعد الموافقة.', 'الطلب وصل. تقدر تدخل؛ الطلبات يتحلو من بعد الموافقة.'),
+'mer.status_is': ('Your shop is: {status}.', 'Votre boutique est : {status}.', 'حالة متجرك: {status}.', 'الحانوت تاعك: {status}.'), 'mer.wait_approval': ('Customers can order only from approved shops.', 'Les clients ne commandent qu\'aux boutiques approuvées.', 'لا يطلب العملاء إلا من المتاجر الموافق عليها.', 'الزبائن يطلبو غير من الحوانت المقبولين.'),
+'mer.waiting': ('{n} new order(s) waiting for you.', '{n} nouvelle(s) commande(s) en attente.', '{n} طلب جديد بانتظارك.', '{n} طلب جديد يستناك.'),
+'mer.show_finished': ('Show finished orders too', 'Afficher aussi les commandes terminées', 'إظهار الطلبات المنتهية أيضًا', 'وري حتى الطلبات اللي كملو'),
+'mer.refresh_hint': ('The list refreshes every 30 seconds.', 'La liste se met à jour toutes les 30 secondes.', 'تتحدث القائمة كل 30 ثانية.', 'الليستة تتبدل كل 30 ثانية.'),
+'mer.no_orders': ('No order to handle.', 'Aucune commande à traiter.', 'لا طلبات للمعالجة.', 'ما كاين حتى طلب.'),
+'mer.scheduled_for': ('For', 'Pour', 'موعده', 'لوقت'),
+'mer.do.accepted': ('Accept', 'Accepter', 'قبول', 'اقبل'), 'mer.do.preparing': ('Start preparing', 'Commencer la préparation', 'بدء التحضير', 'ابدا التحضير'), 'mer.do.ready': ('Ready for pickup', 'Prête à récupérer', 'جاهز للاستلام', 'واجد للدّي'), 'mer.do.rejected': ('Refuse', 'Refuser', 'رفض', 'ارفض'),
+'mer.reject_hint': ('The customer sees this reason.', 'Le client voit ce motif.', 'يرى العميل هذا السبب.', 'الزبون يشوف هاد السبب.'),
+'mer.ready_hint': ('A driver will be assigned and will show you the parcel tracking number at pickup.', 'Un livreur sera affecté et montrera le numéro de suivi au retrait.', 'سيُعيَّن سائق ويُظهر لك رقم التتبع عند الاستلام.', 'يتعيّن ليفرور ويوريك رقم التتبع كي يجي.'),
+'mer.new_product': ('Add a product', 'Ajouter un produit', 'إضافة منتج', 'زيد منتوج'), 'mer.product_added': ('Product added.', 'Produit ajouté.', 'أُضيف المنتج.', 'المنتوج تزاد.'),
+'mer.price': ('Price (DZD)', 'Prix (DZD)', 'السعر (دج)', 'السومة (دج)'), 'mer.price_hint': ('The price customers pay, before any coupon.', 'Le prix payé par le client, avant coupon.', 'السعر الذي يدفعه العميل قبل أي قسيمة.', 'السومة اللي يخلصها الزبون قبل الكوبون.'),
+'mer.track_stock': ('Count stock (stops selling at zero)', 'Suivre le stock (arrêt à zéro)', 'حساب المخزون (يتوقف البيع عند الصفر)', 'احسب الستوك (يحبس البيع في الصفر)'), 'mer.stock_qty': ('Quantity in stock', 'Quantité en stock', 'الكمية في المخزون', 'الكمية في الستوك'),
+'mer.stock': ('{n} in stock', '{n} en stock', '{n} في المخزون', '{n} في الستوك'), 'mer.hidden': ('Hidden', 'Masqué', 'مخفي', 'مخبي'),
+'mer.hide': ('Hide from customers', 'Masquer', 'إخفاء عن العملاء', 'خبّي على الزبائن'), 'mer.show': ('Show to customers', 'Afficher', 'إظهار للعملاء', 'وري للزبائن'),
+'mer.edit_product': ('Edit {name}', 'Modifier {name}', 'تعديل {name}', 'بدّل {name}'),
+'mer.add_variant': ('Add an option', 'Ajouter une option', 'إضافة خيار', 'زيد خيار'), 'mer.variant_name': ('Option name', 'Nom de l\'option', 'اسم الخيار', 'اسم الخيار'),
+'mer.variant_price': ('Option price (DZD)', 'Prix de l\'option (DZD)', 'سعر الخيار (دج)', 'سومة الخيار (دج)'), 'mer.variant_price_hint': ('The full price of this option, not an extra.', 'Le prix complet de l\'option, pas un supplément.', 'السعر الكامل لهذا الخيار، لا زيادة عليه.', 'السومة الكاملة للخيار، ماشي زيادة.'),
+'mer.no_products': ('No product yet. Add your menu so customers can order.', 'Aucun produit. Ajoutez votre carte.', 'لا منتجات بعد. أضف قائمتك ليطلب العملاء.', 'مازال حتى منتوج. زيد المنتوجات باش يطلبو.'),
+'mer.accepting_hint': ('Pause a shop when it is closed or too busy; customers then cannot order from it.', 'Suspendez un point de vente fermé ou débordé ; les clients ne peuvent plus y commander.', 'أوقف الفرع حين يكون مغلقًا أو مزدحمًا؛ فلا يمكن للعملاء الطلب منه.', 'حبّس الفرع كي يكون مسدود ولا عامر؛ الزبائن ما يقدروش يطلبو منو.'),
+'mer.no_branch': ('Add at least one shop address so customers can order.', 'Ajoutez au moins une adresse pour recevoir des commandes.', 'أضف عنوان فرع واحدًا على الأقل ليطلب العملاء.', 'زيد على الأقل عنوان فرع باش يطلبو.'),
+'mer.open': ('Taking orders', 'Ouvert aux commandes', 'يستقبل الطلبات', 'يقبل الطلبات'), 'mer.paused': ('Paused', 'Suspendu', 'موقوف', 'محبوس'),
+'mer.pause_orders': ('Pause orders', 'Suspendre les commandes', 'إيقاف الطلبات', 'حبّس الطلبات'), 'mer.resume_orders': ('Take orders again', 'Reprendre les commandes', 'استئناف الطلبات', 'رجّع الطلبات'),
+'mer.new_branch': ('Add a shop', 'Ajouter un point de vente', 'إضافة فرع', 'زيد فرع'),
+'mer.money_intro': ('Settlements approved by MISSOUBLIN: your sales minus commission, refunds and fees. Drafts are not shown.', 'Règlements approuvés : ventes moins commission, remboursements et frais. Les brouillons ne sont pas affichés.', 'التسويات الموافق عليها: مبيعاتك ناقص العمولة والاستردادات والرسوم. لا تظهر المسودات.', 'التسويات المقبولة: البيع ناقص الكوميسيون والترجيعات والمصاريف. المسودات ما يبانوش.'),
+'mer.no_settlements': ('No settlement yet.', 'Aucun règlement.', 'لا تسويات بعد.', 'مازال حتى تسوية.'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:
