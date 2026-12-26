@@ -49,7 +49,7 @@ describe('files', () => {
   it('a PDF is fetched with the token and saved under its name; retiring needs a reason', async () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined }));
-    const api = fakeApi({ 'GET /files': () => ({ body: [rows[0]] }), 'GET /files/f1/content': () => ({ body: new Blob(['%PDF-'], { type: 'application/pdf' }) }), 'POST /files/f1/retire': () => ({ body: {} }) });
+    const api = fakeApi({ 'GET /files': () => ({ body: [rows[0]] }), 'GET /files/f1/content': () => ({ raw: '%PDF-', type: 'application/pdf' } as any), 'POST /files/f1/retire': () => ({ body: {} }) });
     const { container } = mount(true);
     const f1 = await waitFor(() => { const e = container.querySelector('[data-file="f1"]') as HTMLElement; if (!e) throw new Error('no'); return e; });
     fireEvent.click(within(f1).getByRole('button', { name: dz['files.download'] }));
