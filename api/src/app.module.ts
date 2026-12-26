@@ -13,6 +13,9 @@ import { MfaService } from './modules/identity/mfa.service';
 import { PasswordResetService } from './modules/identity/password-reset.service';
 import { SettingsService } from './modules/settings/settings.service';
 import { Cipher } from './common/crypto';
+import { DiskFileStore, FILE_STORE, FileStore } from './modules/files/file-store';
+import { FilesService } from './modules/files/files.service';
+import { FilesController } from './files.controllers';
 import { DEFAULT_RATES, RateConfig, RateLimitGuard } from './common/rate-limit';
 import { I18nExceptionFilter } from './common/i18n.filter';
 import { CustomersService } from './modules/customers/customers.service';
@@ -87,16 +90,17 @@ import { ApprovalsService } from './modules/approvals/approvals.service';
 
 @Module({})
 export class AppModule {
-  static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms(), assistant: AssistantPort = new RuleBasedAssistant()): DynamicModule {
+  static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms(), assistant: AssistantPort = new RuleBasedAssistant(), files: FileStore = new DiskFileStore(process.env.FILES_DIR ?? './data/files')): DynamicModule {
     return {
       module: AppModule,
-      controllers: [ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController],
+      controllers: [FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController],
       providers: [
         { provide: DB, useValue: db },
         { provide: 'JWT_SECRET', useValue: jwtSecret },
         { provide: SMS, useValue: sms },
         { provide: ASSISTANT, useValue: assistant },
         { provide: 'CIPHER', useValue: new Cipher(encKey) },
+        { provide: FILE_STORE, useValue: files }, FilesService,
         { provide: 'RATE_CONFIG', useValue: rates },
         { provide: APP_GUARD, useClass: RateLimitGuard },
         { provide: APP_GUARD, useClass: AuthGuard },

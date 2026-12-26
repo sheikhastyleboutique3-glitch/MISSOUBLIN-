@@ -17,6 +17,9 @@ services:
       DATA_ENC_KEY: ${DATA_ENC_KEY:?set DATA_ENC_KEY (32+ chars, keep it safe: losing it makes MFA secrets unreadable) in .env}
       # The web container forwards the client address; trust it only from Docker's private network.
       TRUST_PROXY: ${TRUST_PROXY:-uniquelocal}
+      FILES_DIR: /data/files
+    # Uploaded documents and pictures, stored encrypted with DATA_ENC_KEY. Back this volume up together with the database.
+    volumes: [files:/data/files]
     # Reachable from this machine only; people use the web container below, which forwards /v1 here.
     ports: ["127.0.0.1:3000:3000"]
   web:
@@ -28,3 +31,4 @@ services:
     ports: ["8080:8080"]
 volumes:
   dbdata:
+  files:

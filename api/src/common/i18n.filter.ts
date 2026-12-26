@@ -16,6 +16,8 @@ export class I18nExceptionFilter implements ExceptionFilter {
       const { code: _c, message: _m, statusCode: _s, ...rest } = typeof r === 'object' && r ? r : ({} as Record<string, unknown>); void _c; void _m; void _s;
       return res.status(status).json({ statusCode: status, code, message, ...(Object.keys(rest).length ? { details: rest } : {}), ...(r?.permission ? { permission: r.permission } : {}) });
     }
+    // The upload parser refuses an oversized body before any handler runs.
+    if ((e as any)?.type === 'entity.too.large') return res.status(413).json({ statusCode: 413, code: 'file_too_large', message: t('error.file_too_large', lang) });
     this.log.error((e as Error)?.stack ?? String(e));
     res.status(500).json({ statusCode: 500, code: 'internal_error', message: t('error.internal_error', lang) });
   }

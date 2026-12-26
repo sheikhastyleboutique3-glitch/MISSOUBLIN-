@@ -43,10 +43,11 @@ async function refresh(): Promise<boolean> {
 
 export async function api<T = any>(method: string, path: string, body?: unknown, retried = false, extra: Record<string, string> = {}): Promise<T> {
   const headers: Record<string, string> = { 'accept-language': language, ...extra };
-  if (body !== undefined) headers['content-type'] = 'application/json';
+  const file = typeof Blob !== 'undefined' && body instanceof Blob; // uploads send the file itself
+  if (body !== undefined) headers['content-type'] = file ? 'application/octet-stream' : 'application/json';
   if (access) headers.authorization = `Bearer ${access}`;
   let r: Response;
-  try { r = await fetch(`/v1${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
+  try { r = await fetch(`/v1${path}`, { method, headers, body: body === undefined ? undefined : file ? (body as Blob) : JSON.stringify(body) }); }
   catch { throw new ApiError(0, 'network', ''); }
   if (r.status === 401 && !retried && !path.startsWith('/auth/') && (await refresh())) return api<T>(method, path, body, true, extra);
   if (r.status === 401 && !path.startsWith('/auth/')) { session.clear(); onEnded?.(); }
@@ -54,6 +55,18 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new ApiError(r.status, data.code ?? `http_${r.status}`, data.message ?? '', data.details);
   return data as T;
+}
+
+/** Downloads a protected file (with the access token) so the screen can show or save it. */
+export async function apiBlob(path: string, retried = false): Promise<Blob> {
+  const headers: Record<string, string> = { 'accept-language': language };
+  if (access) headers.authorization = `Bearer ${access}`;
+  let r: Response;
+  try { r = await fetch(`/v1${path}`, { headers }); } catch { throw new ApiError(0, 'network', ''); }
+  if (r.status === 401 && !retried && (await refresh())) return apiBlob(path, true);
+  if (r.status === 401) { session.clear(); onEnded?.(); }
+  if (!r.ok) { const data = await r.json().catch(() => ({})); throw new ApiError(r.status, data.code ?? `http_${r.status}`, data.message ?? '', data.details); }
+  return r.blob();
 }
 
 /** Restores the session after a reload: trades the stored refresh token for a fresh access token. */

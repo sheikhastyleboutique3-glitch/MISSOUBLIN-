@@ -456,5 +456,14 @@
   "error.invalid_user_type": "Unknown account type.",
   "error.reset_by_sms_only": "Customers, merchants and drivers reset their password themselves with a code sent to their phone.",
   "error.user_not_active": "This account is suspended. Reactivate it first.",
-  "error.reset_link_invalid": "This reset link is invalid, already used or expired. Ask an administrator for a new one."
+  "error.reset_link_invalid": "This reset link is invalid, already used or expired. Ask an administrator for a new one.",
+  "error.file_access_denied": "You cannot see or change files on this record.",
+  "error.file_target_not_found": "The record for this file does not exist.",
+  "error.invalid_file_purpose": "Unknown kind of file.",
+  "error.file_empty": "The file is empty.",
+  "error.file_too_large": "The file is larger than 5 MB.",
+  "error.file_type_not_allowed": "Only JPEG, PNG or WebP photos and PDF documents are accepted (photos only for product pictures).",
+  "error.file_label_required": "Say what this file is (at least 2 characters).",
+  "error.file_not_found": "File not found.",
+  "error.file_already_retired": "This file is already retired."
 }

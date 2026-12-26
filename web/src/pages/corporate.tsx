@@ -4,6 +4,7 @@ import { useAuth } from '../auth';
 import { useI18n } from '../i18n';
 import { ErrorBox, Loading, Notice, Page } from '../components/ui';
 import { Tabs } from '../components/Tabs';
+import { StaffFiles } from '../components/Files';
 import { enumOf, FieldDef, FormFields, opts, Opt, ResourceConfig, ResourcePage, toBody, useFormat, useRecord } from '../components/Resource';
 
 const CT_KIND = ['supplier', 'merchant', 'lease', 'service', 'partnership', 'other'];
@@ -51,6 +52,7 @@ function ContractDetail({ id }: { id: string }) {
     <div><h3>{t('ct.versions')}</h3><ol className="timeline">{(data.versions ?? []).map((v: any) => <li key={v.version_no}>v{v.version_no} · {fmt(v.created_at, 'date')} · <span dir="auto">{v.summary}</span>{v.end_date ? ` · ${t('ct.end')} ${fmt(v.end_date, 'date')}` : ''}{v.value ? ` · ${fmt(v.value, 'money')}` : ''}{v.document_ref ? ` · ${v.document_ref}` : ''}</li>)}</ol></div>
     <div><h3>{t('ct.amendments')}</h3>{(data.amendments ?? []).length === 0 ? <p className="muted small">{t('ct.no_amendments')}</p> : <ol className="timeline">{data.amendments.map((a: any) => <li key={a.id}>{fmt(a.created_at, 'date')} · {fmt(a.status, enumOf('ct.am.', AM_ST))} · <span dir="auto">{a.summary}</span></li>)}</ol>}
       {data.terminated_reason && <p className="small"><strong>{t('ct.terminated_reason')}:</strong> {data.terminated_reason}</p>}</div>
+    <div className="wide"><StaffFiles purpose="contract_document" entityId={id} writePerm="contracts.manage" title="files.contract_docs" /></div>
   </div>;
 }
 const contractColumns = (people: Opt[]) => [{ key: 'contract_no', label: 'ct.no', ltr: true }, { key: 'title', label: 'ct.title_f' }, { key: 'kind', label: 'ct.kind', fmt: enumOf('ct.kind.', CT_KIND) }, { key: 'counterparty', label: 'ct.counterparty' }, { key: 'owner', label: 'cor.owner', get: (r: any) => nameIn(people, r.owner_id) },

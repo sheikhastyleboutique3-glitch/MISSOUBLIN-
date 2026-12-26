@@ -4,6 +4,7 @@ import { useI18n } from '../i18n';
 import { ErrorBox, Field, Loading, Notice, Page } from '../components/ui';
 import { Tabs } from '../components/Tabs';
 import { enumOf, Facts, FieldDef, FormFields, toBody, useFormat, useRecord } from '../components/Resource';
+import { Files } from '../components/Files';
 
 const LEAVE_ST = ['pending', 'approved', 'rejected', 'cancelled'];
 const ITEM_KIND = ['earning', 'deduction'];
@@ -118,6 +119,7 @@ function MyContract({ profile }: { profile: any }) {
     <ErrorBox error={error} />{!data && !error ? <Loading /> : data && (!data.contract ? <Notice>{t('me.no_contract')}</Notice> : <>
       <Facts items={[['ctr.type', fmt(data.contract.type, enumOf('ctr.type.', ['permanent', 'fixed_term', 'internship', 'part_time', 'other']))], ['ctr.start', fmt(data.contract.start_date, 'date')], ['ctr.end', fmt(data.contract.end_date, 'date')], ['ctr.base', fmt(data.contract.base_salary, 'money')], ['ctr.hours', data.contract.weekly_hours]]} />
       {(data.contract.items ?? []).length > 0 && <ul>{data.contract.items.map((i: any) => <li key={i.code}>{i.label}: {i.kind === 'deduction' ? '−' : '+'}{fmt(i.amount, 'money')}</li>)}</ul>}</>)}
+    <Files purpose="employee_document" entityId={profile.id} canUpload={false} title="files.my_docs" />
     <p className="small muted">{t('me.contract_hint')}</p>
   </div>;
 }

@@ -110,7 +110,7 @@ function MerchantScreen() {
   };
   return <div><ErrorBox error={err} />{added && <Notice kind="ok">{t('shop.added', { name: added })} <Link to="/cart">{t('shop.see_cart')}</Link></Notice>}
     {!rows && !err && <Loading />}{rows && rows.length === 0 && <Notice>{t('shop.no_products')}</Notice>}
-    {rows && <ul className="cards">{rows.map(p => <li key={p.id} className="card product" data-product={p.id}><strong>{p.name}</strong>{p.description && <p className="small muted" dir="auto">{p.description}</p>}
+    {rows && <ul className="cards">{rows.map(p => <li key={p.id} className="card product" data-product={p.id}>{p.image_id && <img className="product-img" src={`/v1/public/images/${p.image_id}`} alt="" loading="lazy" />}<strong>{p.name}</strong>{p.description && <p className="small muted" dir="auto">{p.description}</p>}
       <span>{money(p.base_price)}</span>
       {(p.variants ?? []).length > 0 && <select aria-label={t('shop.variant')} value={picked[p.id] ?? ''} onChange={e => setPicked(o => ({ ...o, [p.id]: e.target.value }))}><option value="">{t('shop.variant_base')}</option>{p.variants.map((v: any) => <option key={v.id} value={v.id}>{v.name} · {money(v.price)}</option>)}</select>}
       {p.available ? <button className="btn btn-primary" onClick={() => add(p)}>{t('shop.add')}</button> : <span className="badge badge-muted">{t('shop.unavailable')}</span>}</li>)}</ul>}

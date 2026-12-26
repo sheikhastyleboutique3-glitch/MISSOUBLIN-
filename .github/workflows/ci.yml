@@ -102,6 +102,10 @@ jobs:
           BACKUP_PASSPHRASE='ci-passphrase-1' bash ../ops/backup.sh
           enc="$(ls "$BACKUP_DIR"/missoublin-*.dump.enc | head -1)"
           out="$(BACKUP_PASSPHRASE='ci-passphrase-1' bash ../ops/verify-backup.sh "$enc")"; echo "$out"; n="$(echo "$out" | grep -oE 'OK: [0-9]+' | grep -oE '[0-9]+')"; test "$n" -ge 150
+          # uploaded files are saved next to the database when FILES_DIR is set, and come back byte for byte
+          mkdir -p ci-files/abc && printf 'MSB1-encrypted-bytes' > ci-files/abc/one && FILES_DIR=ci-files BACKUP_PASSPHRASE='ci-passphrase-1' bash ../ops/backup.sh
+          ftar="$(ls -t "$BACKUP_DIR"/missoublin-*.files.tar.enc | head -1)"; (cd "$BACKUP_DIR" && sha256sum -c "$(basename "$ftar").sha256")
+          mkdir -p ci-files-back && openssl enc -d -aes-256-cbc -pbkdf2 -pass pass:ci-passphrase-1 -in "$ftar" | tar -C ci-files-back -xf - && cmp ci-files/abc/one ci-files-back/abc/one
           # a wrong passphrase must fail, not restore garbage
           ! BACKUP_PASSPHRASE='wrong-passphrase' bash ../ops/verify-backup.sh "$enc"
           # restoring into a database that already has data must be refused

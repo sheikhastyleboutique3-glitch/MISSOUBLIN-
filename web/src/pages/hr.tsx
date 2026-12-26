@@ -4,6 +4,7 @@ import { useAuth } from '../auth';
 import { useI18n } from '../i18n';
 import { ErrorBox, Field, Loading, Notice, Page } from '../components/ui';
 import { Tabs } from '../components/Tabs';
+import { StaffFiles } from '../components/Files';
 import { enumOf, Facts, FieldDef, FormFields, opts, Opt, ResourceConfig, ResourcePage, toBody, useFormat, useRecord } from '../components/Resource';
 
 const EMP_ST = ['onboarding', 'active', 'terminated'];
@@ -168,6 +169,7 @@ function EmployeeDetail({ id, status, reload }: { id: string; status: string; re
         {!can('hr.employees.sensitive') && <p className="small muted">{t('emp.masked')}</p>}
         <Tasks id={id} tasks={data.tasks ?? []} manage={can('hr.employees.manage') && !terminated} reload={async () => { await load(); await reload(); }} />
         <Contracts id={id} terminated={terminated} />
+        <StaffFiles purpose="employee_document" entityId={id} writePerm="hr.employees.manage" title="files.employee_docs" />
       </div>
       <div>
         <h3>{t('emp.history')}</h3>
@@ -326,7 +328,8 @@ const vacanciesConfig = (lk: Lookups): ResourceConfig => ({
   ],
 });
 const candidatesConfig: ResourceConfig = {
-  title: 'cand.title', intro: 'cand.intro', path: '/admin/hr/candidates', rowKey: 'id', empty: 'cand.empty', embedded: true, search: { name: 'q', label: 'f.search' },
+  title: 'cand.title', intro: 'cand.intro', path: '/admin/hr/candidates', rowKey: 'id', empty: 'cand.empty', embedded: true,
+  detail: row => <StaffFiles purpose="candidate_cv" entityId={row.id} writePerm="hr.recruitment.manage" title="files.cv" />, search: { name: 'q', label: 'f.search' },
   columns: [{ key: 'full_name', label: 'f.name' }, { key: 'phone', label: 'f.phone', ltr: true }, { key: 'email', label: 'emp.email', ltr: true }, { key: 'source', label: 'cand.source' }, { key: 'created_at', label: 'f.created', fmt: 'date' }],
   create: { label: 'cand.create', perm: ['hr.recruitment.manage'], path: '/admin/hr/candidates', done: 'cand.created',
     fields: [{ name: 'fullName', label: 'f.name', type: 'text', required: true, minLength: 2, maxLength: 150 }, { name: 'phone', label: 'f.phone', type: 'text', maxLength: 30, ltr: true }, { name: 'email', label: 'emp.email', type: 'text', ltr: true, maxLength: 200 }, { name: 'source', label: 'cand.source', type: 'text', maxLength: 60 }, { name: 'notes', label: 'cand.notes', type: 'textarea', maxLength: 1000 }] },

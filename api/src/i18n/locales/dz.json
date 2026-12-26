@@ -456,5 +456,14 @@
   "error.invalid_user_type": "نوع الحساب ماشي صالح.",
   "error.reset_by_sms_only": "الزبائن والتجار والليفرورات يبدلو كلمة السر وحدهم بكود يوصلهم في التيليفون.",
   "error.user_not_active": "هاد الحساب موقوف. فعّلو قبل.",
-  "error.reset_link_invalid": "الرابط غالط ولا تستعمل ولا فات وقتو. اطلب واحد جديد من المسؤول."
+  "error.reset_link_invalid": "الرابط غالط ولا تستعمل ولا فات وقتو. اطلب واحد جديد من المسؤول.",
+  "error.file_access_denied": "ما تقدرش تشوف ولا تبدل الملفات تاع هاد السجل.",
+  "error.file_target_not_found": "السجل تاع هاد الملف ماكانش.",
+  "error.invalid_file_purpose": "نوع ملف ما نعرفوهش.",
+  "error.file_empty": "الملف فارغ.",
+  "error.file_too_large": "الملف فايت 5 ميغا.",
+  "error.file_type_not_allowed": "نقبلو غير تصاور JPEG ولا PNG ولا WebP وملفات PDF (تصاور برك للمنتوجات).",
+  "error.file_label_required": "قول واش هو هاد الملف (على الأقل حرفين).",
+  "error.file_not_found": "الملف ما لقيناهش.",
+  "error.file_already_retired": "هاد الملف منحّي من قبل."
 }

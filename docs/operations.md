@@ -130,6 +130,8 @@ createdb -h host -U postgres missoublin_restored
 BACKUP_PASSPHRASE='…' ops/restore.sh /srv/backups/missoublin-20260101-023000Z.dump.enc postgres://postgres:...@host:5432/missoublin_restored
 ```
 
+**Uploaded files.** Set `FILES_DIR` (the folder of the `files` Docker volume, for example the path shown by `docker volume inspect missoublin_files`) when running `ops/backup.sh`: it writes `missoublin-<time>.files.tar(.enc)` next to the database dump. To restore, stop the API, empty the volume and unpack the archive into it (`tar -C <folder> -xf …files.tar`, after `openssl enc -d -aes-256-cbc -pbkdf2` if encrypted). The files inside are encrypted with `DATA_ENC_KEY`: keep that key with the backups, separately.
+
 **Restore drill.** Do it now, and then every month. A backup you have never restored is a hope, not a backup.
 
 ```bash
@@ -137,7 +139,7 @@ DATABASE_URL=postgres://...@host:5432/missoublin \
 ADMIN_DATABASE_URL=postgres://postgres:...@host:5432/postgres \
 BACKUP_PASSPHRASE='…' \
 ops/verify-backup.sh /srv/backups/missoublin-<latest>.dump.enc
-# -> OK: 155 tables restored with identical row counts (… rows)
+# -> OK: 156 tables restored with identical row counts (… rows)
 ```
 
 The script restores into a temporary database, compares the row count of every table with the live database, prints the number of tables compared, and removes the temporary database. Run it right after a backup. On a busy system the counts can differ slightly if people used the system in between.

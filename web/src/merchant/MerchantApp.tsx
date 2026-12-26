@@ -7,6 +7,7 @@ import { enumOf, opts, useFormat } from '../components/Resource';
 import { ForgotPassword } from '../components/PasswordReset';
 import { PartyAuthProvider, useParty } from '../shop/shopAuth';
 import { HelpScreen, useMoney, useWhen } from '../shop/ShopApp';
+import { Files } from '../components/Files';
 
 const ORDER_ST = ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'rejected', 'cancelled', 'delivery_failed'];
 const PARTY_ST = ['pending', 'approved', 'suspended', 'rejected'];
@@ -111,7 +112,7 @@ function OrdersScreen() {
 
 // ---------------- products ----------------
 function ProductRow({ p, onDone }: { p: any; onDone: () => Promise<void> }) {
-  const { t } = useI18n(); const money = useMoney(); const [edit, setEdit] = useState(false); const [variant, setVariant] = useState(false);
+  const { t } = useI18n(); const money = useMoney(); const [edit, setEdit] = useState(false); const [variant, setVariant] = useState(false); const [pics, setPics] = useState(false);
   const [price, setPrice] = useState(String(p.base_price)); const [stock, setStock] = useState(p.stock_qty === null || p.stock_qty === undefined ? '' : String(p.stock_qty)); const [vn, setVn] = useState(''); const [vp, setVp] = useState(''); const [err, setErr] = useState<unknown>(null);
   const patch = async (body: Record<string, unknown>) => { setErr(null); try { await api('PATCH', `/merchant/products/${p.id}`, body); setEdit(false); await onDone(); } catch (x) { setErr(x); } };
   const save = (e: FormEvent) => { e.preventDefault(); patch({ basePrice: Number(price), ...(p.track_stock && stock !== '' ? { stockQty: Math.trunc(Number(stock)) } : {}) }); };
@@ -122,7 +123,9 @@ function ProductRow({ p, onDone }: { p: any; onDone: () => Promise<void> }) {
     <ErrorBox error={err} />
     <div className="row"><button className="btn btn-small" onClick={() => setEdit(!edit)}>{t('common.edit')}</button>
       <button className="btn btn-small btn-ghost" onClick={() => patch({ active: !p.active })}>{t(p.active ? 'mer.hide' : 'mer.show')}</button>
-      <button className="btn btn-small btn-ghost" onClick={() => setVariant(!variant)}>{t('mer.add_variant')}</button></div>
+      <button className="btn btn-small btn-ghost" onClick={() => setVariant(!variant)}>{t('mer.add_variant')}</button>
+      <button className="btn btn-small btn-ghost" aria-expanded={pics} onClick={() => setPics(!pics)}>{t('mer.pictures')}</button></div>
+    {pics && <Files purpose="product_image" entityId={p.id} canUpload imagesOnly title="mer.pictures" />}
     {edit && <form className="subform row" onSubmit={save} aria-label={t('mer.edit_product', { name: p.name })}>
       <Field label={t('mer.price')}><input type="number" step="0.01" min={0} value={price} onChange={e => setPrice(e.target.value)} required /></Field>
       {p.track_stock && <Field label={t('mer.stock_qty')}><input type="number" step={1} min={0} value={stock} onChange={e => setStock(e.target.value)} /></Field>}
@@ -150,7 +153,7 @@ function ProductsScreen() {
 
 // ---------------- branches ----------------
 function BranchesScreen() {
-  const { t } = useI18n(); const [rows, setRows] = useState<any[] | null>(null); const [err, setErr] = useState<unknown>(null); const [v, setV] = useState<Record<string, string>>({});
+  const { t } = useI18n(); const { me } = useShop(); const [rows, setRows] = useState<any[] | null>(null); const [err, setErr] = useState<unknown>(null); const [v, setV] = useState<Record<string, string>>({});
   const load = useCallback(async () => { try { setRows(await api('GET', '/merchant/branches')); } catch (x) { setErr(x); } }, []);
   useEffect(() => { load(); }, [load]);
   const toggle = async (b: any) => { setErr(null); try { await api('PATCH', `/merchant/branches/${b.id}/accepting`, { accepting: !b.accepting_orders }); await load(); } catch (x) { setErr(x); } };
@@ -166,6 +169,7 @@ function BranchesScreen() {
       <Field label={t('shop.commune')}><input value={v.commune ?? ''} onChange={set('commune')} required maxLength={80} /></Field>
       <Field label={t('shop.street')}><input value={v.street ?? ''} onChange={set('street')} required maxLength={200} /></Field>
       <button className="btn btn-primary btn-block">{t('mer.new_branch')}</button></form></details>
+    {me && <section className="card"><p className="small muted">{t('mer.docs_intro')}</p><Files purpose="merchant_document" entityId={me.id} canUpload title="files.merchant_docs" /></section>}
   </div>;
 }
 
