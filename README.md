@@ -34,7 +34,7 @@
 
 **الحالة الحالية:**
 - واجهة برمجية (API) كاملة ومُختبرة.
-- **لا توجد واجهات مستخدم بعد.**
+- لوحة الإدارة وتطبيقات الزبون والتاجر والسائق موجودة، **لكن لم تُجرَّب على هاتف حقيقي بعد**. [دليل التجربة](docs/pilot.md) جاهز.
 - لا قيم قانونية أو ضريبية جزائرية مدمجة: كل نسبة وقاعدة يُدخلها المختص ويعتمدها.
 - اقرأ [ما ينقص](docs/gaps.md) و[دليل التشغيل والنسخ الاحتياطي](docs/operations.md) قبل أي استعمال حقيقي.
 
@@ -388,13 +388,12 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md)**. The main items:
 
-1. 🖥️ **Screens**: the remaining gaps listed in docs/gaps.md, then testing on real phones with real users.
+1. 🖥 **A pilot on real phones with real users**: the kit is ready in [`docs/pilot.md`](docs/pilot.md).
 2. 📱 **SMS provider**, which customers need to verify their phone.
 3. 📒 **Accountant set-up**: chart of accounts, posting mappings, VAT and tax treatment.
 4. 🧑‍⚖️ **Legal review**: payroll rules, verification of compliance examples, approval limits.
-5. 🗂️ **File storage** for driver and merchant documents, images and attachments.
-6. 🔑 **Password reset**, **monitoring**, **off-site backups** and a **restore drill** on your server.
-7. 💳 **Online payments** (CIB, Edahabia, BaridiMob) and push or e-mail notifications.
+5. 🔑 **Monitoring**, **off-site backups** and a **restore drill** on your server.
+6. 💳 **Online payments** (CIB, Edahabia, BaridiMob) and push or e-mail notifications.
 
 ---
 
@@ -412,11 +411,12 @@ The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md
 │   ├── test/                vitest suites (PGlite)
 │   └── scripts/check-i18n.mjs
 ├── web/                     staff back office (React + Vite, served by nginx)
-├── ops/                     backup.sh · restore.sh · verify-backup.sh
+├── ops/                     backup.sh · restore.sh · verify-backup.sh · pilot-seed.mjs
 ├── docs/
 │   ├── module-status.md     honest per-module status
 │   ├── gaps.md              what is missing, prioritised
 │   ├── operations.md        install · update · backup · restore
+│   ├── pilot.md             pilot on real phones (Arabic and French)
 │   ├── payroll-policy.md    how payroll rules are governed
 │   ├── architecture.md · data-model.md · permissions-matrix.md · workflows.md · roadmap.md
 │   ├── adr/                 architecture decisions

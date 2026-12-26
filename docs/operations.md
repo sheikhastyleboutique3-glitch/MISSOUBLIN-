@@ -59,7 +59,7 @@ The **staff back office** is served by the `web` container on port **8080**: ope
 3. The accountant enters the chart of accounts and the posting mappings. Accounting events wait, marked "blocked" with the reason, until this is done.
 4. Management confirms or edits the proposed approval limits, settings (VAT rate, delivery fee, loyalty rates) and roles.
 5. A legal reviewer verifies or retires each imported compliance example. Unverified examples never count as obligations.
-6. Choose and connect an SMS provider. Until then customers cannot verify their phone, so they cannot sign in or order.
+6. Choose and connect an SMS provider. Until then customers cannot verify their phone, so they cannot sign in or order. For a small pilot with known testers only, see `docs/pilot.md` (`SMS_MODE=pilot-log`).
 
 ## 4. Updating to a new version
 

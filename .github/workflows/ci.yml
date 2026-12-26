@@ -39,6 +39,9 @@ jobs:
           if [ "$ok" != 1 ]; then echo '--- server log ---'; cat server.log; exit 1; fi
           curl -fsS -X POST http://127.0.0.1:3999/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3999/v1/admin/risks); test "$code" = "401"
+          # the pilot seed works against the real server on real PostgreSQL, and a second run changes nothing
+          API_URL=http://127.0.0.1:3999 node ../ops/pilot-seed.mjs | grep -q 'Created: category pilot_food, merchant'
+          API_URL=http://127.0.0.1:3999 node ../ops/pilot-seed.mjs | grep -q 'Created: nothing'
           kill "$(cat server.pid)" || true
       - name: The Docker image builds, starts, becomes healthy and serves requests
         run: |
@@ -77,6 +80,11 @@ jobs:
       - name: The server refuses placeholder secrets
         env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci", JWT_SECRET: "generate-a-random-string-of-at-least-32-characters", DATA_ENC_KEY: "7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e" }
         run: "! node dist/main.js"
+      - name: The server refuses the pilot SMS mode in production without the written acknowledgement
+        env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci", JWT_SECRET: "3f9a1c7e5b2d4086a1e3c5f7092b4d6e8a0c1e3f5a7b9d2c4e6f8a0b1c3d5e7f", DATA_ENC_KEY: "7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e", NODE_ENV: production, SMS_MODE: pilot-log, PILOT_PHONES: "0555123456" }
+        run: |
+          if node dist/main.js > refuse.log 2>&1; then exit 1; fi
+          grep -q PILOT_ACK refuse.log
       - name: Backup, encrypted backup, restore and verification work on real PostgreSQL
         env:
           DATABASE_URL: postgres://postgres:ci@localhost:5432/ci
