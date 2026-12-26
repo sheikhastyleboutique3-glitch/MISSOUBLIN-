@@ -18,6 +18,10 @@ services:
       # The web container forwards the client address; trust it only from Docker's private network.
       TRUST_PROXY: ${TRUST_PROXY:-uniquelocal}
       FILES_DIR: /data/files
+      # SMS: "none" until a real provider is set up. "pilot-log" is for a small pilot only (see docs/pilot.md).
+      SMS_MODE: ${SMS_MODE:-none}
+      PILOT_PHONES: ${PILOT_PHONES:-}
+      PILOT_ACK: ${PILOT_ACK:-}
     # Uploaded documents and pictures, stored encrypted with DATA_ENC_KEY. Back this volume up together with the database.
     volumes: [files:/data/files]
     # Reachable from this machine only; people use the web container below, which forwards /v1 here.
