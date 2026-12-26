@@ -10,6 +10,7 @@ import { UsersService } from './modules/identity/users.service';
 import { RolesService } from './modules/identity/roles.service';
 import { OrgService } from './modules/org/org.service';
 import { MfaService } from './modules/identity/mfa.service';
+import { PasswordResetService } from './modules/identity/password-reset.service';
 import { SettingsService } from './modules/settings/settings.service';
 import { Cipher } from './common/crypto';
 import { DEFAULT_RATES, RateConfig, RateLimitGuard } from './common/rate-limit';
@@ -100,7 +101,7 @@ export class AppModule {
         { provide: APP_GUARD, useClass: RateLimitGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
-        AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, SettingsService,
+        AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, PasswordResetService, SettingsService,
         NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, MerchantSettlementsService, DriverSettlementsService, SuppliersService, LegalContractsService, AssetsService, ComplianceService, PoliciesService, RisksService, InternalAuditService, ItTicketsService, ItChangesService, JobsService, PromotionsService, BiService, ManagementAssistantService, PurchasingService, ReceivingService, SupplierInvoicesService, ProcurementReportsService, JournalService, AccountingService, FinanceOutboxService, TreasuryService, RefundPayoutService, PayrollSetupService, PayrollRunsService, HrAccess, EmployeesService, ContractsService, AttendanceService, LeaveService, RecruitmentService, StockEngine, InventoryService, AdjustmentsService,
         OrderStatusService, DriversService, DispatchService, DeliveryService, TrackingService, FleetService,
         CustomersService, MerchantsService, CatalogService, CartService, OrdersService,

@@ -27,6 +27,7 @@ export function LoginPage() {
             <Field label={t('login.identifier')}><input value={identifier} onChange={e => setIdentifier(e.target.value)} autoComplete="username" required dir="ltr" /></Field>
             <Field label={t('login.password')}><input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" required dir="ltr" /></Field>
             <button className="btn btn-primary" disabled={busy}>{busy ? t('common.wait') : t('login.submit')}</button>
+            <p className="small muted">{t('pwr.staff_forgot')}</p>
           </form>
         ) : (
           <form onSubmit={submitCode}>

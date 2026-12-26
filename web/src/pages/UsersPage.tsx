@@ -13,7 +13,7 @@ export function UsersPage() {
   const { t } = useI18n(); const { can, profile } = useAuth();
   const [users, setUsers] = useState<User[] | null>(null); const [error, setError] = useState<unknown>(null);
   const [roles, setRoles] = useState<Role[]>([]); const [branches, setBranches] = useState<Branch[]>([]);
-  const [open, setOpen] = useState<{ id: string; mode: 'role' | 'status' } | null>(null); const [notice, setNotice] = useState<string | null>(null);
+  const [open, setOpen] = useState<{ id: string; mode: 'role' | 'status' | 'reset' } | null>(null); const [notice, setNotice] = useState<string | null>(null);
   const load = useCallback(async () => { try { setUsers(await api('GET', '/users?type=staff')); } catch (e) { setError(e); } }, []);
   useEffect(() => {
     load();
@@ -34,9 +34,11 @@ export function UsersPage() {
               <td>{t(`usr.st.${u.status}`)}</td>
               <td><div className="row">
                 {can('identity.roles.request') && <button className="btn btn-small" onClick={() => setOpen({ id: u.id, mode: 'role' })}>{t('usr.request_role')}</button>}
+                {can('identity.mfa.reset') && u.id !== profile?.id && u.status === 'active' && <button className="btn btn-small btn-ghost" onClick={() => setOpen({ id: u.id, mode: 'reset' })}>{t('pwr.issue')}</button>}
                 {can('identity.users.suspend') && u.id !== profile?.id && <button className="btn btn-small btn-ghost" onClick={() => setOpen({ id: u.id, mode: 'status' })}>{u.status === 'active' ? t('usr.suspend') : t('usr.reactivate')}</button>}
               </div>
               {open?.id === u.id && open.mode === 'role' && <RoleRequest user={u} roles={roles} branches={branches} onDone={() => { setOpen(null); setNotice(t('usr.role_requested')); }} onCancel={() => setOpen(null)} />}
+              {open?.id === u.id && open.mode === 'reset' && <ResetLink user={u} onCancel={() => setOpen(null)} />}
               {open?.id === u.id && open.mode === 'status' && <StatusChange user={u} onDone={async () => { setOpen(null); await load(); }} onCancel={() => setOpen(null)} />}
               </td>
             </tr>))}</tbody>
@@ -94,6 +96,20 @@ function StatusChange({ user, onDone, onCancel }: { user: User; onDone: () => Pr
       {next === 'suspended' && <p className="small">{t('usr.suspend_note')}</p>}
       <Field label={t('set.reason')}><input value={reason} onChange={e => setReason(e.target.value)} required minLength={3} maxLength={500} /></Field>
       <div className="row"><button className={next === 'suspended' ? 'btn btn-danger' : 'btn btn-primary'}>{next === 'suspended' ? t('usr.suspend') : t('usr.reactivate')}</button><button type="button" className="btn btn-ghost" onClick={onCancel}>{t('common.cancel')}</button></div>
+    </form>
+  );
+}
+
+/** Issues a single-use reset link (24 hours) to hand to the person directly. The link is shown once and never stored in readable form. */
+function ResetLink({ user, onCancel }: { user: User; onCancel: () => void }) {
+  const { t } = useI18n(); const [reason, setReason] = useState(''); const [error, setError] = useState<unknown>(null); const [link, setLink] = useState<string | null>(null);
+  const submit = async (e: FormEvent) => { e.preventDefault(); setError(null); try { const r = await api<any>('POST', `/users/${user.id}/password-reset-link`, { reason: reason.trim() }); setLink(`${window.location.origin}/reset#token=${r.token}`); } catch (x) { setError(x); } };
+  if (link) return <div className="subform" data-reset-link><Notice kind="warn">{t('pwr.link_once')}</Notice><input aria-label={t('pwr.the_link')} dir="ltr" readOnly value={link} onFocus={e => e.target.select()} /><button type="button" className="btn btn-ghost" onClick={onCancel}>{t('common.back')}</button></div>;
+  return (
+    <form className="subform" onSubmit={submit} aria-label={t('pwr.issue')}>
+      <ErrorBox error={error} /><p className="small">{t('pwr.issue_note')}</p>
+      <Field label={t('set.reason')}><input value={reason} onChange={e => setReason(e.target.value)} required minLength={5} maxLength={500} /></Field>
+      <div className="row"><button className="btn btn-primary">{t('pwr.issue')}</button><button type="button" className="btn btn-ghost" onClick={onCancel}>{t('common.cancel')}</button></div>
     </form>
   );
 }
