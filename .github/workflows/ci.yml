@@ -64,6 +64,9 @@ jobs:
           s="$(curl -fsS -D - -o shop.html http://127.0.0.1:8098/shop/orders/abc)"; grep -q 'shop.webmanifest' shop.html   # customer app deep links open shop.html
           echo "$s" | grep -qi "content-security-policy: default-src 'self'"; echo "$s" | grep -qi 'cache-control: no-store'
           curl -fsS http://127.0.0.1:8098/shop.webmanifest | grep -q '"scope": "/shop/"'
+          curl -fsS http://127.0.0.1:8098/merchant/orders | grep -q 'merchant.webmanifest'       # merchant app deep links
+          curl -fsS http://127.0.0.1:8098/merchant.webmanifest | grep -q '"scope": "/merchant/"'
+          curl -fsS http://127.0.0.1:8098/merchants | grep -q '<div id="root">' && ! curl -fsS http://127.0.0.1:8098/merchants | grep -q 'merchant.webmanifest'   # the back-office /merchants screen is not taken by the merchant app
           curl -fsS http://127.0.0.1:8098/v1/readyz | grep -q ready                          # API reached through the web container
           curl -fsS -X POST http://127.0.0.1:8098/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
           docker rm -f web-ci
