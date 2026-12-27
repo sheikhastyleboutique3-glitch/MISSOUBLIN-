@@ -28,7 +28,7 @@ describe('defaults', () => {
     const c = await job('contract_expiry_check'); expect(c).toMatchObject({ enabled: true, schedule_kind: 'daily', daily_at: '08:00' });
     expect(new Date(c.next_run_at).toISOString()).toBe('2030-01-15T07:00:00.000Z');          // 08:00 in Algiers
     const o = await job('finance_outbox_process'); expect(o).toMatchObject({ enabled: false, next_run_at: null });
-    const list = (await as(U.sched.tok).get(`${W}/jobs`)).body; expect(list.map((x: any) => x.key)).toEqual(['compliance_due_check', 'contract_expiry_check', 'finance_outbox_process', 'loyalty_award']);
+    const list = (await as(U.sched.tok).get(`${W}/jobs`)).body; expect(list.map((x: any) => x.key)).toEqual(['compliance_due_check', 'contract_expiry_check', 'finance_outbox_process', 'it_ticket_deadline_check', 'loyalty_award', 'policy_ack_reminder', 'vehicle_document_check']);
     expect(list.find((x: any) => x.key === 'finance_outbox_process').requiresPermission).toBe('accounting.post');
     expect((await as(U.none.tok).get(`${W}/jobs`)).status).toBe(403);
   });
@@ -44,7 +44,7 @@ describe('running', () => {
     await t.db.query(`insert into legal_contracts(company_id,contract_no,title,kind,counterparty,owner_id,start_date,end_date,status,created_by) values ($1,'CT-T1','Lease','lease','Landlord',$2,current_date - 100,current_date + 5,'active',$2)`, [cid(), U.owner.id]);
     await t.db.query(`update scheduled_jobs set next_run_at=$2 where company_id=$1 and key in ('contract_expiry_check','compliance_due_check')`, [cid(), new Date('2030-01-15T07:00:00Z')]);
     const at = new Date('2030-01-15T07:30:00Z');
-    const r = await jobs.runDue(at); expect(r.map(x => x.key).sort()).toEqual(['compliance_due_check', 'contract_expiry_check', 'loyalty_award']); expect(r.every(x => x.status === 'ok')).toBe(true);
+    const r = await jobs.runDue(at); expect(r.map(x => x.key).sort()).toEqual(['compliance_due_check', 'contract_expiry_check', 'it_ticket_deadline_check', 'loyalty_award', 'vehicle_document_check']); expect(r.every(x => x.status === 'ok')).toBe(true);
     expect((await runs('contract_expiry_check'))[0]).toMatchObject({ status: 'ok', trigger: 'schedule' }); expect((await runs('contract_expiry_check'))[0].result).toEqual({ notified: 1 });
     expect((await t.db.query(`select 1 from notifications where user_id=$1 and kind='contract_expiring'`, [U.owner.id])).rowCount).toBe(1);
     expect(new Date((await job('contract_expiry_check')).next_run_at).toISOString()).toBe('2030-01-16T07:00:00.000Z');
@@ -75,6 +75,7 @@ describe('running', () => {
     expect((await note()).rowCount).toBe(1);
     const later = new Date(at.getTime() + 6 * 60000); await jobs.runDue(later);
     expect((await job('test_failing')).consecutive_failures).toBe(2); expect((await note()).rowCount).toBe(1);   // not again
+    expect(new Date((await job('test_failing')).next_run_at).getTime()).toBe(later.getTime() + 5 * 60000);   // the retry (10 min) would be later than the normal 5-minute run, so the normal run wins
     expect((await t.db.query(`select 1 from notifications where user_id=$1 and kind='job_failed'`, [U.none.id])).rowCount).toBe(0);
     await t.db.query(`update scheduled_jobs set enabled=false where company_id=$1 and key in ('test_failing','test_counter')`, [cid()]);
   });
@@ -111,5 +112,24 @@ describe('management', () => {
     expect((await as(U.sched.tok).post(`${W}/jobs/compliance_due_check/run`)).body.code).toBe('job_running');
     const history = (await as(U.sched.tok).get(`${W}/runs?job=compliance_due_check`)).body; expect(history.length).toBeGreaterThanOrEqual(2);
     expect((await as(U.none.tok).get(`${W}/runs`)).status).toBe(403);
+  });
+});
+
+describe('retries with back-off', () => {
+  it('a failed daily job is tried again after 5, 10, 20 ... minutes (at most 6 hours), not only the next day; success returns to the schedule', async () => {
+    const { retryDelayMs } = await import('../src/modules/workflow/jobs.service');
+    expect([1, 2, 3, 4].map(retryDelayMs)).toEqual([5, 10, 20, 40].map(m => m * 60000)); expect(retryDelayMs(20)).toBe(6 * 3600000);
+    let fail = true;
+    jobs.register({ key: 'test_daily_flaky', title: 'Flaky', description: 'test', defaultEnabled: true, schedule: { kind: 'daily', at: '08:00' }, run: async () => { if (fail) throw new Error('down'); return { ok: true }; } });
+    await jobs.ensureJobs(cid(), NOW);
+    const at = new Date('2031-05-01T07:00:00Z');   // 08:00 in Algiers
+    await t.db.query(`update scheduled_jobs set next_run_at=$2, locked_until=null where company_id=$1 and key='test_daily_flaky'`, [cid(), at]);
+    await jobs.runDue(at); expect(new Date((await job('test_daily_flaky')).next_run_at).toISOString()).toBe('2031-05-01T07:05:00.000Z');
+    await jobs.runDue(new Date('2031-05-01T07:05:00Z')); expect(new Date((await job('test_daily_flaky')).next_run_at).toISOString()).toBe('2031-05-01T07:15:00.000Z');
+    fail = false;
+    await jobs.runDue(new Date('2031-05-01T07:15:00Z'));
+    expect(await job('test_daily_flaky')).toMatchObject({ last_status: 'ok', consecutive_failures: 0 });
+    expect(new Date((await job('test_daily_flaky')).next_run_at).toISOString()).toBe('2031-05-02T07:00:00.000Z');
+    await t.db.query(`update scheduled_jobs set enabled=false where company_id=$1 and key='test_daily_flaky'`, [cid()]);
   });
 });

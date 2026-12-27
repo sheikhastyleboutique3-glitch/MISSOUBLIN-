@@ -465,5 +465,10 @@
   "error.file_type_not_allowed": "لا تُقبل إلا صور JPEG أو PNG أو WebP ومستندات PDF (صور فقط للمنتجات).",
   "error.file_label_required": "اذكر ما هو هذا الملف (حرفان على الأقل).",
   "error.file_not_found": "الملف غير موجود.",
-  "error.file_already_retired": "هذا الملف مسحوب مسبقًا."
+  "error.file_already_retired": "هذا الملف مسحوب مسبقًا.",
+  "notify.vehicle_document_expiring": "المركبة {plate}: وثيقة «{kind}» تنتهي بتاريخ {date}.",
+  "notify.vehicle_document_expired": "المركبة {plate}: انتهت وثيقة «{kind}» بتاريخ {date}.",
+  "notify.policy_ack_reminder": "يرجى قراءة السياسة {policyNo} «{title}» (الإصدار {version}) وتأكيد الاطلاع عليها.",
+  "notify.it_ticket_due_soon": "تذكرة تقنية المعلومات {ticketNo} «{title}» تقترب من موعدها.",
+  "notify.it_ticket_overdue": "تذكرة تقنية المعلومات {ticketNo} «{title}» تجاوزت موعدها."
 }

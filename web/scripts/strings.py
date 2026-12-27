@@ -1441,6 +1441,17 @@ S.update({
 'mer.docs_intro': ('Send your trade register and tax documents. Our team checks them before approving your shop.', 'Envoyez registre du commerce et documents fiscaux. Notre équipe les vérifie avant d\'approuver la boutique.', 'أرسل السجل التجاري والوثائق الجبائية. يراجعها فريقنا قبل الموافقة على متجرك.', 'ابعث السجل التجاري والوثائق الجبائية. الفرقة تراجعهم قبل ما توافق.'),
 })
 
+S.update({
+'set.fleet.document_alert_days': ('Warn about vehicle papers expiring within (days)', 'Alerter des documents de véhicule expirant sous (jours)', 'التنبيه بوثائق المركبات المنتهية خلال (يوم)', 'نبّه على وثائق الطوموبيلات لي يسالو في (يوم)'),
+'set.governance.ack_reminder_days': ('Remind unacknowledged policies every (days)', 'Rappeler les politiques non confirmées tous les (jours)', 'التذكير بالسياسات غير المؤكدة كل (يوم)', 'فكّر بالسياسات لي ما تأكداتش كل (يوم)'),
+'set.it.due_reminder_hours': ('Warn about IT tickets due within (hours)', 'Alerter des tickets informatiques dus sous (heures)', 'التنبيه بتذاكر تقنية المعلومات المستحقة خلال (ساعة)', 'نبّه على التيكيات لي قرب وقتها في (ساعة)'),
+})
+
+S.update({
+'alert.sound_on': ('Sound on for new arrivals', 'Son activé pour les nouveautés', 'الصوت مفعّل عند وصول جديد', 'الصوت خدّام كي يجي جديد'),
+'alert.sound_off': ('Sound off', 'Son coupé', 'الصوت متوقف', 'الصوت مطفي'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:

@@ -450,13 +450,13 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 | Check | Runs |
 |---|---|
-| 454 API tests in 29 files: unit, API and multi-step business chains | Every change, on PGlite |
+| 459 API tests in 30 files: unit, API and multi-step business chains | Every change, on PGlite |
 | Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal, pilot seed, pilot SMS refusal in production | Every change, real PostgreSQL 16 |
 | Docker image: build, health check, login, non-root user | Every change |
 | Whole stack with `docker compose --profile https`: HTTPS, HSTS, HTTP to HTTPS, app pages, rate limit not escapable with a forged address | Every change (certificate from Caddy's local authority, not a public one) |
-| Back office and the three apps: 153 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
+| Back office and the three apps: 156 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
 | Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
 | Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
 

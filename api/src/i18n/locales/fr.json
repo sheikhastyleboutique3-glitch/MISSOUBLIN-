@@ -465,5 +465,10 @@
   "error.file_type_not_allowed": "Seules les photos JPEG, PNG ou WebP et les PDF sont acceptés (photos uniquement pour les produits).",
   "error.file_label_required": "Indiquez ce qu'est ce fichier (2 caractères minimum).",
   "error.file_not_found": "Fichier introuvable.",
-  "error.file_already_retired": "Ce fichier est déjà retiré."
+  "error.file_already_retired": "Ce fichier est déjà retiré.",
+  "notify.vehicle_document_expiring": "Véhicule {plate} : le document « {kind} » expire le {date}.",
+  "notify.vehicle_document_expired": "Véhicule {plate} : le document « {kind} » a expiré le {date}.",
+  "notify.policy_ack_reminder": "Merci de lire et de confirmer la politique {policyNo} « {title} » (version {version}).",
+  "notify.it_ticket_due_soon": "Le ticket informatique {ticketNo} « {title} » arrive bientôt à échéance.",
+  "notify.it_ticket_overdue": "Le ticket informatique {ticketNo} « {title} » a dépassé son échéance."
 }

@@ -44,6 +44,9 @@ export const SETTING_DEFS: Record<string, Def> = {
   // Contract expiry warning window (placeholder, management decides).
   'contracts.expiry_alert_days': { default: 30, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 365 },
   // Compliance reminder window (placeholder, management decides).
+  'fleet.document_alert_days': { default: 30, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 365 },
+  'governance.ack_reminder_days': { default: 7, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 90 },
+  'it.due_reminder_hours': { default: 4, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 168 },
   'compliance.alert_days': { default: 14, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 365 },
   // Score at or above which a risk is listed as high (likelihood x impact, 1-25). Placeholder: management decides.
   'risk.high_score': { default: 15, validate: v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 25 },

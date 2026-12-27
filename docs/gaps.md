@@ -43,13 +43,13 @@ Priority levels:
 | 18 | ~~Access tokens after sign-out~~ **Done** | Each access token belongs to a sign-in. Signing out, reuse of an old refresh token, a password change, a reset or a suspension ends that sign-in, and its access tokens are refused at once instead of up to 15 minutes later. Costs one indexed lookup per request. Tested. |
 | 19 | **Long lists are capped, not paged** | Most admin lists return the newest 200 to 500 rows with no "next page". Large companies will need paging. |
 | 20 | **API documentation (OpenAPI/Swagger)** | `docs/architecture.md` plans it, but it is not built. Front-end developers will need it for #1. |
-| 21 | **More scheduled jobs** | Already scheduled: contract and obligation reminders, loyalty, and accounting posting. Not yet: vehicle-document expiry, policy acknowledgment reminders, IT ticket deadline reminders, and expired-voucher cleanup. There are also no retries with back-off. |
+| 21 | ~~More scheduled jobs~~ **Done** | Scheduled now: contract and obligation reminders, loyalty, accounting posting, **vehicle paper expiry** (fleet managers, once when close and once when expired), **policy acknowledgment reminders** (each person at most once per period, again for a new version), **IT ticket deadlines** (assignee, or every IT agent if unassigned; paused tickets skipped). A failed job is **retried with back-off** (5, 10, 20 … minutes, at most 6 hours). The windows are settings marked as proposals (30 days, 7 days, 4 hours). Expired loyalty vouchers need no clean-up: they cannot be used after their end date. Tested. |
 | 22 | ~~Coupon use on cancelled orders~~ **Done** | When an order is cancelled or refused, its coupon or loyalty voucher is given back: it counts again neither towards the coupon's total uses nor the customer's limit. The redemption record stays (permanent) with a permanent release record next to it; reports and the dashboard leave released uses out. Tested. |
 | 23 | **Performance and load tests** | No load test has been run. Database pool size and timeouts use library defaults. |
 | 24 | ~~HTTP security headers on the API~~ **Done** | The API itself now sends no-sniff, no-framing, no-referrer, a deny-all content policy, `Cache-Control: no-store` and no `X-Powered-By`, on every answer including errors (files keep their own stricter headers). Still keep port 3000 private: Docker Compose binds it to this machine only. Tested. |
 | 25 | **Session storage in the browser** | The back office keeps the refresh token in the tab's sessionStorage (lost when the tab closes). The customer app keeps its own token in localStorage so an installed app stays signed in; this is easier to steal if a script were ever injected (the strict content policy blocks other sites' scripts). A cookie that scripts cannot read (httpOnly) would be safer for both, but it needs an API change. |
 | 26 | **HTTPS on a public domain not yet tried** | The bundled proxy (`docker compose --profile https`, Caddy) is tested in CI with its own local certificate: HTTPS, HSTS, HTTP to HTTPS, and nginx takes the client address from Caddy only, so rate limits see each client and a forged `X-Forwarded-For` does not help. A real Let's Encrypt certificate on your domain has not been obtained yet. With a different proxy, `REAL_IP_FROM` must be set by hand. Phones need HTTPS to install the apps. |
-| 28 | **Customer, merchant and driver apps: offline use, push notifications, maps and live chat** | Android APKs and iOS apps now exist (`mobile/`, `docs/mobile.md`): they open the same web apps full screen, built by GitHub Actions; not yet tried on a real phone, no signed iOS build (needs an Apple account), no Google Play bundle (AAB) yet. The merchant and driver apps refresh every 30 seconds and make no sound for a new order or delivery. The driver app shows addresses as text, without a map or directions. The customer app is an installable web app without offline pages or push notifications (orders and replies are seen when the app is opened). Live chat exists in the API but has no screen yet. The app downloads all four languages at once (about 180 KB compressed); splitting by language would make the first visit lighter. |
+| 28 | **Customer, merchant and driver apps: offline use, push notifications, maps and live chat** | Android APKs and iOS apps now exist (`mobile/`, `docs/mobile.md`): they open the same web apps full screen, built by GitHub Actions; not yet tried on a real phone, no signed iOS build (needs an Apple account), no Google Play bundle (AAB) yet. The merchant and driver apps refresh every 30 seconds and now ring and vibrate for a new order or a new job (can be switched off; the browser allows sound only after the first touch). The driver app shows addresses as text, without a map or directions. The customer app is an installable web app without offline pages or push notifications (orders and replies are seen when the app is opened). Live chat exists in the API but has no screen yet. The app downloads all four languages at once (about 180 KB compressed); splitting by language would make the first visit lighter. |
 | 27 | **Dashboard definitions in four languages** | Metric names are translated in the interface, but the "how it is computed" text comes from the API in English. |
 
 ## P2: improvements and later features
@@ -65,15 +65,11 @@ Priority levels:
   - Audit: audit universe and annual audit plan.
   - Policies: acknowledgment targeting by department.
 - **Contact centre:** call recording. This needs a legal review of notice and consent first.
-- **Repository hygiene:**
-  - no `LICENSE` file (no licence has been chosen);
-  - no `SECURITY.md` or `CONTRIBUTING.md`;
-  - no automated dependency update or vulnerability scanning;
-  - CI uses actions that run on a Node.js version GitHub is retiring.
+- **Repository hygiene:** no `LICENSE` file (the owner must choose a licence). Done: `SECURITY.md`, `CONTRIBUTING.md`, weekly dependency proposals (Dependabot), `npm audit` in CI (high and critical block), current versions of the checkout and Node actions.
 - **Brand:**
   - The slogan «توصيل بالأمانة» is still marked "to be confirmed" in `AGENTS.md`.
   - The official logo files are not in the repository. The README banner is a placeholder built from the brand colours.
-- **Docs drift:** `docs/architecture.md` still describes components that were planned but not used: React/Expo apps, pgvector, a BullMQ queue and an AI gateway. Recurring work runs in the built-in scheduler instead of a queue. Update the document when the front-end stack is chosen.
+- ~~Docs drift~~ Done: `docs/architecture.md` now says what was actually built.
 
 ---
 

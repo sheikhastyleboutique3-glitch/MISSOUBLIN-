@@ -8,6 +8,7 @@ import { ForgotPassword } from '../components/PasswordReset';
 import { PartyAuthProvider, useParty } from '../shop/shopAuth';
 import { HelpScreen, useMoney, useWhen } from '../shop/ShopApp';
 import { Files } from '../components/Files';
+import { SoundSwitch, useArrivalAlert } from '../components/ArrivalAlert';
 
 const ASG_ST = ['assigned', 'accepted', 'picked_up', 'delivered', 'failed', 'cancelled', 'declined'];
 const PARTY_ST = ['pending', 'approved', 'suspended', 'rejected'];
@@ -117,11 +118,12 @@ function WorkScreen() {
     try { const [m, j, c] = await Promise.all([api('GET', '/driver/me'), api<any[]>('GET', '/driver/assignments'), api('GET', '/driver/cash')]); setMe(m); setJobs(j); setCash(c); setErr(null); } catch (x) { setErr(x); }
   }, []);
   useEffect(() => { load(); const h = setInterval(load, POLL_MS); return () => clearInterval(h); }, [load]);
+  const alert = useArrivalAlert(jobs ? jobs.filter(a => a.status === 'assigned').map(a => a.id) : null, 'msb.driver.sound');
   if (!me) return err ? <ErrorBox error={err} /> : <Loading />;
   return <div><ErrorBox error={err} />{msg && <Notice kind="ok">{msg}</Notice>}
     <Availability me={me} onChange={load} />
     {cash && Number(cash.unsettled) > 0 && <Notice kind="warn">{t('drv2.cash_held', { amount: money(cash.unsettled), n: cash.deliveries })}</Notice>}
-    <h2>{t('drv2.jobs')}</h2><p className="small muted">{t('mer.refresh_hint')}</p>
+    <h2>{t('drv2.jobs')}</h2><p className="small muted">{t('mer.refresh_hint')} <SoundSwitch on={alert.on} toggle={alert.toggle} /></p>
     {!jobs ? <Loading /> : jobs.length === 0 ? <Notice>{t('drv2.no_jobs')}</Notice> : <ul className="cards">{jobs.map(a => <JobCard key={a.id} a={a} onDone={async m => { setMsg(m ?? null); await load(); }} />)}</ul>}
   </div>;
 }
