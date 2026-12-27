@@ -14,7 +14,7 @@ services:
     environment:
       DATABASE_URL: postgres://missoublin:${DB_PASSWORD}@db:5432/missoublin
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ chars) in .env}
-      DATA_ENC_KEY: ${DATA_ENC_KEY:?set DATA_ENC_KEY (32+ chars, keep it safe: losing it makes MFA secrets unreadable) in .env}
+      DATA_ENC_KEY: "${DATA_ENC_KEY:?set DATA_ENC_KEY (32+ chars, keep it safe - losing it makes encrypted fields unreadable) in .env}"
       # The web container forwards the client address; trust it only from Docker's private network.
       TRUST_PROXY: ${TRUST_PROXY:-uniquelocal}
       FILES_DIR: /data/files
