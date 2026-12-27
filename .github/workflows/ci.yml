@@ -59,7 +59,8 @@ jobs:
           # the web container: built pages, security headers, and /v1 forwarded to the API on the same origin
           docker build -q -t missoublin-web:ci ../web
           docker run -d --name web-ci --network host -e NGINX_PORT=8098 -e API_UPSTREAM=127.0.0.1:3998 missoublin-web:ci
-          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:8098/ && break; sleep 1; done
+          ok=0; for i in $(seq 1 30); do if curl -fsS -o /dev/null http://127.0.0.1:8098/; then ok=1; break; fi; sleep 1; done
+          if [ "$ok" != 1 ]; then docker logs web-ci; exit 1; fi
           h="$(curl -fsS -D - -o page.html http://127.0.0.1:8098/)"; echo "$h"
           grep -q '<div id="root">' page.html
           echo "$h" | grep -qi "content-security-policy: default-src 'self'"; echo "$h" | grep -qi 'x-frame-options: DENY'; echo "$h" | grep -qi 'cache-control: no-store'
