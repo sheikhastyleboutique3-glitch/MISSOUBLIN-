@@ -11,7 +11,7 @@ This guide is for the person who runs MISSOUBLIN on a server. Commands are given
 | Item | Notes |
 |---|---|
 | A Linux server with Docker and Docker Compose | 2 vCPU and 4 GB RAM is a reasonable start for a pilot. This has not been load-tested (see `docs/gaps.md`). |
-| A domain name and HTTPS | Put a reverse proxy in front, such as Caddy, Nginx or Traefik. Set `TRUST_PROXY=true` only behind a proxy you control, because the API then trusts `X-Forwarded-For` for rate limiting. |
+| A domain name and HTTPS | The simplest way is the bundled proxy: set `DOMAIN` (and `WEB_PORT=127.0.0.1:8080`) in `.env` and start with `docker compose --profile https up -d --build`. Caddy obtains and renews the certificate itself; the domain's DNS must point to the server and ports 80 and 443 must be open. Phones install the apps, and the driver app reads the position, only over HTTPS. **Your own proxy instead** (Nginx, Traefik…): point it at port 8080 and set `REAL_IP_FROM` on the `web` service to the proxy's address, so nginx takes the client address from that proxy only; without it every client looks like the proxy and shares one rate limit. |
 | Somewhere **off the server** to keep backups | A second machine, object storage or an external disk. A backup kept on the same disk is lost with the disk. |
 | `openssl` | Used to generate secrets and to encrypt backups. |
 
@@ -36,18 +36,23 @@ Remove the empty lines that came from the example. The server **refuses to start
 | `TRUST_PROXY` | Set to `true` behind your reverse proxy. | Not a secret. |
 | `SCHEDULER` | Set to `off` to stop recurring jobs on an instance, for example a second server. | Not a secret. |
 | `PORT` | Port the API listens on. The default is `3000`. | Not a secret. |
+| `DOMAIN` | Your domain, for the bundled HTTPS proxy (`--profile https`). | Not a secret. |
+| `WEB_PORT` | Where the plain-HTTP site is published. Default `8080` (every address); with HTTPS use `127.0.0.1:8080`. | Not a secret. |
+| `EDGE_NET` | First three parts of the small private network between the proxy and the web container. Default `172.31.250`; change it only if Docker says the range overlaps. | Not a secret. |
+| `SMS_MODE`, `PILOT_PHONES`, `PILOT_ACK` | Pilot only, see `docs/pilot.md`. Leave unset in normal use. | The server log then holds phone numbers and codes: protect it. |
 
 ## 3. First installation
 
 ```bash
-docker compose up -d --build                 # database + API; migrations run automatically at start
+docker compose --profile https up -d --build # database, API, web pages and HTTPS proxy; migrations run automatically at start
+                                             # (no domain yet? use: docker compose up -d --build, site on http://<server>:8080)
 docker compose run --rm \
   -e OWNER_EMAIL=you@yourcompany.dz -e OWNER_PASSWORD='a-long-password-12+' \
   -e COMPANY_NAME='MISSOUBLIN' api node dist/db/bootstrap-cli.js   # once: creates the company, default roles and the first CEO account
 curl -fsS http://localhost:3000/v1/readyz    # {"status":"ready"} when the API can reach the database
 ```
 
-The **staff back office** is served by the `web` container on port **8080**: open `http://<server>:8080`. It forwards `/v1` to the API, so the browser and the API share one address. The API port 3000 is bound to the server itself only. Put your HTTPS proxy in front of port 8080, then read gap #26 in `docs/gaps.md`.
+The site is at `https://<DOMAIN>/`: the back office at `/`, and the customer, merchant and driver apps at `/shop/`, `/merchant/` and `/driver/`. The `web` container serves the pages and forwards `/v1` to the API, so the browser and the API share one address. The API port 3000 is bound to the server itself only. Without the `https` profile the site is at `http://<server>:8080`.
 
 - `GET /v1/healthz` means the process is alive. `GET /v1/readyz` means it can serve requests, because the database answers. Point your proxy or orchestrator at `/v1/readyz`. The container's own `HEALTHCHECK` already uses it.
 - The bootstrap step works only once. It refuses to run a second time.

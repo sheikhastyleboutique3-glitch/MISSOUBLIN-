@@ -1,0 +1,9 @@
+# HTTPS in front of the web container (docker compose --profile https).
+# Caddy gets and renews the certificate for $DOMAIN by itself (Let's Encrypt); ports 80 and 443 must reach this server,
+# and the domain's DNS must point to it. For DOMAIN=localhost it uses its own local certificate (tests only).
+# Caddy replaces any X-Forwarded-For sent by the client with the real address, and nginx trusts that header from Caddy only.
+{$DOMAIN} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:8080
+}
