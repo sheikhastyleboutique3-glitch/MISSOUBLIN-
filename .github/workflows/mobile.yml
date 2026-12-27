@@ -50,7 +50,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: android-apks, path: out/*.apk }
   ios:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Generate the Xcode project and build the three apps for the simulator (no Apple account needed)
