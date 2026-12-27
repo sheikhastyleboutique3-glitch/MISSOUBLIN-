@@ -50,6 +50,8 @@ describe('authentication', () => {
     expect(replay.status).toBe(401);
     const afterReplay = await request(t.app.getHttpServer()).post('/v1/auth/refresh').send({ refreshToken: rot.body.refreshToken });
     expect(afterReplay.status).toBe(401);
+    expect((await api(ceoToken).get('/v1/me')).status).toBe(401);   // every sign-in of that person ends, access tokens included
+    ceoToken = await tokenOf('ceo@test.dz');
   });
   it('rejects JWT_SECRET that is too short', () => {
     expect(() => new AuthService(t.db, 'short', null as any)).toThrow();

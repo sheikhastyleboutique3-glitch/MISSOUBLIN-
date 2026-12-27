@@ -13,7 +13,7 @@ const as = (tok: string) => ({
 const login = async (e: string) => (await http().post('/v1/auth/login').send({ identifier: e, password: PW })).body.accessToken as string;
 const F = '/v1/admin/finance', P = '/v1/admin/procurement', today = () => new Date().toISOString().slice(0, 10);
 const A: Record<string, string> = {};
-let ceo: string, fm: string, acc: string, req: string, head: string, officer: string, pmgr: string, recv: string, ap: string, combo: string, buyerRecv: string, reqBuyer: string;
+let payer: string, ceo: string, fm: string, acc: string, req: string, head: string, officer: string, pmgr: string, recv: string, ap: string, combo: string, buyerRecv: string, reqBuyer: string;
 let bankAcct: string, warehouse: string, item: string, supplier: string, seq = 0;
 const decide = (tok: string, id: string, decision = 'approved') => as(tok).post(`/v1/approvals/${id}/decision`, { decision, comment: 'ok' });
 const bal = async (code: string) => Number((await t.db.query(`select coalesce(sum(l.debit-l.credit),0) as b from journal_lines l join journal_entries e on e.id=l.entry_id where e.status='posted' and l.account_id=$1`, [A[code]])).rows[0].b);
@@ -41,7 +41,8 @@ beforeAll(async () => {
   const users: [string, string][] = [['fm', 'finance_manager'], ['acc', 'accountant'], ['req', 'department_requester'], ['head', 'department_head'], ['officer', 'procurement_officer'], ['pmgr', 'procurement_manager'], ['recv', 'warehouse_receiver'], ['ap', 'ap_clerk']];
   for (const [u, r] of users) await seedUser(t.db, t.boot, `${u}@test.dz`, r);
   const multi = async (email: string, roles: string[]) => { const id = await seedUser(t.db, t.boot, email); for (const r of roles) await t.db.query('insert into user_roles(user_id, role_id, scope_type) values ($1,$2,$3)', [id, t.boot.roleIds[r], 'company']); return login(email); };
-  combo = await multi('combo@test.dz', ['ap_clerk', 'finance_manager']);           // can record AND approve/pay: used to prove separation of duties
+  combo = await multi('combo@test.dz', ['ap_clerk', 'finance_manager']);
+  payer = await multi('payer@test.dz', ['finance_manager']);                       // a second finance manager who approved nothing           // can record AND approve/pay: used to prove separation of duties
   buyerRecv = await multi('buyerrecv@test.dz', ['procurement_officer', 'warehouse_receiver']); // can order AND receive
   reqBuyer = await multi('reqbuyer@test.dz', ['department_requester', 'procurement_officer']); // can request AND order
   [fm, acc, req, head, officer, pmgr, recv, ap] = await Promise.all(['fm', 'acc', 'req', 'head', 'officer', 'pmgr', 'recv', 'ap'].map(u => login(`${u}@test.dz`)));
@@ -180,10 +181,11 @@ describe('Scenario C: request -> order -> receipt -> invoice -> approval -> paym
     const pay = (tok: string) => as(tok).post(`${P}/invoices/${inv1}/pay`, { method: 'bank', sourceAccountId: A.B10, reference: 'TRF-1' });
     expect((await pay(ap)).status).toBe(403);
     expect((await pay(combo)).body.code).toBe('separation_of_duties');
-    expect((await as(fm).post(`${P}/invoices/${inv1}/pay`, { method: 'bank', sourceAccountId: A.I14, reference: 'TRF-X' })).body.code).toBe('wrong_payment_source');
-    const ok = await pay(fm); expect(ok.body.status).toBe('paid');
+    expect((await pay(fm)).body.code).toBe('separation_of_duties');                                 // fm approved this invoice
+    expect((await as(payer).post(`${P}/invoices/${inv1}/pay`, { method: 'bank', sourceAccountId: A.I14, reference: 'TRF-X' })).body.code).toBe('wrong_payment_source');
+    const ok = await pay(payer); expect(ok.body.status).toBe('paid');
     expect(await bal('B10')).toBe(50000 - 924); expect(await bal('L22')).toBe(0);
-    expect((await pay(fm)).body.code).toBe('invoice_not_approved');
+    expect((await pay(payer)).body.code).toBe('invoice_not_approved');
     expect((await t.db.query('select amount::text as a from supplier_payments where invoice_id=$1', [inv1])).rows[0].a).toBe('924.00');
     await expect(t.db.query('delete from supplier_payments where invoice_id=$1', [inv1])).rejects.toThrow();
   });

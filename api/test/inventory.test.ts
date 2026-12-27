@@ -156,6 +156,7 @@ describe('adjustments need approval', () => {
     const r = await req(mgrA, { kind: 'damage', qtyDelta: -5, lotId: lot }); // 5 x 2000 = 10,000 DZD
     expect(r.status).toBe(201); expect(await qtyOf(whA, flour)).toBe(100);
     expect(r.body.amount).toBe('10000.00');
+    expect(r.body.branch_id).toBe(branchA);                           // decided by an approver who covers the Alger warehouse
     expect((await approve(mgrA, r.body.id)).status).toBe(403);       // requester lacks the approval permission
     expect(await qtyOf(whA, flour)).toBe(100);
     expect((await approve(controller, r.body.id)).body.status).toBe('approved');

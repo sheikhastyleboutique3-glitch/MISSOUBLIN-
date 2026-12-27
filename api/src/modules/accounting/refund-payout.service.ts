@@ -1,4 +1,5 @@
-import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { approvalParticipants } from '../approvals/approvals.service';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB } from '../../db/db';
 import { fromCents, toCents } from '../../common/money';
 import { localDate } from '../../common/zoned';
@@ -30,6 +31,8 @@ export class RefundPayoutService {
       if (!r) throw new NotFoundException({ code: 'refund_not_found' });
       if (r.status !== 'approved') throw new ConflictException({ code: 'refund_not_approved' });
       if ((await q.query('select 1 from refund_payouts where refund_request_id=$1', [refundId])).rowCount) throw new ConflictException({ code: 'refund_already_paid' });
+      // Whoever asked for or approved the refund does not also pay it out.
+      if ((await approvalParticipants(q, u.companyId, ['refund'], 'refundId', refundId)).includes(u.id)) throw new ForbiddenException({ code: 'separation_of_duties' });
       const sessionId = await this.treasury.resolvePaymentSource(q, u.companyId, d.sourceAccountId, d.method, toCents(r.amount));
       const cents = toCents(r.amount);
       const debit = d.borneBy === 'merchant' ? await this.journal.mapped(q, u.companyId, 'merchant_payable') : await this.journal.mapped(q, u.companyId, 'refund_expense');

@@ -185,6 +185,14 @@ describe('refund payouts', () => {
     expect((await pay({ borneBy: 'merchant', method: 'cash', sourceAccountId: A.T10 })).body.code).toBe('no_open_session');
     const s = await as(cashier).post(`${F}/registers/${regId}/sessions`); expect(s.status).toBe(201);
     expect((await as(cashier).post(`/v1/admin/finance/refunds/${refund}/pay`, { borneBy: 'merchant', method: 'cash', sourceAccountId: A.T10 })).status).toBe(403);
+    // whoever asked for or approved the refund cannot pay it, even once given the payout right
+    const fmRole = (await t.db.query(`select id from roles where code='finance_manager'`)).rows[0].id;
+    const ids = (await t.db.query(`select r.requested_by as a, s.decided_by as b from approval_requests r join approval_steps s on s.request_id=r.id where r.type='refund' and r.payload->>'refundId'=$1`, [refund])).rows[0];
+    for (const [uid, tok] of [[ids.a, agent], [ids.b, sup]]) {
+      await t.db.query(`insert into user_roles(user_id, role_id, scope_type) values ($1,$2,'company')`, [uid, fmRole]);
+      expect((await as(tok).post(`${F}/refunds/${refund}/pay`, { borneBy: 'merchant', method: 'cash', sourceAccountId: A.T10 })).body.code).toBe('separation_of_duties');
+      await t.db.query(`delete from user_roles where user_id=$1 and role_id=$2`, [uid, fmRole]);
+    }
     const ok = await pay({ borneBy: 'merchant', method: 'cash', sourceAccountId: A.T10 }); expect(ok.body.amount).toBe('500.00');
     const e = (await as(acc1).get(`${F}/entries`)).body.find((x: any) => x.source_type === 'refund_payout');
     expect((await as(acc1).get(`${F}/entries/${e.id}`)).body.lines.map((l: any) => [l.code, l.debit, l.credit, l.party_type])).toEqual([['T20', '500.00', '0.00', 'merchant'], ['T10', '0.00', '500.00', null]]);

@@ -3,7 +3,7 @@ import { Db, DB, Queryable } from '../../db/db';
 import { fromCents, toCents } from '../../common/money';
 import { fromMilli, toMilli } from '../../common/qty';
 import { localDate } from '../../common/zoned';
-import { ApprovalsService } from '../approvals/approvals.service';
+import { approvalParticipants, ApprovalsService } from '../approvals/approvals.service';
 import { AuditService } from '../audit/audit.service';
 import { JournalService, LineIn } from '../accounting/journal.service';
 import { TreasuryService } from '../accounting/treasury.service';
@@ -189,6 +189,8 @@ export class SupplierInvoicesService implements OnModuleInit {
       const i = await this.lock(q, u, id);
       if (i.status !== 'approved') throw new ConflictException({ code: 'invoice_not_approved' });
       if (i.recorded_by === u.id) throw new ForbiddenException({ code: 'separation_of_duties' });
+      // Nor does whoever approved the invoice or its price/quantity exception.
+      if ((await approvalParticipants(q, u.companyId, [SUPPLIER_INVOICE, INVOICE_EXCEPTION], 'invoiceId', id)).includes(u.id)) throw new ForbiddenException({ code: 'separation_of_duties' });
       const cents = toCents(i.total);
       const session = await this.treasury.resolvePaymentSource(q, u.companyId, d.sourceAccountId, d.method, cents);
       const tz = await this.settings.getValue<string>(q, u.companyId, 'company.timezone');

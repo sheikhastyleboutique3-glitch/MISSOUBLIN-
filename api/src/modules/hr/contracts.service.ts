@@ -53,7 +53,7 @@ export class ContractsService implements OnModuleInit {
       if (!c || c.company_id !== u.companyId) throw new NotFoundException({ code: 'contract_not_found' });
       const e = await this.access.load(q, u.companyId, c.employee_id); await this.access.assert(q, u, 'hr.contracts.manage', e);
       if (c.status !== 'draft') throw new ConflictException({ code: 'contract_not_draft' });
-      const req = await this.approvals.request(q, u, CONTRACT, { contractId, employeeId: c.employee_id }, { amount: Number(c.base_salary), reason: `Contract ${c.type} starting ${String(c.start_date).slice(0, 10)}` });
+      const req = await this.approvals.request(q, u, CONTRACT, { contractId, employeeId: c.employee_id }, { amount: Number(c.base_salary), reason: `Contract ${c.type} starting ${String(c.start_date).slice(0, 10)}`, branchId: e.branch_id });
       await q.query(`update employment_contracts set status='pending_approval', approval_id=$2 where id=$1`, [contractId, req.id]);
       return { contractId, approvalId: req.id };
     });

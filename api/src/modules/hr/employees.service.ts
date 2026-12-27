@@ -170,7 +170,7 @@ export class EmployeesService implements OnModuleInit {
       if (Object.keys(change).length === 1) throw new BadRequestException({ code: 'nothing_to_change' });
       await this.checkRefs(q, u.companyId, d); await this.anyChangeIsValid(q, u.companyId, id, d);
       if (d.branchId !== undefined) await this.access.authz.assert(u.id, 'hr.employees.manage', { branchId: d.branchId }, q); // must also manage the destination
-      return this.approvals.request(q, u, TRANSFER, change, { reason: d.reason });
+      return this.approvals.request(q, u, TRANSFER, change, { reason: d.reason, branchId: e.branch_id });
     });
   }
 
@@ -179,7 +179,7 @@ export class EmployeesService implements OnModuleInit {
       const e = await this.access.load(q, u.companyId, id, true); await this.access.assert(q, u, 'hr.employees.manage', e);
       if (e.status === 'terminated') throw new ConflictException({ code: 'employee_terminated' });
       if (d.endDate < String(e.hire_date).slice(0, 10)) throw new BadRequestException({ code: 'invalid_date' });
-      return this.approvals.request(q, u, TERMINATION, { employeeId: id, endDate: d.endDate }, { reason: d.reason });
+      return this.approvals.request(q, u, TERMINATION, { employeeId: id, endDate: d.endDate }, { reason: d.reason, branchId: e.branch_id });
     });
   }
 

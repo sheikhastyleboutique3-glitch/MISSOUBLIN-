@@ -428,9 +428,9 @@ CI runs all three on PostgreSQL 16 on every change: 156 tables compared, for pla
   - 15-minute access tokens and 30-day rotating refresh tokens. Reuse of a refresh token ends every session of that user.
   - Lockout after 5 failures for 15 minutes. Lockout, refresh rotation and delivery-code attempts are counted atomically.
   - TOTP two-step verification with single-use recovery codes. It can be made mandatory for all staff.
-  - Changing a password ends every session.
+  - Changing a password ends every session. Signing out ends that sign-in at once: its access token stops working immediately.
 - **Customers** get no session until their phone number is verified. Registering again over an unverified number replaces the earlier claim, so a number cannot be squatted.
-- **Authorization:** each service checks a named permission and its scope. A test confirms that every route requires sign-in except a fixed, reviewed list of 16 public routes.
+- **Authorization:** each service checks a named permission and its scope. Approvers act only within their scope (branch requests by a branch approver, others company-wide only), and nobody pays out what they asked for or approved. A test confirms that every route requires sign-in except a fixed, reviewed list of 16 public routes.
 - **Data:**
   - Sensitive fields are encrypted with AES-256-GCM and masked unless the reader holds the matching permission. Every full view is audited.
   - The append-only tables refuse UPDATE, DELETE and TRUNCATE in the database.
@@ -445,7 +445,7 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 | Check | Runs |
 |---|---|
-| 445 API tests in 27 files: unit, API and multi-step business chains | Every change, on PGlite |
+| 454 API tests in 29 files: unit, API and multi-step business chains | Every change, on PGlite |
 | Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal, pilot seed, pilot SMS refusal in production | Every change, real PostgreSQL 16 |
