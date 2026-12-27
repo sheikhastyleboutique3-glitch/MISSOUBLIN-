@@ -112,7 +112,7 @@ export class AttendanceService implements OnModuleInit {
       const c = (await q.query(
         `insert into attendance_corrections(employee_id,record_id,work_date,new_clock_in,new_clock_out,reason,requested_by) values ($1,$2,$3,$4,$5,$6,$7) returning id`,
         [e.id, d.recordId ?? null, d.workDate, inAt, outAt, d.reason, u.id])).rows[0];
-      const req = await this.approvals.request(q, u, CORRECTION, { correctionId: c.id, employeeId: e.id }, { reason: d.reason });
+      const req = await this.approvals.request(q, u, CORRECTION, { correctionId: c.id, employeeId: e.id }, { reason: d.reason, branchId: e.branch_id });
       await q.query('update attendance_corrections set approval_id=$2 where id=$1', [c.id, req.id]);
       return { correctionId: c.id, approvalId: req.id };
     });

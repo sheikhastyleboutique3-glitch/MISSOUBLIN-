@@ -27,17 +27,18 @@ export class AuthService {
     await this.db.query('insert into auth_events(user_id,email,event,ip) values ($1,$2,$3,$4)', [userId, email, event, ip ?? null]);
   }
 
-  private sign(u: { id: string; company_id: string }) {
-    return jwt.sign({ sub: u.id, cid: u.company_id }, this.secret, { algorithm: 'HS256', expiresIn: ACCESS_TTL_S });
+  private sign(u: { id: string; company_id: string }, family: string) {
+    return jwt.sign({ sub: u.id, cid: u.company_id, fam: family }, this.secret, { algorithm: 'HS256', expiresIn: ACCESS_TTL_S });
   }
 
-  private async issue(u: { id: string; company_id: string }, ua?: string): Promise<Tokens> {
+  /** A new sign-in starts a family; a refresh continues the family of the session it replaces. */
+  private async issue(u: { id: string; company_id: string }, ua?: string, family?: string): Promise<Tokens> {
     const refresh = newToken();
-    await this.db.query(
-      `insert into sessions(user_id, refresh_hash, user_agent, expires_at) values ($1,$2,$3, now() + ($4 || ' days')::interval)`,
-      [u.id, sha256(refresh), ua ?? null, String(REFRESH_TTL_DAYS)],
+    const r = await this.db.query(
+      `insert into sessions(user_id, refresh_hash, user_agent, expires_at, family_id) values ($1,$2,$3, now() + ($4 || ' days')::interval, coalesce($5::uuid, gen_random_uuid())) returning family_id`,
+      [u.id, sha256(refresh), ua ?? null, String(REFRESH_TTL_DAYS), family ?? null],
     );
-    return { accessToken: this.sign(u), refreshToken: refresh, expiresIn: ACCESS_TTL_S };
+    return { accessToken: this.sign(u, r.rows[0].family_id), refreshToken: refresh, expiresIn: ACCESS_TTL_S };
   }
 
   async login(emailRaw: string, password: string, ip?: string, ua?: string): Promise<Tokens | MfaChallenge> {
@@ -90,7 +91,7 @@ export class AuthService {
   async refresh(refreshToken: string, ua?: string): Promise<Tokens> {
     const h = sha256(refreshToken);
     const r = await this.db.query(
-      `select s.id, s.user_id, s.revoked_at, s.expires_at, u.company_id, u.status
+      `select s.id, s.user_id, s.revoked_at, s.expires_at, s.family_id, u.company_id, u.status
          from sessions s join users u on u.id = s.user_id where s.refresh_hash = $1`, [h]);
     const s = r.rows[0];
     if (!s) this.bad();
@@ -108,7 +109,7 @@ export class AuthService {
       await this.event(s.user_id, null, 'refresh_reuse_detected');
       this.bad();
     }
-    return this.issue({ id: s.user_id, company_id: s.company_id }, ua);
+    return this.issue({ id: s.user_id, company_id: s.company_id }, ua, s.family_id);
   }
 
   /** Changes the caller's password after checking the current one, and ends every session so a stolen session cannot outlive the change. */
@@ -132,9 +133,14 @@ export class AuthService {
     let p: jwt.JwtPayload;
     try { p = jwt.verify(token, this.secret, { algorithms: ['HS256'] }) as jwt.JwtPayload; } catch { this.bad(); }
     if (p.purpose) this.bad(); // challenge tokens are never valid as access tokens
-    const r = await this.db.query('select id, company_id, preferred_language, status, user_type from users where id = $1', [p.sub]);
+    // The sign-in must still be open: after logout, reuse detection or a password change the token stops working at once.
+    if (typeof p.fam !== 'string' || !/^[0-9a-f-]{36}$/i.test(p.fam)) this.bad();
+    const r = await this.db.query(
+      `select id, company_id, preferred_language, status, user_type,
+              exists(select 1 from sessions s where s.family_id = $2::uuid and s.user_id = users.id and s.revoked_at is null and s.expires_at > now()) as open
+         from users where id = $1`, [p.sub, p.fam]);
     const u = r.rows[0];
-    if (!u || u.status !== 'active') this.bad();
+    if (!u || u.status !== 'active' || !u.open) this.bad();
     return { id: u.id, companyId: u.company_id, language: u.preferred_language, type: u.user_type };
   }
 }

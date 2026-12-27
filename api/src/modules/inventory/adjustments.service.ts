@@ -52,7 +52,8 @@ export class AdjustmentsService implements OnModuleInit {
       }
       const payload: AdjPayload = { warehouseId: d.warehouseId, itemId: d.itemId, lotId: d.lotId, kind: d.kind, qtyDelta: d.qtyDelta, unitCost: cost };
       const amount = Math.round(Math.abs(delta) * Number(cost)) / 1000;
-      return this.approvals.request(q, u, ADJUSTMENT, payload, { amount, reason: d.reason });
+      const wb = (await q.query('select branch_id from warehouses where id=$1', [d.warehouseId])).rows[0]?.branch_id ?? null;   // central warehouse: company-wide approver
+      return this.approvals.request(q, u, ADJUSTMENT, payload, { amount, reason: d.reason, branchId: wb });
     });
   }
 
@@ -128,7 +129,7 @@ export class AdjustmentsService implements OnModuleInit {
         return { status: 'reconciled', variances: 0 };
       }
       const amount = variances.reduce((s: number, l: any) => s + Math.abs(toMilli(l.counted_qty) - toMilli(l.expected_qty)) * Number(l.unit_cost), 0) / 1000;
-      const req = await this.approvals.request(q, u, COUNT, { countId: id }, { amount: Math.round(amount * 100) / 100, reason: `Stock count ${id}` });
+      const req = await this.approvals.request(q, u, COUNT, { countId: id }, { amount: Math.round(amount * 100) / 100, reason: `Stock count ${id}`, branchId: (await q.query('select branch_id from warehouses where id=$1', [c.warehouse_id])).rows[0]?.branch_id ?? null });
       await q.query(`update stock_counts set status='submitted', approval_id=$2 where id=$1`, [id, req.id]);
       return { status: 'submitted', variances: variances.length, approvalId: req.id };
     });

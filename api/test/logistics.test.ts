@@ -220,7 +220,7 @@ describe('drivers: onboarding and access', () => {
       const a1 = await as(dispatcher).post(`/v1/admin/dispatch/orders/${o1.id}/assign`, { driverId: cap.id, reason: 'nearest free' });
       expect(a1.status).toBe(201);
       expect((await as(dispatcher).post(`/v1/admin/dispatch/orders/${o2.id}/assign`, { driverId: cap.id, reason: 'again' })).body.code).toBe('driver_not_eligible');
-      expect((await as(sus.tok).get('/v1/driver/assignments')).body.code).toBe('driver_not_approved'); // suspended drivers lose access at once
+      expect((await as(sus.tok).get('/v1/driver/assignments')).status).toBe(401); // suspended drivers lose access at once (their sign-in is ended)
       await as(dispatcher).post(`/v1/admin/dispatch/assignments/${a1.body.id}/cancel`, { reason: 'cleanup test' });
       await as(dispatcher).post(`/v1/admin/dispatch/orders/${o2.id}/assign`, { driverId: drivers.near.id, reason: 'cleanup' }); // keep o2 busy
     });

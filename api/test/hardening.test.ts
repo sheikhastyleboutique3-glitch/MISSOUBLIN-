@@ -185,3 +185,19 @@ describe('users and roles lists', () => {
     expect((await as(nr).get('/v1/roles')).status).toBe(403); expect((await as(nr).get('/v1/users')).status).toBe(403);
   });
 });
+
+describe('API security headers (gap 24)', () => {
+  it('every answer, signed in or not, error or success, carries the safe defaults and no framework banner', async () => {
+    const t = await setup();
+    try {
+      const tok = (await request(t.app.getHttpServer()).post('/v1/auth/login').send({ identifier: 'ceo@test.dz', password: PW })).body.accessToken;
+      for (const r of [await request(t.app.getHttpServer()).get('/v1/readyz'), await request(t.app.getHttpServer()).get('/v1/admin/risks'),
+                       await request(t.app.getHttpServer()).get('/v1/me').set('Authorization', `Bearer ${tok}`), await request(t.app.getHttpServer()).get('/v1/nope')]) {
+        expect(r.headers['x-content-type-options']).toBe('nosniff'); expect(r.headers['x-frame-options']).toBe('DENY');
+        expect(r.headers['content-security-policy']).toBe("default-src 'none'; frame-ancestors 'none'");
+        expect(r.headers['cache-control']).toBe('no-store'); expect(r.headers['referrer-policy']).toBe('no-referrer');
+        expect(r.headers['x-powered-by']).toBeUndefined();
+      }
+    } finally { await t.app.close(); }
+  });
+});
