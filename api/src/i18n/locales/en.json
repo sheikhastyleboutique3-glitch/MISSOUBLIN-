@@ -465,5 +465,10 @@
   "error.file_type_not_allowed": "Only JPEG, PNG or WebP photos and PDF documents are accepted (photos only for product pictures).",
   "error.file_label_required": "Say what this file is (at least 2 characters).",
   "error.file_not_found": "File not found.",
-  "error.file_already_retired": "This file is already retired."
+  "error.file_already_retired": "This file is already retired.",
+  "notify.vehicle_document_expiring": "Vehicle {plate}: {kind} paper expires on {date}.",
+  "notify.vehicle_document_expired": "Vehicle {plate}: {kind} paper expired on {date}.",
+  "notify.policy_ack_reminder": "Please read and acknowledge policy {policyNo} \"{title}\" (version {version}).",
+  "notify.it_ticket_due_soon": "IT ticket {ticketNo} \"{title}\" is due soon.",
+  "notify.it_ticket_overdue": "IT ticket {ticketNo} \"{title}\" is past its deadline."
 }

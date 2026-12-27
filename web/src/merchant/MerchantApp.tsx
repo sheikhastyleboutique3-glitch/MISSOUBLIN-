@@ -8,6 +8,7 @@ import { ForgotPassword } from '../components/PasswordReset';
 import { PartyAuthProvider, useParty } from '../shop/shopAuth';
 import { HelpScreen, useMoney, useWhen } from '../shop/ShopApp';
 import { Files } from '../components/Files';
+import { SoundSwitch, useArrivalAlert } from '../components/ArrivalAlert';
 
 const ORDER_ST = ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'rejected', 'cancelled', 'delivery_failed'];
 const PARTY_ST = ['pending', 'approved', 'suspended', 'rejected'];
@@ -102,10 +103,11 @@ function OrdersScreen() {
   useEffect(() => { load(); const h = setInterval(load, POLL_MS); return () => clearInterval(h); }, [load]);
   const shown = (rows ?? []).filter(o => all || ACTIVE.includes(o.status));
   const waiting = (rows ?? []).filter(o => o.status === 'pending').length;
+  const alert = useArrivalAlert(rows ? rows.filter(o => o.status === 'pending').map(o => o.id) : null, 'msb.merchant.sound');
   return <div><h1>{t('mer.nav.orders')}</h1><ErrorBox error={meErr ?? err} />{me && me.status !== 'approved' && <NotApproved me={me} />}
     {waiting > 0 && <Notice kind="warn">{t('mer.waiting', { n: waiting })}</Notice>}
     <label className="check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> {t('mer.show_finished')}</label>
-    <p className="small muted">{t('mer.refresh_hint')}</p>
+    <p className="small muted">{t('mer.refresh_hint')} <SoundSwitch on={alert.on} toggle={alert.toggle} /></p>
     {!rows ? <Loading /> : shown.length === 0 ? <Notice>{t('mer.no_orders')}</Notice> : <ul className="cards">{shown.map(o => <OrderCard key={o.id} o={o} onDone={load} />)}</ul>}
   </div>;
 }

@@ -465,5 +465,10 @@
   "error.file_type_not_allowed": "نقبلو غير تصاور JPEG ولا PNG ولا WebP وملفات PDF (تصاور برك للمنتوجات).",
   "error.file_label_required": "قول واش هو هاد الملف (على الأقل حرفين).",
   "error.file_not_found": "الملف ما لقيناهش.",
-  "error.file_already_retired": "هاد الملف منحّي من قبل."
+  "error.file_already_retired": "هاد الملف منحّي من قبل.",
+  "notify.vehicle_document_expiring": "الطوموبيل {plate}: الوثيقة «{kind}» تسالي في {date}.",
+  "notify.vehicle_document_expired": "الطوموبيل {plate}: الوثيقة «{kind}» سالات في {date}.",
+  "notify.policy_ack_reminder": "اقرا السياسة {policyNo} «{title}» (النسخة {version}) وأكّد بلي قريتها.",
+  "notify.it_ticket_due_soon": "التيكي {ticketNo} «{title}» قرب وقتها.",
+  "notify.it_ticket_overdue": "التيكي {ticketNo} «{title}» فاتت وقتها."
 }

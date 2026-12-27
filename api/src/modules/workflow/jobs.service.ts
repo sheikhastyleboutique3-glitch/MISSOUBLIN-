@@ -10,6 +10,7 @@ import { FinanceOutboxService } from '../accounting/finance-outbox.service';
 import { LegalContractsService } from '../corporate/contracts.service';
 import { ComplianceService } from '../corporate/compliance.service';
 import { PromotionsService } from '../promotions/promotions.service';
+import { RemindersService } from './reminders.service';
 
 export interface JobDef {
   key: string; title: string; description: string;
@@ -19,6 +20,8 @@ export interface JobDef {
   run: (companyId: string) => Promise<Record<string, unknown>>;
 }
 const LEASE_MS = 10 * 60 * 1000;
+/** After a failure the job is tried again sooner: 5, 10, 20, 40 ... minutes, at most 6 hours, never later than its normal next run. */
+export const retryDelayMs = (failures: number) => Math.min(5 * 60_000 * 2 ** Math.max(0, failures - 1), 6 * 3600_000);
 
 /**
  * Runs recurring work without a person pressing a button. Rules:
@@ -33,13 +36,16 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
   private timer: NodeJS.Timeout | null = null;
 
   constructor(@Inject(DB) private readonly db: Db, private readonly authz: AuthzService, private readonly audit: AuditService, private readonly settings: SettingsService,
-    private readonly notifications: NotificationsService, private readonly outbox: FinanceOutboxService, private readonly contracts: LegalContractsService, private readonly compliance: ComplianceService, private readonly promotions: PromotionsService) {}
+    private readonly notifications: NotificationsService, private readonly outbox: FinanceOutboxService, private readonly contracts: LegalContractsService, private readonly compliance: ComplianceService, private readonly promotions: PromotionsService, private readonly reminders: RemindersService) {}
 
   register(d: JobDef) { this.defs.set(d.key, d); }
 
   onModuleInit() {
     this.register({ key: 'contract_expiry_check', title: 'Contract expiry reminders', description: 'Tells contract owners about contracts ending soon or already ended.', defaultEnabled: true, schedule: { kind: 'daily', at: '08:00' }, run: id => this.contracts.expiryCheckFor(id) });
     this.register({ key: 'compliance_due_check', title: 'Legal obligation reminders', description: 'Tells owners about obligations that are due soon or overdue.', defaultEnabled: true, schedule: { kind: 'daily', at: '08:00' }, run: id => this.compliance.dueCheckFor(id) });
+    this.register({ key: 'vehicle_document_check', title: 'Vehicle paper reminders', description: 'Tells fleet managers about registration, insurance, permit and inspection papers expiring soon or expired.', defaultEnabled: true, schedule: { kind: 'daily', at: '08:00' }, run: id => this.reminders.vehicleDocumentsFor(id) });
+    this.register({ key: 'policy_ack_reminder', title: 'Policy acknowledgment reminders', description: 'Reminds staff who have not yet acknowledged a mandatory policy in force.', defaultEnabled: true, schedule: { kind: 'daily', at: '09:00' }, run: id => this.reminders.policyAcknowledgmentsFor(id) });
+    this.register({ key: 'it_ticket_deadline_check', title: 'IT ticket deadline reminders', description: 'Tells the assignee (or every IT agent if none) about tickets close to or past their resolution deadline.', defaultEnabled: true, schedule: { kind: 'interval', minutes: 30 }, run: id => this.reminders.itTicketDeadlinesFor(id) });
     this.register({ key: 'loyalty_award', title: 'Award loyalty points', description: 'Gives points for completed orders. Does nothing while the points rate is 0.', defaultEnabled: true, schedule: { kind: 'interval', minutes: 60 }, run: id => this.promotions.awardFor(id) });
     this.register({ key: 'finance_outbox_process', title: 'Post waiting accounting events', description: 'Posts business events (completed orders, paid payroll, goods receipts) to the ledger. Changes the books: off until finance turns it on.', defaultEnabled: false,
       schedule: { kind: 'interval', minutes: 15 }, requiredPermission: 'accounting.post', run: id => this.outbox.processFor(id, null) });
@@ -96,7 +102,8 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
       result = await def.run(job.company_id);
     } catch (e: any) { status = 'error'; error = String(e?.message ?? e).slice(0, 500); }
     const failures = status === 'ok' ? 0 : job.consecutive_failures + 1;
-    const next = trigger === 'schedule' ? await this.next(job.company_id, { kind: job.schedule_kind, minutes: job.interval_minutes, at: job.daily_at }, now) : job.next_run_at;
+    let next = trigger === 'schedule' ? await this.next(job.company_id, { kind: job.schedule_kind, minutes: job.interval_minutes, at: job.daily_at }, now) : job.next_run_at;
+    if (status === 'error' && job.enabled) { const retry = new Date(now.getTime() + retryDelayMs(failures)); if (!next || retry < new Date(next)) next = retry; }
     await this.db.tx(async q => {
       await q.query('insert into job_runs(company_id,job_key,trigger,started_at,finished_at,status,result,error,run_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [job.company_id, job.key, trigger, started, new Date(), status, result ? JSON.stringify(result) : null, error, runBy]);
       await q.query('update scheduled_jobs set locked_until=null, last_run_at=$3, last_status=$4, consecutive_failures=$5, next_run_at=$6 where company_id=$1 and key=$2', [job.company_id, job.key, started, status, failures, next]);
