@@ -1,0 +1,45 @@
+// Three Android apps (customer, merchant, driver) that open the MISSOUBLIN web apps full screen in Chrome
+// (Trusted Web Activity). The web address is chosen at build time:  gradle assembleRelease -PappUrl=https://your-domain
+// Nothing of the business logic lives here: the server enforces everything, exactly as for the browser.
+plugins { id 'com.android.application' }
+
+def appUrl = (project.findProperty('appUrl') ?: System.getenv('APP_URL') ?: 'https://example.invalid').toString().replaceAll('/+$', '')
+if (!(appUrl ==~ /^https:\/\/[A-Za-z0-9.-]+(:\d+)?$/)) throw new GradleException("appUrl must be https://<domain> with nothing after the domain, got: ${appUrl}")
+def host = appUrl.replaceFirst('^https://', '').replaceFirst(':\\d+$', '')
+def versionNameValue = (project.findProperty('versionName') ?: '1.0.0').toString()
+def versionCodeValue = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+
+android {
+    namespace 'dz.missoublin.app'
+    compileSdk 34
+    defaultConfig {
+        minSdk 23
+        targetSdk 34
+        versionCode versionCodeValue
+        versionName versionNameValue
+        manifestPlaceholders = [hostName: host]
+        resValue 'string', 'asset_statements', "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"${appUrl}\\\"}}]"
+    }
+    flavorDimensions = ['app']
+    productFlavors {
+        shop     { dimension 'app'; applicationId 'dz.missoublin.shop';     manifestPlaceholders += [appName: 'MISSOUBLIN',          startUrl: "${appUrl}/shop/",     pathPrefix: '/shop/'] }
+        merchant { dimension 'app'; applicationId 'dz.missoublin.merchant'; manifestPlaceholders += [appName: 'MISSOUBLIN Merchant', startUrl: "${appUrl}/merchant/", pathPrefix: '/merchant/'] }
+        driver   { dimension 'app'; applicationId 'dz.missoublin.driver';   manifestPlaceholders += [appName: 'MISSOUBLIN Driver',   startUrl: "${appUrl}/driver/",   pathPrefix: '/driver/'] }
+    }
+    // Release signing only when the keystore is provided (CI secrets); otherwise only debug builds are made.
+    def ks = System.getenv('ANDROID_KEYSTORE_PATH')
+    signingConfigs {
+        if (ks) release {
+            storeFile file(ks); storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('ANDROID_KEY_ALIAS'); keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; if (ks) signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

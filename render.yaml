@@ -1,0 +1,48 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec). Render > New > Blueprint > pick this repository.
+# Two services: the API (private, never public) and the web container (public, HTTPS by Render) which forwards /v1 to the API.
+# The database is Neon (or any PostgreSQL 16): paste its connection string into DATABASE_URL when Render asks.
+# Not tried on Render yet; see docs/deploy-cloud.md.
+services:
+  - type: pserv
+    name: missoublin-api
+    runtime: docker
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    plan: starter            # private services and disks are not on the free plan
+    envVars:
+      - key: DATABASE_URL    # Neon: use the DIRECT connection string (not the "-pooler" one), with ?sslmode=require
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_ENC_KEY    # copy it from Render into a safe place OFFLINE: without it encrypted data can never be read again
+        generateValue: true
+      - key: PORT
+        value: "3000"
+      - key: TRUST_PROXY     # only the web container below calls the API, over Render's private network
+        value: uniquelocal
+      - key: FILES_DIR
+        value: /data/files
+      - key: SMS_MODE
+        value: none
+    disk:                    # uploaded documents and pictures, encrypted. Without a disk they are lost at every deploy.
+      name: files
+      mountPath: /data/files
+      sizeGB: 1
+  - type: web
+    name: missoublin-web
+    runtime: docker
+    rootDir: web
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /
+    envVars:
+      - key: NGINX_PORT
+        value: "10000"
+      - key: PORT
+        value: "10000"
+      - key: API_UPSTREAM
+        fromService: { type: pserv, name: missoublin-api, property: hostport }
+      - key: REAL_IP_FROM    # Render's own proxies, which add the client address (unverified on Render)
+        value: 10.0.0.0/8
+      - key: ANDROID_CERT_SHA256   # fingerprint of the APK signing key, see docs/mobile.md (optional)
+        sync: false

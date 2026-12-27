@@ -46,6 +46,8 @@
 | الموظفون | لا شيء يُثبَّت: يفتحون `https://النطاق/` في المتصفح على الحاسوب. |
 | الزبون والتاجر والسائق | يفتح الرابط في هاتفه (`/shop/` أو `/merchant/` أو `/driver/`). في Android: القائمة ⋮ ثم «تثبيت التطبيق». في iPhone: من Safari، زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». |
 | المطوّرون | Node.js 22، ثم `npm ci` و`npm test` في `api` و`web`. |
+| تطبيقات APK و iOS | تُبنى من GitHub: Actions ← **Mobile apps** ← Run workflow بعنوان موقعك، ثم تجدها في **Releases**. التفاصيل: [docs/mobile.md](docs/mobile.md). |
+| السحابة (Render + Neon) | [docs/deploy-cloud.md](docs/deploy-cloud.md). Firebase لا يصلح لتشغيل المنظومة. |
 
 </div>
 
@@ -290,6 +292,9 @@ There are four kinds of installation. Pick the one that matches who you are.
 
 For a first trial with a few known people, also read the [pilot guide](docs/pilot.md) (Arabic and French).
 
+- **Android APK and iOS apps:** [`docs/mobile.md`](docs/mobile.md). Built by the **Mobile apps** workflow in GitHub Actions and published under **Releases**.
+- **Cloud instead of your own server** (Render + Neon; why not Firebase): [`docs/deploy-cloud.md`](docs/deploy-cloud.md) and [`render.yaml`](render.yaml).
+
 ### 1. Server (once)
 
 **You need:**
@@ -485,6 +490,8 @@ The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md
 │   └── scripts/check-i18n.mjs
 ├── web/                     back office and the customer, merchant and driver apps (React + Vite, served by nginx)
 ├── caddy/                   Caddyfile for the bundled HTTPS proxy
+├── mobile/                  Android (Trusted Web Activity) and iOS (WKWebView) apps for /shop/, /merchant/, /driver/
+├── render.yaml              Render Blueprint (API private, web public)
 ├── ops/                     backup.sh · restore.sh · verify-backup.sh · pilot-seed.mjs
 ├── docs/
 │   ├── module-status.md     honest per-module status

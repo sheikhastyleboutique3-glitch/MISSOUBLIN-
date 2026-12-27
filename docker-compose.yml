@@ -34,6 +34,8 @@ services:
       API_UPSTREAM: api:3000
       # only the HTTPS proxy below may pass the client address
       REAL_IP_FROM: ${EDGE_NET:-172.31.250}.2
+      # Android apps: SHA-256 fingerprint of the key that signs the APKs (docs/mobile.md). Empty = no app links.
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
     # With HTTPS set WEB_PORT=127.0.0.1:8080 so nobody reaches the site without HTTPS.
     ports: ["${WEB_PORT:-8080}:8080"]
     networks:
