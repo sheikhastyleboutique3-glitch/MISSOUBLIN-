@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with: { gradle-version: '8.10.2' }
       - name: Signing key (only if the ANDROID_KEYSTORE_BASE64 secret is set)
         env: { KS: '${{ secrets.ANDROID_KEYSTORE_BASE64 }}' }
