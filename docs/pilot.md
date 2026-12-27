@@ -9,7 +9,7 @@
 
 ## 1. قبل البدء (للمسؤول التقني)
 
-1. الخادم يعمل حسب `docs/operations.md` (Docker Compose)، **بـ HTTPS**. بدون HTTPS لن يقبل الهاتف «إضافة إلى الشاشة الرئيسية» كتطبيق، ولن يعمل تحديد الموقع في تطبيق السائق.
+1. الخادم يعمل حسب قسم Installation في `README.md` (Docker Compose)، **بـ HTTPS**: ضع `DOMAIN=نطاقك` و`WEB_PORT=127.0.0.1:8080` في `.env` ثم `docker compose --profile https up -d --build`. بدون HTTPS لن يقبل الهاتف «إضافة إلى الشاشة الرئيسية» كتطبيق، ولن يعمل تحديد الموقع في تطبيق السائق.
 2. أنشئ حساب المالك مرة واحدة: `npm run bootstrap` (انظر `docs/operations.md`).
 3. **رسائل SMS:** لا يوجد مزوّد بعد. للتجربة فقط أضف إلى ملف `.env`:
    ```
@@ -17,7 +17,7 @@
    PILOT_PHONES=0555xxxxxx,0661xxxxxx      # أرقام المجرّبين فقط
    PILOT_ACK=codes-in-server-log
    ```
-   ثم `docker compose up -d`. في هذا الوضع **لا تُرسل أي رسالة**: الرمز يُكتب في سجل الخادم فقط، ولأرقام القائمة فقط. أي رقم آخر يجد «الرسائل غير مفعّلة» كما هو الحال بدون هذا الوضع.
+   ثم `docker compose --profile https up -d`. في هذا الوضع **لا تُرسل أي رسالة**: الرمز يُكتب في سجل الخادم فقط، ولأرقام القائمة فقط. أي رقم آخر يجد «الرسائل غير مفعّلة» كما هو الحال بدون هذا الوضع.
    لقراءة رمز مجرّب: `docker compose logs api | grep "PILOT SMS"` ثم أعطه الرمز **بنفسك** (هاتفياً أو وجهاً لوجه).
    - الخادم يرفض الإقلاع إذا نسيت `PILOT_PHONES` أو `PILOT_ACK`.
    - السجل يحتوي أرقام هواتف ورموزاً: لا ترسله لأحد، وامسحه بعد التجربة.
@@ -71,7 +71,7 @@
 
 ## Résumé en français
 
-1. Serveur selon `docs/operations.md`, **en HTTPS** (sinon pas d'installation sur l'écran d'accueil ni de géolocalisation).
+1. Serveur selon la section Installation du `README.md`, **en HTTPS** (`DOMAIN=…` et `WEB_PORT=127.0.0.1:8080` dans `.env`, puis `docker compose --profile https up -d --build`) (sinon pas d'installation sur l'écran d'accueil ni de géolocalisation).
 2. **SMS de pilote :** `SMS_MODE=pilot-log`, `PILOT_PHONES=<numéros des testeurs>`, `PILOT_ACK=codes-in-server-log`. Aucun SMS n'est envoyé : le code est écrit dans le journal du serveur, seulement pour les numéros listés (`docker compose logs api | grep "PILOT SMS"`), et l'opérateur le transmet lui-même. Les autres numéros reçoivent « SMS non configuré ». Le serveur refuse de démarrer si la liste ou l'accusé manque. Le journal contient des numéros et des codes : à protéger et effacer après le pilote. Retirez ces trois lignes après le pilote.
 3. **Comptes de test :** `API_URL=… OWNER_EMAIL=… OWNER_PASSWORD=… node ops/pilot-seed.mjs` crée une catégorie, 2 commerçants approuvés (une succursale, quelques produits) et 2 livreurs approuvés, tous préfixés `PILOT`. Les mots de passe s'affichent une seule fois. Relancer ne duplique rien. Aucune commission, frais ni taxe n'est fixé. Aucun client n'est créé : les testeurs s'inscrivent eux-mêmes.
 4. **Installation :** Android/Chrome : menu ⋮ → « Ajouter à l'écran d'accueil ». iPhone : dans Safari, Partager → « Sur l'écran d'accueil », depuis la bonne adresse (`/shop/`, `/merchant/`, `/driver/`).

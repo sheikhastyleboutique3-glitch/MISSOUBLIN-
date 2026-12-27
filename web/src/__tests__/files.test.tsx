@@ -64,7 +64,7 @@ describe('files', () => {
     const api = fakeApi({ 'POST /auth/refresh': () => ({ body: tokens }), 'GET /me/profile': () => ({ body: { id: 'd9', fullName: 'K', type: 'driver', language: 'dz' } }), 'GET /files': () => ({ body: [] }) });
     render(<DriverProviders><MemoryRouter initialEntries={['/documents']}><DriverRoutes /></MemoryRouter></DriverProviders>);
     await screen.findByRole('form', { name: dz['files.add'] });
-    expect(api.calls.some(c => c.path === '/files?purpose=driver_document&entityId=d9')).toBe(true);
+    await waitFor(() => expect(api.calls.some(c => c.path === '/files?purpose=driver_document&entityId=d9')).toBe(true));   // the list loads after the form appears
   });
   it('the shop shows a product picture from the public address', async () => {
     configureShop(); localStorage.setItem('msb.shop.refresh', 'ref-0');

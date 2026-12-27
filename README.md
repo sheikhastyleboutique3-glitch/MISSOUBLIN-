@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
   <img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white" alt="Node.js 22">
   <img src="https://img.shields.io/badge/languages-dz%20%C2%B7%20ar%20%C2%B7%20fr%20%C2%B7%20en-006233" alt="4 languages">
-  <img src="https://img.shields.io/badge/status-API%20only%2C%20pre--production-D49B2A" alt="Status: API only, pre-production">
+  <img src="https://img.shields.io/badge/status-pre--production%2C%20pilot%20next-D49B2A" alt="Status: pre-production">
 </p>
 
 <p align="center">
@@ -38,6 +38,15 @@
 - لا قيم قانونية أو ضريبية جزائرية مدمجة: كل نسبة وقاعدة يُدخلها المختص ويعتمدها.
 - اقرأ [ما ينقص](docs/gaps.md) و[دليل التشغيل والنسخ الاحتياطي](docs/operations.md) قبل أي استعمال حقيقي.
 
+**التثبيت باختصار** (التفاصيل في [قسم Installation](#-installation)):
+
+| من | ماذا يفعل |
+|---|---|
+| المسؤول عن الخادم | خادم Linux عليه Docker، ونطاق (domain) يشير إليه، والمنفذان 80 و443 مفتوحان. ثم: `cp .env.example .env`، توليد الأسرار الثلاثة بـ `openssl`، إضافة `DOMAIN=` و`WEB_PORT=127.0.0.1:8080`، ثم `docker compose --profile https up -d --build`، ثم إنشاء حساب المالك مرة واحدة. شهادة HTTPS تُجلب تلقائياً. |
+| الموظفون | لا شيء يُثبَّت: يفتحون `https://النطاق/` في المتصفح على الحاسوب. |
+| الزبون والتاجر والسائق | يفتح الرابط في هاتفه (`/shop/` أو `/merchant/` أو `/driver/`). في Android: القائمة ⋮ ثم «تثبيت التطبيق». في iPhone: من Safari، زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». |
+| المطوّرون | Node.js 22، ثم `npm ci` و`npm test` في `api` و`web`. |
+
 </div>
 
 ---
@@ -49,7 +58,7 @@
 - [Architecture](#-architecture)
 - [Modules](#-modules)
 - [Key workflows](#-key-workflows)
-- [Quick start](#-quick-start)
+- [Installation](#-installation)
 - [Configuration](#-configuration)
 - [Updates](#-updates)
 - [Backups and restore](#-backups-and-restore)
@@ -92,13 +101,15 @@ MISSOUBLIN keeps all of them in **one system with one set of rules**:
 | Area | State |
 |---|---|
 | Back-end modules (Phases 0 to 9) | ✅ Implemented and tested at API level. Per-module honest labels are in [`docs/module-status.md`](docs/module-status.md). |
-| Business scenarios A to E (order, payroll, procurement, complaint, reconciliation) | 🟡 Each runs as one automated chain at API level. None is marked "passed", because there is no UI. |
+| Business scenarios A to E (order, payroll, procurement, complaint, reconciliation) | 🟡 Each runs as one automated chain at API level. None is marked "passed" until real people have run it with the screens. |
 | Real PostgreSQL, real server, Docker image, backup and restore | ✅ Run in CI on PostgreSQL 16 on every change. |
 | Staff back office (web) | 🟡 Sign-in with two-step code, dashboard, approvals, settings, my account, the set-up screens (accounting, legal obligations, users and roles) the daily operations screens (orders, dispatch, drivers, merchants, support, customers) the people screens (employees and contracts, time and leave, recruitment, payroll) and the finance screens (journal entries, reports, month closing, tills, driver cash, bank reconciliation, refund payouts, merchant and driver settlements) procurement (requests, orders, receiving, invoice matching, suppliers, reports), contracts and fixed assets, governance (policies with acknowledgment, risk register and heat map, internal audit), the IT service desk, coupons and loyalty points, scheduled jobs, and "My work" for every employee (clock in and out, attendance corrections, leave, payslips, contract). Four languages, right-to-left for Arabic and Darija. |
 | Customer app (installable web app at /shop/) | 🟡 Register with phone check, sign in, shops by category, cart, checkout with coupon and cash on delivery, orders with delivery code, cancel, rating, public parcel tracking, help requests, loyalty points and vouchers, addresses, marketing choice. |
 | Merchant app (installable web app at /merchant/) | 🟡 Apply to sell, sign in, incoming orders refreshed every 30 seconds with accept, refuse with reason, preparing and ready, menu with prices, stock, options and hide/show, shops paused or resumed, approved settlements, help requests. |
 | Driver app (installable web app at /driver/) | 🟡 Apply, sign in, go online or offline, accept or decline with a reason, pick up by typing the number written on the parcel, deliver with the customer's 4-digit code, report a failed delivery, cash held, earnings and settlements, history, help. Position shared only if the driver allows it. |
-| Online payments, SMS, push and e-mail, file uploads | 🔌 Need external integrations. Nothing is simulated. |
+| Files (documents, product pictures) | ✅ Stored on the server, encrypted, type checked from the content, 5 MB at most. One server only (object storage is listed in gaps). |
+| HTTPS | ✅ Bundled proxy (Caddy) with automatic certificate: `docker compose --profile https`. Not yet tried with a public domain. |
+| Online payments, SMS, push and e-mail | 🔌 Need external integrations. Nothing is simulated. SMS has a pilot-only mode that sends nothing ([`docs/pilot.md`](docs/pilot.md)). |
 | Legal, tax and payroll values | 🧑‍⚖️ Waiting for the accountant and the legal reviewer. Defaults are 0 or off. |
 
 ---
@@ -266,43 +277,104 @@ flowchart LR
 
 ---
 
-## 🚀 Quick start
+## 📲 Installation
+
+There are four kinds of installation. Pick the one that matches who you are.
+
+| Who | What they install | Section |
+|---|---|---|
+| The person in charge of the server | The whole platform, once, on a Linux server | [1. Server](#1-server-once) |
+| Staff (management, finance, HR, dispatch, support) | Nothing: they open the back office in a browser | [2. Staff](#2-staff-back-office-on-a-computer) |
+| Customers, merchants, drivers | The app on their phone, from the browser | [3. Phones](#3-the-apps-on-a-phone) |
+| Developers | The code on their computer | [4. Developers](#4-developers) |
+
+For a first trial with a few known people, also read the [pilot guide](docs/pilot.md) (Arabic and French).
+
+### 1. Server (once)
+
+**You need:**
+- A Linux server with Docker and Docker Compose. 2 vCPU and 4 GB RAM is a reasonable start for a pilot; this has not been load-tested.
+- A domain name whose DNS points to the server, with ports **80** and **443** open. Phones install the apps, and the driver app reads the position, only over **HTTPS**.
+- `openssl`, and a place **off the server** for backups.
+
+**Steps:**
+
+```bash
+# 1. get the code
+git clone https://github.com/sheikhastyleboutique3-glitch/MISSOUBLIN-.git && cd MISSOUBLIN-
+
+# 2. secrets (the server refuses weak or placeholder values). Keep a copy of DATA_ENC_KEY offline, apart from the backups.
+cp .env.example .env
+echo "DB_PASSWORD=$(openssl rand -hex 24)"   >> .env
+echo "JWT_SECRET=$(openssl rand -hex 32)"    >> .env
+echo "DATA_ENC_KEY=$(openssl rand -hex 32)"  >> .env
+
+# 3. HTTPS: your domain, and keep the plain-HTTP site reachable from the server itself only
+echo "DOMAIN=missoublin.example.dz"  >> .env
+echo "WEB_PORT=127.0.0.1:8080"       >> .env
+
+# 4. start everything: database, API, web pages and the HTTPS proxy (it obtains the certificate by itself)
+docker compose --profile https up -d --build
+
+# 5. create the company and the first owner account (works once only)
+docker compose run --rm -e OWNER_EMAIL=you@company.dz -e OWNER_PASSWORD='at-least-12-characters' \
+  -e COMPANY_NAME='MISSOUBLIN' api node dist/db/bootstrap-cli.js
+
+# 6. check
+curl -fsS https://missoublin.example.dz/v1/readyz      # {"status":"ready"}
+```
+
+7. Sign in at `https://<your domain>/` with the owner account and turn on two-step verification for it. Then work through "first things to configure" in [`docs/operations.md` § 3](docs/operations.md#3-first-installation): accountant set-up, approval limits, settings, SMS provider.
+8. Schedule backups and copy them off the server: [`docs/operations.md` § 5](docs/operations.md#5-backups).
 
 > [!NOTE]
-> You need Docker with Compose, and `openssl`. The full guide, including HTTPS and first configuration, is in [`docs/operations.md`](docs/operations.md).
+> **Without a domain yet** (local network only): skip step 3 and run `docker compose up -d --build`. The site is then at `http://<server>:8080`. Computers can use the back office, but phones will not install the apps and the driver app cannot read the position.
+>
+> **With your own HTTPS proxy** instead of the bundled one: point it at port 8080 and set `REAL_IP_FROM` on the `web` service to the proxy's address. Otherwise every client looks like the proxy to the rate limits. See [`docs/operations.md` § 1](docs/operations.md#1-what-you-need).
+
+### 2. Staff: back office on a computer
+
+Nothing to install. Open `https://<your domain>/` in a recent Chrome, Edge, Firefox or Safari.
+
+- The owner creates staff accounts and gives roles under **Users and roles**. Giving a role needs a second person's approval.
+- Each person changes the first password and sets up two-step verification under **My account**, with an authenticator app on their phone.
+- A forgotten staff password is never reset by SMS. An administrator with the account-recovery permission issues a single-use link, valid 24 hours, and hands it over in person.
+- Every employee also has **My work**: clock in and out, leave, payslips, contract.
+
+### 3. The apps on a phone
+
+Each app is a web page that installs on the home screen like an app. Nothing is downloaded from a store.
+
+| App | Address | For |
+|---|---|---|
+| 🛒 Customer | `https://<your domain>/shop/` | people who order |
+| 🏪 Merchant | `https://<your domain>/merchant/` | shops and restaurants |
+| 🛵 Driver | `https://<your domain>/driver/` | delivery drivers |
+
+- **Android (Chrome):** open the address, then menu **⋮** → **Install app** (or **Add to home screen**).
+- **iPhone (Safari):** open the address **in Safari**, then **Share** → **Add to Home Screen**. Open the right address first, because the iPhone saves the page you are on.
+- The three apps are separate. One phone can have all three, and each keeps its own sign-in.
+- **Customers** register with their phone number and confirm it with a 6-digit SMS code. This needs the SMS provider (see [What is missing](#-what-is-missing)); for a pilot, see [`docs/pilot.md`](docs/pilot.md).
+- **Merchants and drivers** apply from their app and can work once the company approves them in the back office (**Merchants** or **Drivers** screen). The driver app asks for the position only after the driver allows it.
+- **Forgotten password:** "Forgot password" in the app sends a code by SMS.
+
+### 4. Developers
+
+Needs Node.js 22. The tests need no database: they use PGlite (PostgreSQL in WebAssembly).
 
 ```bash
-git clone https://github.com/sheikhastyleboutique3-glitch/MISSOUBLIN-.git && cd MISSOUBLIN-
-cp .env.example .env
-#   fill .env:  DB_PASSWORD=$(openssl rand -hex 24)  JWT_SECRET=$(openssl rand -hex 32)  DATA_ENC_KEY=$(openssl rand -hex 32)
-docker compose up -d --build
-docker compose run --rm -e OWNER_EMAIL=you@company.dz -e OWNER_PASSWORD='at-least-12-chars' api node dist/db/bootstrap-cli.js
-curl -fsS http://localhost:3000/v1/readyz        # {"status":"ready"}
-```
-
-Then open the **back office** at **http://localhost:8080** and sign in with the owner account. The **customer app** is at **http://localhost:8080/shop/** the **merchant app** at **http://localhost:8080/merchant/** and the **driver app** at **http://localhost:8080/driver/** (on a phone, use the browser's "Add to home screen").
-
-Sign in:
-
-```bash
-curl -s -X POST http://localhost:3000/v1/auth/login -H 'content-type: application/json' \
-  -d '{"identifier":"you@company.dz","password":"at-least-12-chars"}'
-```
-
-### Developing
-
-```bash
-# back office: http://localhost:5173 (forwards /v1 to the API on :3000)
-cd web && npm ci && npm run dev
-npm test && npm run i18n:check && npm run build
-
-cd api
-npm ci
-npm test                 # all tests on PGlite (PostgreSQL in WebAssembly); no database needed
+cd api && npm ci
+npm test                 # all API tests
 npm run typecheck
 npm run i18n:check       # every error code translated in all 4 languages
 npm run build
+
+cd ../web && npm ci
+npm run dev              # http://localhost:5173 (back office, /shop/, /merchant/, /driver/); forwards /v1 to the API on :3000
+npm test && npm run typecheck && npm run i18n:check && npm run build
 ```
+
+UI text is generated from `web/scripts/strings.py` (`python3 scripts/strings.py`); never edit the JSON files by hand. Read [`AGENTS.md`](AGENTS.md) before changing anything.
 
 ---
 
@@ -310,7 +382,7 @@ npm run build
 
 | Where | What |
 |---|---|
-| `.env` | `DB_PASSWORD`, `JWT_SECRET`, `DATA_ENC_KEY` (required; weak or placeholder values are refused), `TRUST_PROXY`, `SCHEDULER=off`, `PORT`. |
+| `.env` | `DB_PASSWORD`, `JWT_SECRET`, `DATA_ENC_KEY` (required; weak or placeholder values are refused), `DOMAIN` and `WEB_PORT` for HTTPS; `EDGE_NET` if its range is taken; `SMS_MODE`, `PILOT_PHONES`, `PILOT_ACK` for a pilot only; `TRUST_PROXY`, `SCHEDULER=off`, `PORT`. Each is explained in [`.env.example`](.env.example) and [`docs/operations.md`](docs/operations.md#2-secrets-env). |
 | `PATCH /v1/settings/:key` | Validated business settings: time zone, VAT rate, delivery fee, minimum order, support windows, alert windows, loyalty rates, procurement tolerances, risk threshold, and the two-step requirement for staff. Each change needs a reason and is audited. |
 | Approval policies | Levels, permissions and amount limits per request type, stored as data. Seeded values are **proposals**. |
 | Posting mappings | The accountant chooses which account carries each business meaning, such as merchant payable or promotion expense. |
@@ -358,7 +430,7 @@ CI runs all three on PostgreSQL 16 on every change: 156 tables compared, for pla
   - TOTP two-step verification with single-use recovery codes. It can be made mandatory for all staff.
   - Changing a password ends every session.
 - **Customers** get no session until their phone number is verified. Registering again over an unverified number replaces the earlier claim, so a number cannot be squatted.
-- **Authorization:** each service checks a named permission and its scope. A test confirms that every route requires sign-in except a fixed, reviewed list of 12 public routes.
+- **Authorization:** each service checks a named permission and its scope. A test confirms that every route requires sign-in except a fixed, reviewed list of 16 public routes.
 - **Data:**
   - Sensitive fields are encrypted with AES-256-GCM and masked unless the reader holds the matching permission. Every full view is audited.
   - The append-only tables refuse UPDATE, DELETE and TRUNCATE in the database.
@@ -373,11 +445,12 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 | Check | Runs |
 |---|---|
-| 434 API tests in 25 files: unit, API and multi-step business chains | Every change, on PGlite |
+| 445 API tests in 27 files: unit, API and multi-step business chains | Every change, on PGlite |
 | Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
 | Type check, translation completeness, production build | Every change |
-| Migrations, real server start, login, anonymous refusal, placeholder-secret refusal | Every change, real PostgreSQL 16 |
+| Migrations, real server start, login, anonymous refusal, placeholder-secret refusal, pilot seed, pilot SMS refusal in production | Every change, real PostgreSQL 16 |
 | Docker image: build, health check, login, non-root user | Every change |
+| Whole stack with `docker compose --profile https`: HTTPS, HSTS, HTTP to HTTPS, app pages, rate limit not escapable with a forged address | Every change (certificate from Caddy's local authority, not a public one) |
 | Back office and the three apps: 153 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
 | Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
 | Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
@@ -410,7 +483,8 @@ The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md
 │   │   └── *.controllers.ts HTTP routes
 │   ├── test/                vitest suites (PGlite)
 │   └── scripts/check-i18n.mjs
-├── web/                     staff back office (React + Vite, served by nginx)
+├── web/                     back office and the customer, merchant and driver apps (React + Vite, served by nginx)
+├── caddy/                   Caddyfile for the bundled HTTPS proxy
 ├── ops/                     backup.sh · restore.sh · verify-backup.sh · pilot-seed.mjs
 ├── docs/
 │   ├── module-status.md     honest per-module status

@@ -14,7 +14,7 @@ services:
     environment:
       DATABASE_URL: postgres://missoublin:${DB_PASSWORD}@db:5432/missoublin
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ chars) in .env}
-      DATA_ENC_KEY: ${DATA_ENC_KEY:?set DATA_ENC_KEY (32+ chars, keep it safe: losing it makes MFA secrets unreadable) in .env}
+      DATA_ENC_KEY: "${DATA_ENC_KEY:?set DATA_ENC_KEY (32+ chars, keep it safe - losing it makes encrypted fields unreadable) in .env}"
       # The web container forwards the client address; trust it only from Docker's private network.
       TRUST_PROXY: ${TRUST_PROXY:-uniquelocal}
       FILES_DIR: /data/files
@@ -32,7 +32,35 @@ services:
     environment:
       NGINX_PORT: "8080"
       API_UPSTREAM: api:3000
-    ports: ["8080:8080"]
+      # only the HTTPS proxy below may pass the client address
+      REAL_IP_FROM: ${EDGE_NET:-172.31.250}.2
+    # With HTTPS set WEB_PORT=127.0.0.1:8080 so nobody reaches the site without HTTPS.
+    ports: ["${WEB_PORT:-8080}:8080"]
+    networks:
+      default: {}
+      edge: { ipv4_address: "${EDGE_NET:-172.31.250}.3" }
+  # HTTPS with an automatic certificate. Start with:  docker compose --profile https up -d --build   (needs DOMAIN in .env)
+  caddy:
+    image: caddy:2.8-alpine
+    profiles: [https]
+    depends_on: [web]
+    environment:
+      DOMAIN: ${DOMAIN:-}
+    command: ["sh", "-c", "test -n \"$$DOMAIN\" || { echo 'Set DOMAIN in .env (for example DOMAIN=missoublin.dz)'; exit 1; }; exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: [./caddy/Caddyfile:/etc/caddy/Caddyfile:ro, caddy_data:/data, caddy_config:/config]
+    networks:
+      edge: { ipv4_address: "${EDGE_NET:-172.31.250}.2" }
+    restart: unless-stopped
+networks:
+  default: {}
+  # Small private network between Caddy and the web container, with fixed addresses so nginx knows exactly which one is the proxy.
+  # Change EDGE_NET (for example 10.250.250) only if this range is already used on your server.
+  edge:
+    ipam: { config: [{ subnet: "${EDGE_NET:-172.31.250}.0/28" }] }
 volumes:
   dbdata:
   files:
+  # Caddy's certificates: keep this volume so certificates are not requested again on every restart.
+  caddy_data:
+  caddy_config:
