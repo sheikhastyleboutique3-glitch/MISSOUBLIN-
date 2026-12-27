@@ -58,7 +58,7 @@ jobs:
           test "$(docker inspect -f '{{.Config.User}}' api-ci)" = node     # does not run as root
           # the web container: built pages, security headers, and /v1 forwarded to the API on the same origin
           docker build -q -t missoublin-web:ci ../web
-          docker run -d --name web-ci --network host -e NGINX_PORT=8098 -e API_UPSTREAM=127.0.0.1:3998 missoublin-web:ci
+          docker run -d --name web-ci --network host -e NGINX_PORT=8098 -e API_UPSTREAM=127.0.0.1:3998 -e ANDROID_CERT_SHA256=AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB missoublin-web:ci
           ok=0; for i in $(seq 1 30); do if curl -fsS -o /dev/null http://127.0.0.1:8098/; then ok=1; break; fi; sleep 1; done
           if [ "$ok" != 1 ]; then docker logs web-ci; exit 1; fi
           h="$(curl -fsS -D - -o page.html http://127.0.0.1:8098/)"; echo "$h"
@@ -75,6 +75,7 @@ jobs:
           echo "$d" | grep -qi 'permissions-policy: .*geolocation=(self)'; echo "$h" | grep -qi 'permissions-policy: .*geolocation=()'   # only the driver page may ask for the position
           ! curl -fsS http://127.0.0.1:8098/drivers | grep -q 'driver.webmanifest'
           curl -fsS http://127.0.0.1:8098/v1/readyz | grep -q ready                          # API reached through the web container
+          a="$(curl -fsS -D - http://127.0.0.1:8098/.well-known/assetlinks.json)"; echo "$a" | grep -qi 'content-type: application/json'; echo "$a" | grep -q '"package_name":"dz.missoublin.driver"'   # Android app links
           curl -fsS -X POST http://127.0.0.1:8098/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
           docker rm -f web-ci
           docker rm -f api-ci
@@ -99,6 +100,7 @@ jobs:
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost/)" = 308          # plain HTTP is sent to HTTPS
           curl -ksS https://localhost/shop/ | grep -q shop.webmanifest
           curl -ksS https://localhost/driver/ | grep -q driver.webmanifest
+          test "$(curl -ks -o /dev/null -w '%{http_code}' https://localhost/.well-known/assetlinks.json)" = 404   # not configured: no app links
           # sign-in is limited to 10 tries a minute per address: a forged X-Forwarded-For must not give a fresh allowance
           last=""; for i in $(seq 1 12); do last="$(curl -ks -o /dev/null -w '%{http_code}' -X POST https://localhost/v1/auth/login -H "X-Forwarded-For: 203.0.113.$i" -H 'content-type: application/json' -d '{"identifier":"nobody@ci.test","password":"wrong-password-123"}')"; done
           test "$last" = 429

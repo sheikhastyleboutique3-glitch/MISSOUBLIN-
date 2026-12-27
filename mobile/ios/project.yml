@@ -1,0 +1,55 @@
+# iOS project for the three MISSOUBLIN apps. Generate the Xcode project with:  brew install xcodegen && xcodegen
+# The web address is the build setting MSB_BASE_URL (for example: xcodebuild ... MSB_BASE_URL=https://your-domain).
+name: Missoublin
+options:
+  bundleIdPrefix: dz.missoublin
+  deploymentTarget: { iOS: "15.0" }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    MSB_BASE_URL: "https://example.invalid"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    GENERATE_INFOPLIST_FILE: NO
+targetTemplates:
+  WebApp:
+    type: application
+    platform: iOS
+    sources: [Sources, Assets.xcassets]
+    info:
+      path: Generated/${target_name}-Info.plist
+      properties:
+        CFBundleDisplayName: ${display_name}
+        MSBStartURL: $(MSB_BASE_URL)${path}
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: "To take a photo of a document or product you send. / Pour photographier un document ou un produit."
+        NSPhotoLibraryUsageDescription: "To choose a photo of a document or product you send. / Pour choisir la photo d'un document ou d'un produit."
+targets:
+  Shop:
+    templates: [WebApp]
+    templateAttributes: { display_name: MISSOUBLIN, path: /shop/ }
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: dz.missoublin.shop, PRODUCT_NAME: Shop } }
+  Merchant:
+    templates: [WebApp]
+    templateAttributes: { display_name: MISSOUBLIN Merchant, path: /merchant/ }
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: dz.missoublin.merchant, PRODUCT_NAME: Merchant } }
+  Driver:
+    templates: [WebApp]
+    templateAttributes: { display_name: MISSOUBLIN Driver, path: /driver/ }
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: dz.missoublin.driver, PRODUCT_NAME: Driver } }
+    info:
+      path: Generated/Driver-Info.plist
+      properties:
+        CFBundleDisplayName: MISSOUBLIN Driver
+        MSBStartURL: $(MSB_BASE_URL)/driver/
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: "To take a photo of a document you send. / Pour photographier un document."
+        NSPhotoLibraryUsageDescription: "To choose a photo of a document you send. / Pour choisir la photo d'un document."
+        NSLocationWhenInUseUsageDescription: "Shares your position with dispatch only while you are on duty and only if you allow it. / Partage votre position avec le dispatch pendant le service, si vous l'autorisez."
