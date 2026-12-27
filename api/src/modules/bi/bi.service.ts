@@ -138,10 +138,10 @@ export class BiService {
   }
 
   private async promotions(u: AuthUser, p: any): Promise<Section> {
-    const r = (await this.db.query(`select count(*)::int as n, coalesce(sum(r.discount),0)::text as d from promotion_redemptions r join promotions x on x.id=r.promotion_id where x.company_id=$1 and r.created_at >= $2 and r.created_at < $3`, [u.companyId, p.fromAt, p.toAt])).rows[0];
+    const r = (await this.db.query(`select count(*)::int as n, coalesce(sum(r.discount),0)::text as d from promotion_redemptions r join promotions x on x.id=r.promotion_id where x.company_id=$1 and r.created_at >= $2 and r.created_at < $3 and not exists (select 1 from promotion_redemption_releases z where z.redemption_id=r.id)`, [u.companyId, p.fromAt, p.toAt])).rows[0];
     const pts = (await this.db.query(`select coalesce(sum(points) filter (where kind='earn'),0)::int as earned, coalesce(-sum(points) filter (where kind='redeem'),0)::int as redeemed from loyalty_ledger where company_id=$1 and created_at >= $2 and created_at < $3`, [u.companyId, p.fromAt, p.toAt])).rows[0];
     return { key: 'promotions', title: 'Coupons and loyalty', metrics: [
-      m('coupons_used', 'Coupon uses', r.n, 'count', 'Coupons and vouchers applied to orders in the period (including orders later cancelled).'),
+      m('coupons_used', 'Coupon uses', r.n, 'count', 'Coupons and vouchers applied to orders in the period. Orders later cancelled or refused are not counted: their coupon was given back.'),
       m('discount_given', 'Discount given', r.d, 'DZD', 'Sum of discounts on those uses.'),
       m('points_earned', 'Points earned', pts.earned, 'points', 'Loyalty points awarded in the period.'),
       m('points_redeemed', 'Points redeemed', pts.redeemed, 'points', 'Loyalty points exchanged for vouchers in the period.'),

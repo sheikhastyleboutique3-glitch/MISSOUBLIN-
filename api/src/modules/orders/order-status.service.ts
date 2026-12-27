@@ -56,6 +56,9 @@ export class OrderStatusService {
       const pay = (await q.query(`update payments set status='void', updated_at=now() where order_id=$1 and status='pending' returning id`, [o.id])).rows[0];
       if (pay) await q.query(`insert into payment_events(payment_id,from_status,to_status,actor_id) values ($1,'pending','void',$2)`, [pay.id, actorId]);
       await q.query(`update delivery_assignments set status='cancelled', completed_at=now() where order_id=$1 and status in ('assigned','accepted','picked_up')`, [o.id]);
+      // The coupon (or loyalty voucher) used on this order is given back: it counts again towards neither the total nor the customer's limit.
+      const rel = (await q.query(`insert into promotion_redemption_releases(redemption_id, order_status) select id, $2 from promotion_redemptions where order_id=$1 on conflict do nothing returning redemption_id`, [o.id, to])).rows[0];
+      if (rel) await q.query(`update promotions set used_count = used_count - 1 where id = (select promotion_id from promotion_redemptions where id=$1) and used_count > 0`, [rel.redemption_id]);
       const p = (await q.query(`update parcels set status='cancelled' where order_id=$1 and status <> 'cancelled' returning id`, [o.id])).rows[0];
       if (p) await this.trackingEvent(q, p.id, 'cancelled', actorId, kind, { note: reason });
     }

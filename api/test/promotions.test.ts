@@ -131,6 +131,23 @@ describe('using a coupon at checkout', () => {
     expect([a.status, b.status].sort()).toEqual([201, 400]); expect([a.body.code, b.body.code].filter(Boolean)).toEqual(['coupon_exhausted']);
     expect((await t.db.query('select used_count from promotions where id=$1', [c.id])).rows[0].used_count).toBe(1);
   });
+  it('a coupon used on an order that is cancelled or refused is given back, once; a delivered order keeps it', async () => {
+    const c = await activate({ code: 'BACKAGAIN', maxUses: 1, perCustomerLimit: 1 });
+    const used = async () => (await t.db.query('select used_count from promotions where id=$1', [c.id])).rows[0].used_count;
+    const o1 = await order('c2', 'BACKAGAIN'); expect(o1.status).toBe(201); expect(await used()).toBe(1);
+    expect((await order('c2', 'BACKAGAIN')).body.code).toBe('coupon_exhausted');
+    expect((await as(C.c2.tok).post(`${S}/orders/${o1.body.id}/transition`, { to: 'cancelled', reason: 'changed my mind' })).status).toBe(200);
+    expect(await used()).toBe(0);
+    const o2 = await order('c2', 'BACKAGAIN'); expect(o2.status).toBe(201); expect(await used()).toBe(1);   // the same customer may use it again
+    expect((await as(M.m1.tok).post(`/v1/merchant/orders/${o2.body.id}/transition`, { to: 'rejected', reason: 'out of stock' })).status).toBe(200);
+    expect(await used()).toBe(0);
+    const o3 = await order('c3', 'BACKAGAIN'); await deliver(o3.body.id); expect(await used()).toBe(1);
+    expect((await t.db.query('select count(*)::int n from promotion_redemption_releases')).rows[0].n).toBe(2);
+    const report = (await as(U.mm.tok).get(`${P}/${c.id}`)).body;
+    expect(report.redemptions.map((r: any) => r.released).sort()).toEqual([false, true, true]);
+    expect(Number(report.total_discount)).toBe(Number(report.redemptions.find((r: any) => !r.released).discount));
+    await expect(t.db.query('delete from promotion_redemption_releases')).rejects.toThrow();
+  });
   it('a discount never exceeds the subtotal and a coupon needs no tax change', async () => {
     await activate({ code: 'HUGE', kind: 'fixed', value: 5000, perCustomerLimit: 9 });
     const o = await order('c3', 'HUGE'); const r = (await t.db.query('select subtotal, discount_total, total, tax_total from orders where id=$1', [o.body.id])).rows[0];

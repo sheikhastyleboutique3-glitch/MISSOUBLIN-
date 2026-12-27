@@ -91,8 +91,8 @@ export class PromotionsService implements OnModuleInit {
     await this.authz.assertAny(u.id, 'promotions.read');
     const p = (await this.db.query('select * from promotions where id=$1 and company_id=$2', [id, u.companyId])).rows[0];
     if (!p) throw new NotFoundException({ code: 'coupon_not_found' });
-    p.redemptions = (await this.db.query(`select r.order_id, o.order_no, r.customer_id, r.discount::text, r.created_at from promotion_redemptions r join orders o on o.id=r.order_id where r.promotion_id=$1 order by r.created_at desc limit 200`, [id])).rows;
-    p.total_discount = (await this.db.query('select coalesce(sum(discount),0)::text as t from promotion_redemptions where promotion_id=$1', [id])).rows[0].t;
+    p.redemptions = (await this.db.query(`select r.order_id, o.order_no, r.customer_id, r.discount::text, r.created_at, exists (select 1 from promotion_redemption_releases x where x.redemption_id=r.id) as released from promotion_redemptions r join orders o on o.id=r.order_id where r.promotion_id=$1 order by r.created_at desc limit 200`, [id])).rows;
+    p.total_discount = (await this.db.query('select coalesce(sum(discount),0)::text as t from promotion_redemptions r where r.promotion_id=$1 and not exists (select 1 from promotion_redemption_releases x where x.redemption_id=r.id)', [id])).rows[0].t;
     return p;
   }
 
@@ -108,7 +108,7 @@ export class PromotionsService implements OnModuleInit {
     if (p.customer_id && p.customer_id !== u.id) throw new BadRequestException({ code: 'coupon_invalid' }); // someone else's voucher looks like any unknown code
     if (subtotalCents < toCents(p.min_subtotal)) throw new BadRequestException({ code: 'coupon_below_minimum', minimum: String(p.min_subtotal) });
     if (p.max_uses !== null && p.used_count >= p.max_uses) throw new BadRequestException({ code: 'coupon_exhausted' });
-    const mine = (await q.query('select count(*)::int as n from promotion_redemptions where promotion_id=$1 and customer_id=$2', [p.id, u.id])).rows[0].n;
+    const mine = (await q.query('select count(*)::int as n from promotion_redemptions r where r.promotion_id=$1 and r.customer_id=$2 and not exists (select 1 from promotion_redemption_releases x where x.redemption_id=r.id)', [p.id, u.id])).rows[0].n;
     if (mine >= p.per_customer_limit) throw new BadRequestException({ code: 'coupon_already_used' });
     await this.journal.mapped(q, u.companyId, 'promotion_expense').catch(() => { throw new BadRequestException({ code: 'coupon_unavailable' }); }); // never promise a discount that cannot be booked
     let off = p.kind === 'percent' ? Math.round((subtotalCents * Number(p.value)) / 100) : toCents(p.value);
