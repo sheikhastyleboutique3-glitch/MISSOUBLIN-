@@ -109,6 +109,7 @@ MISSOUBLIN keeps all of them in **one system with one set of rules**:
 | Customer app (installable web app at /shop/) | 🟡 Register with phone check, sign in, shops by category, cart, checkout with coupon and cash on delivery, orders with delivery code, cancel, rating, public parcel tracking, help requests, loyalty points and vouchers, addresses, marketing choice. |
 | Merchant app (installable web app at /merchant/) | 🟡 Apply to sell, sign in, incoming orders refreshed every 30 seconds with accept, refuse with reason, preparing and ready, menu with prices, stock, options and hide/show, shops paused or resumed, approved settlements, help requests. |
 | Driver app (installable web app at /driver/) | 🟡 Apply, sign in, go online or offline, accept or decline with a reason, pick up by typing the number written on the parcel, deliver with the customer's 4-digit code, report a failed delivery, cash held, earnings and settlements, history, help. Position shared only if the driver allows it. |
+| Smart assistant | ✅ Health score, smart alerts, suggestions and live reports computed from your own data, in the back office and in the merchant app, plus questions in plain language. Statistics and rules by default; an optional language model that only rephrases and is checked number by number ([`docs/ai-assistant.md`](docs/ai-assistant.md)). |
 | Files (documents, product pictures) | ✅ Stored on the server, encrypted, type checked from the content, 5 MB at most. One server only (object storage is listed in gaps). |
 | HTTPS | ✅ Bundled proxy (Caddy) with automatic certificate: `docker compose --profile https`. Not yet tried with a public domain. |
 | Online payments, SMS, push and e-mail | 🔌 Need external integrations. Nothing is simulated. SMS has a pilot-only mode that sends nothing ([`docs/pilot.md`](docs/pilot.md)). |
@@ -293,6 +294,7 @@ There are four kinds of installation. Pick the one that matches who you are.
 For a first trial with a few known people, also read the [pilot guide](docs/pilot.md) (Arabic and French).
 
 - **Android APK and iOS apps:** [`docs/mobile.md`](docs/mobile.md). Built by the **Mobile apps** workflow in GitHub Actions and published under **Releases**.
+- **Smart assistant and the optional AI model:** [`docs/ai-assistant.md`](docs/ai-assistant.md).
 - **Cloud instead of your own server** (Render + Neon; why not Firebase): [`docs/deploy-cloud.md`](docs/deploy-cloud.md) and [`render.yaml`](render.yaml).
 
 ### 1. Server (once)
@@ -450,13 +452,13 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 | Check | Runs |
 |---|---|
-| 459 API tests in 30 files: unit, API and multi-step business chains | Every change, on PGlite |
+| 489 API tests in 32 files: unit, API and multi-step business chains | Every change, on PGlite |
 | Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal, pilot seed, pilot SMS refusal in production | Every change, real PostgreSQL 16 |
 | Docker image: build, health check, login, non-root user | Every change |
 | Whole stack with `docker compose --profile https`: HTTPS, HSTS, HTTP to HTTPS, app pages, rate limit not escapable with a forged address | Every change (certificate from Caddy's local authority, not a public one) |
-| Back office and the three apps: 156 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
+| Back office and the three apps: 163 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
 | Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
 | Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
 

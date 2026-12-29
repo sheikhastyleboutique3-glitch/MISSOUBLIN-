@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, seedUser, PW } from './helpers';
+import { setup, seedUser, PW, companyDay } from './helpers';
 import { normalizePhone } from '../src/common/phone';
 import { toCsv } from '../src/common/csv';
 
@@ -28,7 +28,7 @@ const F = '/v1/admin/finance';
 const decide = (tok: string, id: string, decision = 'approved') => as(tok).post(`/v1/approvals/${id}/decision`, { decision, comment: 'ok' });
 const A: Record<string, string> = {};  // account code -> id
 let ceo: string, fm: string, acc1: string, acc2: string, cashier: string, outsider: string, sup: string, agent: string;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => companyDay(0);
 let seq = 0;
 
 async function account(code: string, name: string, type: string, extra: object = {}) {

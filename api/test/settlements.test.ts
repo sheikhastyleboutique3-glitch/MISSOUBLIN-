@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, seedUser, PW } from './helpers';
+import { setup, seedUser, PW, companyDay } from './helpers';
 import { normalizePhone } from '../src/common/phone';
 
 // Chart codes are TEST FIXTURES (invented). Commission rates, driver fees and bonuses below are test numbers, not business policy.
@@ -13,7 +13,7 @@ const as = (tok: string) => ({
   patch: (u: string, b: object) => http().patch(u).set('Authorization', `Bearer ${tok}`).send(b),
 });
 const login = async (e: string, pw = PW) => (await http().post('/v1/auth/login').send({ identifier: e, password: pw })).body.accessToken as string;
-const F = '/v1/admin/finance', S = `${F}/settlements`, today = () => new Date().toISOString().slice(0, 10);
+const F = '/v1/admin/finance', S = `${F}/settlements`, today = () => companyDay(0);
 const A: Record<string, string> = {}; let ceo: string, fm: string, officer: string, approver: string, combo: string, cashier: string, agent: string, sup: string, acc: string;
 let seq = 0, driver: { id: string; tok: string }, customer: { tok: string; addressId: string };
 const M: Record<string, { id: string; tok: string; product: string }> = {};
@@ -78,6 +78,10 @@ describe('merchant settlement', () => {
     expect(pre.ordersAwaitingAccounting).toBe(2);
     expect(await process().then(r => r.body)).toEqual({ posted: 2, blocked: 0 });
     expect((await as(officer).get(`${S}/merchants/preview?merchantId=${M.m1.id}`)).body).toMatchObject({ sales: '2400.00', commission: '240.00', net: '2160.00', lines: 2, ordersAwaitingAccounting: 0 });
+    // "up to today" without a date means today in the company's time zone, the same as asking for that date explicitly (UTC differs for one hour of every day)
+    const same = (await as(officer).get(`${S}/merchants/preview?merchantId=${M.m1.id}&upTo=${companyDay(0)}`)).body;
+    expect(same).toMatchObject({ sales: '2400.00', lines: 2 });
+    expect((await as(officer).get(`${S}/merchants/preview?merchantId=${M.m1.id}&upTo=tomorrow`)).body.code).toBe('period_invalid');
     // a refund of 500 that the merchant bears (paid from the till)
     const refund = await approvedRefund(o1, 500);
     const sess = await as(cashier).post(`${F}/registers/${(await as(fm).get(`${F}/registers`)).body[0].id}/sessions`); expect(sess.status).toBe(201);

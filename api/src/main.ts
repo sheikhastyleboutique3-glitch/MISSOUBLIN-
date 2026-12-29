@@ -8,6 +8,7 @@ import { configureApp } from './setup';
 import { assertStrongSecret } from './common/secrets';
 import { JobsService } from './modules/workflow/jobs.service';
 import { smsFromEnv } from './modules/messaging/sms-from-env';
+import { llmFromEnv } from './modules/insights/llm.port';
 
 async function main() {
   const url = process.env.DATABASE_URL;
@@ -15,10 +16,11 @@ async function main() {
   const secret = assertStrongSecret('JWT_SECRET', process.env.JWT_SECRET);
   const enc = assertStrongSecret('DATA_ENC_KEY', process.env.DATA_ENC_KEY);
   const sms = smsFromEnv(process.env);
+  const llm = llmFromEnv(process.env);
   const db = PgDb.fromUrl(url);
   await migrate(db);
   await syncPermissions(db);
-  const app = configureApp(await NestFactory.create(AppModule.register(db, secret, enc, undefined, sms)));
+  const app = configureApp(await NestFactory.create(AppModule.register(db, secret, enc, undefined, sms, undefined, undefined, llm)));
   if (process.env.TRUST_PROXY) (app.getHttpAdapter().getInstance() as any).set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : process.env.TRUST_PROXY);
   app.enableShutdownHooks();
   await app.listen(Number(process.env.PORT ?? 3000));

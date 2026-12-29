@@ -80,6 +80,10 @@ import { AdminPromotionsController, ShopPromotionsController } from './promotion
 import { BiService } from './modules/bi/bi.service';
 import { ManagementAssistantService } from './modules/bi/management-assistant.service';
 import { AdminBiController } from './bi.controllers';
+import { AdminInsightsController, MerchantInsightsController } from './insights.controllers';
+import { InsightsService } from './modules/insights/insights.service';
+import { InsightsAskService } from './modules/insights/insights-ask.service';
+import { LanguageModel, LLM, NoLanguageModel } from './modules/insights/llm.port';
 import { JobsService } from './modules/workflow/jobs.service';
 import { RemindersService } from './modules/workflow/reminders.service';
 import { AdminWorkflowController } from './workflow.controllers';
@@ -91,12 +95,13 @@ import { ApprovalsService } from './modules/approvals/approvals.service';
 
 @Module({})
 export class AppModule {
-  static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms(), assistant: AssistantPort = new RuleBasedAssistant(), files: FileStore = new DiskFileStore(process.env.FILES_DIR ?? './data/files')): DynamicModule {
+  static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms(), assistant: AssistantPort = new RuleBasedAssistant(), files: FileStore = new DiskFileStore(process.env.FILES_DIR ?? './data/files'), llm: LanguageModel = new NoLanguageModel()): DynamicModule {
     return {
       module: AppModule,
-      controllers: [FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController],
+      controllers: [AdminInsightsController, MerchantInsightsController, FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController],
       providers: [
         { provide: DB, useValue: db },
+        { provide: LLM, useValue: llm },
         { provide: 'JWT_SECRET', useValue: jwtSecret },
         { provide: SMS, useValue: sms },
         { provide: ASSISTANT, useValue: assistant },
@@ -107,7 +112,7 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
         AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, PasswordResetService, SettingsService,
-        NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, MerchantSettlementsService, DriverSettlementsService, SuppliersService, LegalContractsService, AssetsService, ComplianceService, PoliciesService, RisksService, InternalAuditService, ItTicketsService, ItChangesService, JobsService, RemindersService, PromotionsService, BiService, ManagementAssistantService, PurchasingService, ReceivingService, SupplierInvoicesService, ProcurementReportsService, JournalService, AccountingService, FinanceOutboxService, TreasuryService, RefundPayoutService, PayrollSetupService, PayrollRunsService, HrAccess, EmployeesService, ContractsService, AttendanceService, LeaveService, RecruitmentService, StockEngine, InventoryService, AdjustmentsService,
+        NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, MerchantSettlementsService, DriverSettlementsService, SuppliersService, LegalContractsService, AssetsService, ComplianceService, PoliciesService, RisksService, InternalAuditService, ItTicketsService, ItChangesService, JobsService, RemindersService, InsightsService, InsightsAskService, PromotionsService, BiService, ManagementAssistantService, PurchasingService, ReceivingService, SupplierInvoicesService, ProcurementReportsService, JournalService, AccountingService, FinanceOutboxService, TreasuryService, RefundPayoutService, PayrollSetupService, PayrollRunsService, HrAccess, EmployeesService, ContractsService, AttendanceService, LeaveService, RecruitmentService, StockEngine, InventoryService, AdjustmentsService,
         OrderStatusService, DriversService, DispatchService, DeliveryService, TrackingService, FleetService,
         CustomersService, MerchantsService, CatalogService, CartService, OrdersService,
       ],

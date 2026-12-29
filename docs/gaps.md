@@ -58,7 +58,7 @@ Priority levels:
 - **Finance:** asset depreciation and its ledger entries; tax returns; the legal invoice format; supplier credit notes and returns; invoices without a purchase order.
 - **Intelligence:**
   - Dashboard: trends over time, comparison with the previous period, branch breakdown, exports and charts.
-  - Management assistant: an optional language-model adapter, limited to the figures the rule-based assistant already returns.
+  - Management assistant: ~~an optional language-model adapter~~ Done: see `docs/ai-assistant.md` (statistics and rules always; a language model optional, off by default, not yet tried with a real provider). Still open: personalised recommendations and demand forecasting with weather and holidays.
 - **Operations and IT:** business-hours and holiday calendars for IT deadlines; problem management; an IT asset database (CMDB); e-mail intake for tickets.
 - **Legal and governance:**
   - Contracts: clause library and e-signature.

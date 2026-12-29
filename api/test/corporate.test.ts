@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, seedUser, PW } from './helpers';
+import { setup, seedUser, PW, companyDay } from './helpers';
 
 // Dates, amounts and names are test fixtures.
 let t: Awaited<ReturnType<typeof setup>>;
@@ -8,7 +8,7 @@ const http = () => request(t.app.getHttpServer());
 const as = (tok: string) => ({ get: (u: string) => http().get(u).set('Authorization', `Bearer ${tok}`), post: (u: string, b: object = {}) => http().post(u).set('Authorization', `Bearer ${tok}`).send(b) });
 const login = async (e: string) => (await http().post('/v1/auth/login').send({ identifier: e, password: PW })).body.accessToken as string;
 const decide = (tok: string, id: string, decision = 'approved') => as(tok).post(`/v1/approvals/${id}/decision`, { decision, comment: 'ok' });
-const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const day = (n: number) => companyDay(n);
 const C = '/v1/admin/contracts', AS = '/v1/admin/assets';
 let ceo: string, cm: string, cm2: string, ca: string, combo: string, am: string, aa: string, amCombo: string, none: string;
 let cmId: string, employee: string, inactiveEmployee: string;

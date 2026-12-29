@@ -24,6 +24,14 @@ services:
         value: /data/files
       - key: SMS_MODE
         value: none
+      - key: LLM_PROVIDER      # none = rules and statistics only; see docs/ai-assistant.md
+        value: none
+      - key: LLM_BASE_URL
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
     disk:                    # uploaded documents and pictures, encrypted. Without a disk they are lost at every deploy.
       name: files
       mountPath: /data/files

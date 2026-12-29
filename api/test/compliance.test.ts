@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, seedUser, PW } from './helpers';
+import { setup, seedUser, PW, companyDay } from './helpers';
 import { addMonths } from '../src/modules/corporate/compliance.service';
 import { COMPLIANCE_EXAMPLES } from '../src/modules/corporate/compliance-examples';
 
@@ -8,7 +8,7 @@ let t: Awaited<ReturnType<typeof setup>>;
 const http = () => request(t.app.getHttpServer());
 const as = (tok: string) => ({ get: (u: string) => http().get(u).set('Authorization', `Bearer ${tok}`), post: (u: string, b: object = {}) => http().post(u).set('Authorization', `Bearer ${tok}`).send(b) });
 const login = async (e: string) => (await http().post('/v1/auth/login').send({ identifier: e, password: PW })).body.accessToken as string;
-const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const day = (n: number) => companyDay(n);
 const K = '/v1/admin/compliance';
 let co: string, lc: string, lc2: string, both: string, none: string, coId: string;
 

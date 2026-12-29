@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { setup, seedUser, PW } from './helpers';
+import { setup, seedUser, PW, companyDay } from './helpers';
 import { addDays, dayOfWeek, localDate, zonedInstant } from '../src/common/zoned';
 
 describe('time zone helpers (pure)', () => {
@@ -153,7 +153,7 @@ describe('contracts: salary data and approval', () => {
   });
   it('lists contracts about to end', async () => {
     const e = await employee('shortterm', { user: false });
-    const c = await as(hro).post(`${H}/employees/${e}/contracts`, { type: 'fixed_term', startDate: '2026-01-05', endDate: new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10), baseSalary: 40000 });
+    const c = await as(hro).post(`${H}/employees/${e}/contracts`, { type: 'fixed_term', startDate: '2026-01-05', endDate: companyDay(10), baseSalary: 40000 });
     await approve(hra, (await as(hro).post(`${H}/contracts/${c.body.id}/submit`)).body.approvalId);
     expect((await as(hrm).get(`${H}/contracts/expiring?days=30`)).body.map((x: any) => x.employee_id)).toContain(e);
     expect((await as(hro).get(`${H}/contracts/expiring`)).status).toBe(403);

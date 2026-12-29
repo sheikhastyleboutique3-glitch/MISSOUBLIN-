@@ -5,7 +5,6 @@ import { MerchantSettlementsService } from './modules/settlements/merchant-settl
 import { DriverSettlementsService } from './modules/settlements/driver-settlements.service';
 import * as D from './api.dto';
 
-const upTo = (v?: string) => v ?? new Date().toISOString().slice(0, 10);
 
 @Controller('v1/admin/finance/settlements')
 @UserTypes('staff')
@@ -13,7 +12,7 @@ export class AdminSettlementsController {
   constructor(private m: MerchantSettlementsService, private d: DriverSettlementsService) {}
 
   @Get('merchants/balances') mBalances(@CurrentUser() u: AuthUser) { return this.m.balances(u); }
-  @Get('merchants/preview') mPreview(@CurrentUser() u: AuthUser, @Query('merchantId', ParseUUIDPipe) id: string, @Query('upTo') t?: string) { return this.m.preview(u, id, upTo(t)); }
+  @Get('merchants/preview') mPreview(@CurrentUser() u: AuthUser, @Query('merchantId', ParseUUIDPipe) id: string, @Query('upTo') t?: string) { return this.m.preview(u, id, t); }
   @Post('merchants') mCreate(@CurrentUser() u: AuthUser, @Body() b: D.SettlementDto) { return this.m.create(u, b.partyId, b.upTo); }
   @Get('merchants') mList(@CurrentUser() u: AuthUser, @Query('merchantId') id?: string) { return this.m.list(u, id); }
   @Get('merchants/:id') mGet(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.m.get(u, id); }
@@ -23,7 +22,7 @@ export class AdminSettlementsController {
   @Post('merchant-adjustments') mAdjust(@CurrentUser() u: AuthUser, @Body() b: D.MerchantAdjustmentDto) { return this.m.requestAdjustment(u, b); }
 
   @Get('drivers/parties') dParties(@CurrentUser() u: AuthUser) { return this.d.parties(u); }
-  @Get('drivers/preview') dPreview(@CurrentUser() u: AuthUser, @Query('driverId', ParseUUIDPipe) id: string, @Query('upTo') t?: string) { return this.d.preview(u, id, upTo(t)); }
+  @Get('drivers/preview') dPreview(@CurrentUser() u: AuthUser, @Query('driverId', ParseUUIDPipe) id: string, @Query('upTo') t?: string) { return this.d.preview(u, id, t); }
   @Post('drivers') dCreate(@CurrentUser() u: AuthUser, @Body() b: D.SettlementDto) { return this.d.create(u, b.partyId, b.upTo); }
   @Get('drivers') dList(@CurrentUser() u: AuthUser, @Query('driverId') id?: string) { return this.d.list(u, id); }
   @Get('drivers/:id') dGet(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.d.get(u, id); }
