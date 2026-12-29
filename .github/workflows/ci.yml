@@ -89,6 +89,11 @@ jobs:
         run: |
           if node dist/main.js > refuse.log 2>&1; then exit 1; fi
           grep -q PILOT_ACK refuse.log
+      - name: The server refuses a half-configured language model
+        env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci", JWT_SECRET: "3f9a1c7e5b2d4086a1e3c5f7092b4d6e8a0c1e3f5a7b9d2c4e6f8a0b1c3d5e7f", DATA_ENC_KEY: "7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e", LLM_PROVIDER: openai-compatible, LLM_BASE_URL: "https://api.example.com/v1", LLM_MODEL: some-model }
+        run: |
+          if node dist/main.js > refuse-llm.log 2>&1; then exit 1; fi
+          grep -q LLM_API_KEY refuse-llm.log
       - name: The whole stack starts with docker compose and the HTTPS proxy, and the client address cannot be forged
         working-directory: .
         run: |

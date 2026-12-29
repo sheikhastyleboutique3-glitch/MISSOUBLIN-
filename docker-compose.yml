@@ -22,6 +22,12 @@ services:
       SMS_MODE: ${SMS_MODE:-none}
       PILOT_PHONES: ${PILOT_PHONES:-}
       PILOT_ACK: ${PILOT_ACK:-}
+      # Smart assistant: "none" = rules and statistics only. A language model is optional (docs/ai-assistant.md).
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_TIMEOUT_MS: ${LLM_TIMEOUT_MS:-15000}
     # Uploaded documents and pictures, stored encrypted with DATA_ENC_KEY. Back this volume up together with the database.
     volumes: [files:/data/files]
     # Reachable from this machine only; people use the web container below, which forwards /v1 here.

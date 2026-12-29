@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, seedUser, PW } from './helpers';
+import { setup, seedUser, PW, companyDay } from './helpers';
 
 // Chart codes, prices, quantities and the 10% tax below are TEST FIXTURES (invented), not Algerian rules.
 let t: Awaited<ReturnType<typeof setup>>;
@@ -11,7 +11,7 @@ const as = (tok: string) => ({
   put: (u: string, b: object) => http().put(u).set('Authorization', `Bearer ${tok}`).send(b),
 });
 const login = async (e: string) => (await http().post('/v1/auth/login').send({ identifier: e, password: PW })).body.accessToken as string;
-const F = '/v1/admin/finance', P = '/v1/admin/procurement', today = () => new Date().toISOString().slice(0, 10);
+const F = '/v1/admin/finance', P = '/v1/admin/procurement', today = () => companyDay(0);
 const A: Record<string, string> = {};
 let payer: string, ceo: string, fm: string, acc: string, req: string, head: string, officer: string, pmgr: string, recv: string, ap: string, combo: string, buyerRecv: string, reqBuyer: string;
 let bankAcct: string, warehouse: string, item: string, supplier: string, seq = 0;
@@ -235,7 +235,7 @@ describe('Scenario C: request -> order -> receipt -> invoice -> approval -> paym
 
   it('reports: supplier balance and ageing come from the invoices and the ledger and agree', async () => {
     const bals = (await as(fm).get(`${P}/reports/supplier-balances`)).body; expect(bals.find((b: any) => b.supplier_id === supplier).owed).toBe('560.00');
-    const ag = (await as(fm).get(`${P}/reports/ap-aging?asOf=${new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10)}`)).body;
+    const ag = (await as(fm).get(`${P}/reports/ap-aging?asOf=${companyDay(40)}`)).body;
     expect(ag.buckets.d31_60).toBe('560.00'); expect(ag.total).toBe('560.00');
     const perf = (await as(fm).get(`${P}/reports/supplier-performance`)).body.find((p: any) => p.supplier_id === supplier);
     expect(Number(perf.rejected_qty)).toBe(1); expect(Number(perf.price_variance)).toBe(5);

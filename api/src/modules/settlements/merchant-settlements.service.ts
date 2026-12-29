@@ -82,8 +82,11 @@ export class MerchantSettlementsService implements OnModuleInit {
   }
   private out(c: Calc) { return { sales: fromCents(c.sales), commission: fromCents(c.commission), refunds: fromCents(c.refunds), adjustments: fromCents(c.adjustments), fees: fromCents(c.fees), net: fromCents(c.net), lines: c.lines.length }; }
 
-  async preview(u: AuthUser, merchantId: string, upTo: string) {
+  /** Without a date, "up to today" means today in the COMPANY's time zone (the zone the ledger dates are in), not in UTC. */
+  async preview(u: AuthUser, merchantId: string, upToIn?: string) {
     await this.authz.assert(u.id, 'settlements.read');
+    if (upToIn !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(upToIn)) throw new BadRequestException({ code: 'period_invalid' });
+    const upTo = upToIn ?? localDate(new Date(), await this.settings.getValue<string>(this.db, u.companyId, 'company.timezone'));
     if (!(await this.db.query('select 1 from merchants where id=$1 and company_id=$2', [merchantId, u.companyId])).rowCount) throw new NotFoundException({ code: 'merchant_not_found' });
     const awaiting = (await this.db.query(`select count(*)::int as n from finance_outbox o join orders ord on ord.id::text=o.ref_id where o.company_id=$1 and o.type='order_completed' and o.status <> 'posted' and ord.merchant_id=$2`, [u.companyId, merchantId])).rows[0].n;
     return { ...this.out(await this.calc(this.db, u.companyId, merchantId, upTo)), ordersAwaitingAccounting: awaiting }; // orders not yet posted are not settled

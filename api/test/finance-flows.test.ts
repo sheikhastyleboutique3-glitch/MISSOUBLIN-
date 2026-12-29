@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, seedUser, PW } from './helpers';
+import { setup, seedUser, PW, companyDay } from './helpers';
 import { normalizePhone } from '../src/common/phone';
 
 // Chart codes are TEST FIXTURES (invented), not the national chart.
@@ -13,7 +13,7 @@ const as = (tok: string) => ({
   patch: (u: string, b: object) => http().patch(u).set('Authorization', `Bearer ${tok}`).send(b),
 });
 const login = async (e: string, pw = PW) => (await http().post('/v1/auth/login').send({ identifier: e, password: pw })).body.accessToken as string;
-const F = '/v1/admin/finance', today = () => new Date().toISOString().slice(0, 10);
+const F = '/v1/admin/finance', today = () => companyDay(0);
 const A: Record<string, string> = {}; let ceo: string, fm: string, acc1: string, acc2: string, cashier: string, sup: string, agent: string;
 let seq = 0, driver: { id: string; tok: string }, customer: { tok: string; addressId: string; id: string }, regId: string, bankId: string;
 const M: Record<string, { id: string; tok: string; product: string }> = {};

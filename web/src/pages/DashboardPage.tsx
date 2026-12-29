@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { LOCALE, useI18n } from '../i18n';
 import { ErrorBox, Field, formatValue, Loading, Notice, Page } from '../components/ui';
+import { InsightsPanel } from '../components/InsightsPanel';
 
 interface Metric { key: string; label: string; value: number | string | null; unit: string; definition: string }
 interface Section { key: string; title: string; metrics: Metric[]; lists?: Record<string, any[]> }
@@ -28,6 +29,7 @@ export function DashboardPage() {
         <Field label={t('dash.to')}><input type="date" value={to} onChange={e => setTo(e.target.value)} /></Field>
         <button className="btn">{t('dash.apply')}</button>
       </form>}>
+      <InsightsPanel scope="company" />
       <ErrorBox error={error} />
       {!data && !error && <Loading />}
       {data && <>

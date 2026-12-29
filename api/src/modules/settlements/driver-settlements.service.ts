@@ -53,8 +53,11 @@ export class DriverSettlementsService implements OnModuleInit {
   }
   private out(c: { deliveries: number; fees: number; bonuses: number; deductions: number; net: number }) { return { deliveries: c.deliveries, fees: fromCents(c.fees), bonuses: fromCents(c.bonuses), deductions: fromCents(c.deductions), net: fromCents(c.net) }; }
 
-  async preview(u: AuthUser, driverId: string, upTo: string) {
+  /** Without a date, "up to today" means today in the COMPANY's time zone (the zone the ledger dates are in), not in UTC. */
+  async preview(u: AuthUser, driverId: string, upToIn?: string) {
     await this.authz.assert(u.id, 'settlements.read');
+    if (upToIn !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(upToIn)) throw new BadRequestException({ code: 'period_invalid' });
+    const upTo = upToIn ?? localDate(new Date(), await this.settings.getValue<string>(this.db, u.companyId, 'company.timezone'));
     if (!(await this.db.query('select 1 from drivers where user_id=$1 and company_id=$2', [driverId, u.companyId])).rowCount) throw new NotFoundException({ code: 'driver_not_found' });
     return this.out(await this.calc(this.db, u.companyId, driverId, upTo));
   }

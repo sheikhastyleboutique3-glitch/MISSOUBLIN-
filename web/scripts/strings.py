@@ -1452,6 +1452,60 @@ S.update({
 'alert.sound_off': ('Sound off', 'Son coupé', 'الصوت متوقف', 'الصوت مطفي'),
 })
 
+S.update({
+'ai.title': ('Smart assistant', 'Assistant intelligent', 'المساعد الذكي', 'المساعد الذكي'),
+'ai.live': ('Analysing your data now', 'Analyse de vos données en cours', 'يحلل بياناتك الآن', 'يحلل في بياناتك دروك'),
+'ai.score': ('Business health', 'Santé de l’activité', 'صحة النشاط', 'صحة الخدمة'),
+'ai.score_none': ('Not enough data yet for a score', 'Pas encore assez de données pour une note', 'لا توجد بيانات كافية للمؤشر بعد', 'ما كاينش بيانات كافية للمؤشر باعد'),
+'ai.band.excellent': ('Excellent', 'Excellent', 'ممتاز', 'ممتاز'),
+'ai.band.good': ('Good', 'Bon', 'جيد', 'مليح'),
+'ai.band.watch': ('Needs attention', 'À surveiller', 'يحتاج انتباهاً', 'يحتاج انتباه'),
+'ai.band.risky': ('At risk', 'À risque', 'في خطر', 'في خطر'),
+'ai.kind.alert': ('Smart alert', 'Alerte intelligente', 'تنبيه ذكي', 'تنبيه ذكي'),
+'ai.kind.suggestion': ('Smart suggestion', 'Suggestion intelligente', 'اقتراح ذكي', 'اقتراح ذكي'),
+'ai.kind.report': ('Live report', 'Rapport en direct', 'تقرير لحظي', 'تقرير لحظي'),
+'ai.kind.note': ('Note', 'Remarque', 'ملاحظة', 'ملاحظة'),
+'ai.cat.orders': ('Orders', 'Commandes', 'الطلبات', 'الطلبات'),
+'ai.cat.delivery': ('Delivery', 'Livraison', 'التوصيل', 'التوصيل'),
+'ai.cat.support': ('Support', 'Support', 'الدعم', 'الدعم'),
+'ai.cat.stock': ('Stock', 'Stock', 'المخزون', 'المخزون'),
+'ai.cat.finance': ('Finance', 'Finance', 'المالية', 'المالية'),
+'ai.cat.system': ('System', 'Système', 'النظام', 'النظام'),
+'ai.cat.merchants': ('Merchants', 'Commerçants', 'التجار', 'التجار'),
+'ai.cat.products': ('Products', 'Produits', 'المنتجات', 'المنتجات'),
+'ai.cat.reviews': ('Reviews', 'Avis', 'التقييمات', 'التقييمات'),
+'ai.go': ('Open', 'Ouvrir', 'افتح', 'افتح'),
+'ai.more': ('Show {n} more', 'Voir {n} de plus', 'عرض {n} أخرى', 'شوف {n} أخرين'),
+'ai.less': ('Show less', 'Voir moins', 'عرض أقل', 'شوف أقل'),
+'ai.empty': ('No insights yet. They appear as orders come in.', 'Pas encore d’analyses. Elles apparaissent au fil des commandes.', 'لا توجد تحليلات بعد. تظهر مع وصول الطلبات.', 'ما كاينش تحليلات باعد. تبان كي تجي الطلبات.'),
+'ai.ask_label': ('Ask the assistant', 'Demander à l’assistant', 'اسأل المساعد', 'اسأل المساعد'),
+'ai.ask_ph': ('For example: How are my sales? What should I fix first?', 'Par exemple : Comment vont mes ventes ? Que corriger d’abord ?', 'مثلاً: كيف مبيعاتي؟ ماذا أصلح أولاً؟', 'مثلاً: كيفاش المبيعات تاعي؟ واش نصلح لول؟'),
+'ai.ask_btn': ('Ask', 'Demander', 'اسأل', 'اسأل'),
+'ai.asking': ('Thinking…', 'Réflexion…', 'يفكّر…', 'يفكر…'),
+'ai.by_rules': ('Answer from fixed rules, using the figures above', 'Réponse par règles fixes, à partir des chiffres ci-dessus', 'جواب بقواعد ثابتة من الأرقام أعلاه', 'جواب بقواعد ثابتة من الأرقام لي فوق'),
+'ai.by_model': ('Phrased by an AI model; every number checked against the figures above', 'Formulé par un modèle d’IA ; chaque nombre vérifié', 'صاغه نموذج ذكاء اصطناعي، وتم التحقق من كل رقم', 'صاغو نموذج ذكاء اصطناعي، وكل رقم تأكدنا منو'),
+'ai.fallback': ('The AI model was not used (it is unavailable or its answer did not match the figures). This is the rule-based answer.', 'Le modèle d’IA n’a pas été utilisé (indisponible ou réponse non conforme aux chiffres). Voici la réponse par règles.', 'لم يُستعمل نموذج الذكاء الاصطناعي (غير متاح أو جوابه لا يطابق الأرقام). هذا الجواب بالقواعد.', 'ما استعملناش نموذج الذكاء الاصطناعي (ما خدمش ولا جوابو ما يطابقش الأرقام). هذا الجواب بالقواعد.'),
+'ai.not_configured': ('The AI model is switched on but no provider is configured yet. Answered by rules.', 'Le modèle d’IA est activé mais aucun fournisseur n’est configuré. Réponse par règles.', 'نموذج الذكاء الاصطناعي مفعّل لكن لم يُضبط مزوّد بعد. الجواب بالقواعد.', 'نموذج الذكاء الاصطناعي مفعّل بصح ما ضبطناش مزوّد باعد. الجواب بالقواعد.'),
+'ai.how': ('How is the score computed?', 'Comment la note est-elle calculée ?', 'كيف يُحسب المؤشر؟', 'كيفاش يتحسب المؤشر؟'),
+'ai.how_note': ('A weighted average of the measures that could be computed (0 to 100). A measure with too little data is left out, never counted as zero.', 'Moyenne pondérée des mesures calculables (0 à 100). Une mesure sans assez de données est écartée, jamais comptée comme zéro.', 'متوسط مرجّح للمقاييس التي أمكن حسابها (من 0 إلى 100). المقياس الذي لا تكفي بياناته يُستبعد ولا يُحسب صفراً.', 'متوسط مرجّح للمقاييس لي تحسبو (من 0 لـ100). المقياس لي بياناتو قليلة يتخلى ما يتحسبش صفر.'),
+'ai.weight': ('weight {w}', 'poids {w}', 'الوزن {w}', 'الوزن {w}'),
+'ai.factor.completion': ('Orders completed (not cancelled)', 'Commandes menées à terme', 'الطلبات المكتملة (غير الملغاة)', 'الطلبات لي كملو (ماشي الملغية)'),
+'ai.factor.delivery': ('Delivery success', 'Réussite des livraisons', 'نجاح التوصيل', 'نجاح التوصيل'),
+'ai.factor.support': ('Support tickets on time', 'Tickets de support dans les temps', 'تذاكر الدعم في وقتها', 'تيكيات الدعم في وقتها'),
+'ai.factor.back_office': ('Back office up to date', 'Back-office à jour', 'الإدارة الخلفية محدّثة', 'الإدارة محدّثة'),
+'ai.factor.acceptance': ('Orders accepted', 'Commandes acceptées', 'الطلبات المقبولة', 'الطلبات لي قبلتهم'),
+'ai.factor.speed': ('Speed of accepting orders', 'Rapidité d’acceptation', 'سرعة قبول الطلبات', 'سرعة قبول الطلبات'),
+'ai.factor.stock': ('Products in stock', 'Produits en stock', 'المنتجات المتوفرة', 'المنتجات المتوفرة'),
+'ai.factor.rating': ('Customer rating', 'Note des clients', 'تقييم الزبائن', 'تقييم الزبائن'),
+'ai.disclaimer': ('Based on your own data, last 7 and 28 days. Estimates are averages of past weeks, not promises.', 'Basé sur vos données, 7 et 28 derniers jours. Les estimations sont des moyennes des semaines passées, pas des promesses.', 'مبني على بياناتك، آخر 7 و28 يوماً. التقديرات متوسطات أسابيع سابقة وليست وعوداً.', 'مبني على بياناتك، آخر 7 و28 يوم. التقديرات متوسط جمعات فاتت ماشي وعود.'),
+'ai.refresh': ('Refresh', 'Actualiser', 'تحديث', 'حدّث'),
+'set.insights.ai_enabled': ('Let an AI model phrase the assistant’s answers (the summary figures are sent to the configured provider)', 'Laisser un modèle d’IA formuler les réponses de l’assistant (les chiffres de synthèse sont envoyés au fournisseur configuré)', 'السماح لنموذج ذكاء اصطناعي بصياغة أجوبة المساعد (تُرسل الأرقام الملخّصة إلى المزوّد المضبوط)', 'خلّي نموذج ذكاء اصطناعي يصيغ أجوبة المساعد (الأرقام الملخصة تتبعت للمزوّد لي مضبوط)'),
+})
+
+S.update({
+'ai.unavailable': ('The assistant is not available right now. The rest of the page is correct.', 'L’assistant n’est pas disponible pour le moment. Le reste de la page est correct.', 'المساعد غير متاح الآن. باقي الصفحة سليم.', 'المساعد ما خدامش دروك. باقي الصفحة مليح.'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:
