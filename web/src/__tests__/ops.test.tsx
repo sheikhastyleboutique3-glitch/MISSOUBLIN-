@@ -146,6 +146,7 @@ describe('support tickets and customers', () => {
     await waitFor(() => expect(api.calls.some(c => c.path === '/admin/support/tickets/t1/comments')).toBe(true));
     expect(api.calls.find(c => c.path === '/admin/support/tickets/t1/refund')!.body).toEqual({ amount: 450.5, reason: 'Item arrived broken' });
     expect(api.calls.find(c => c.path === '/admin/support/tickets/t1/comments')!.body).toEqual({ body: 'Checking with the merchant', internal: true });
+    expect(api.calls.some(c => c.path === '/files?purpose=ticket_attachment&entityId=t1')).toBe(true);          // the ticket's attachments are listed
   });
   it('search and filters become server query parameters', async () => {
     const api = fakeApi(base(['support.read'], { 'GET /admin/support/tickets': () => ({ body: [] }) }));

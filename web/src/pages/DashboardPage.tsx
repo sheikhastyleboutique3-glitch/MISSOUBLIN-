@@ -44,7 +44,7 @@ export function DashboardPage() {
                 <article key={m.key} className={`metric${m.value === null ? ' metric-null' : ''}`} data-key={m.key}>
                   <div className="metric-label">{label(m)}</div>
                   <div className="metric-value">{formatValue(m.value, m.unit, LOCALE[lang], t)}</div>
-                  <details><summary>{t('dash.definition')}</summary><p dir="ltr" lang="en">{m.definition}</p></details>
+                  <details><summary>{t('dash.definition')}</summary>{has(`bi.d.${m.key}`) ? <p dir="auto">{t(`bi.d.${m.key}`)}</p> : <p dir="ltr" lang="en">{m.definition}</p>}</details>
                 </article>
               ))}
             </div>

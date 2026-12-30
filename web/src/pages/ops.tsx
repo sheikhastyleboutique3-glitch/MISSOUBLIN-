@@ -81,6 +81,7 @@ function TicketDetail({ id, reload }: { id: string; reload: () => Promise<void> 
       <div>
         <Facts items={[['tk.category', fmt(data.category, 'enum:tk.cat.')], ['tk.priority', fmt(data.priority, 'enum:tk.pri.')], ['tk.requester', fmt(data.requester_type, 'enum:actor.')], ['tk.channel', data.channel], ['tk.order', data.order?.order_no], ['tk.first_response', fmt(data.first_response_at, 'datetime')]]} />
         <p dir="auto">{data.description}</p>
+        <StaffFiles purpose="ticket_attachment" entityId={id} writePerm="support.work" title="files.ticket" />
         <h3>{t('tk.conversation')}</h3>
         <ol className="timeline">{(data.comments ?? []).map((c: any) => <li key={c.id}>{fmt(c.created_at, 'datetime')} · {c.internal ? <strong>{t('tk.internal')}: </strong> : null}<span dir="auto">{c.body}</span></li>)}</ol>
         {can('support.work') && <form onSubmit={send} className="subform" aria-label={t('tk.reply')}>

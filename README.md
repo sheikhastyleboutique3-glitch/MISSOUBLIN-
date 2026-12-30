@@ -453,7 +453,7 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 | Check | Runs |
 |---|---|
-| 507 API tests in 35 files: unit, API and multi-step business chains | Every change, on PGlite |
+| 511 API tests in 36 files: unit, API and multi-step business chains | Every change, on PGlite |
 | Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal, pilot seed, pilot SMS refusal in production | Every change, real PostgreSQL 16 |

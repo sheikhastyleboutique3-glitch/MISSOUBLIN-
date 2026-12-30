@@ -4,7 +4,7 @@ import { LOCALE, useI18n } from '../i18n';
 import { ErrorBox, Field, Notice } from './ui';
 import { useAuth } from '../auth';
 
-export type FilePurpose = 'driver_document' | 'merchant_document' | 'product_image' | 'contract_document' | 'candidate_cv' | 'employee_document';
+export type FilePurpose = 'driver_document' | 'merchant_document' | 'product_image' | 'contract_document' | 'candidate_cv' | 'employee_document' | 'ticket_attachment';
 export const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPT = { images: 'image/jpeg,image/png,image/webp', all: 'image/jpeg,image/png,image/webp,application/pdf' };
 
