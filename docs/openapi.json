@@ -5070,9 +5070,117 @@
         }
       }
     },
+    "/v1/admin/bi/dashboard.csv": {
+      "get": {
+        "operationId": "AdminBiController.dashboardCsv",
+        "tags": [
+          "admin/bi"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
     "/v1/admin/bi/executive": {
       "get": {
         "operationId": "AdminBiController.executive",
+        "tags": [
+          "admin/bi"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/bi/trend": {
+      "get": {
+        "operationId": "AdminBiController.trend",
+        "tags": [
+          "admin/bi"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/bi/trend.csv": {
+      "get": {
+        "operationId": "AdminBiController.trendCsv",
         "tags": [
           "admin/bi"
         ],

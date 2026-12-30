@@ -117,6 +117,41 @@ describe('with a worked example', () => {
   });
 });
 
+describe('daily series, wilaya breakdown and spreadsheet export', () => {
+  const trend = async (tok = U.exec.tok, q = '') => (await as(tok).get(`${B}/trend${q}`)).body;
+  const sum = (a: any[]) => a.reduce((x, y) => x + Number(y), 0);
+  it('one value per local day; quiet days are zeros, not gaps; totals match the dashboard', async () => {
+    const d = await dash(); const tr = await trend();
+    expect(tr.days).toHaveLength(30); expect(tr.days[0]).toBe(d.period.from); expect(tr.days[29]).toBe(d.period.to);
+    expect(tr.series.orders_placed).toHaveLength(30); expect(sum(tr.series.orders_placed)).toBe(4); expect(tr.series.orders_placed[29]).toBe(4);   // all placed today
+    expect(tr.series.gmv_completed[29]).toBe('2200.00'); expect(tr.series.gmv_completed[0]).toBe('0.00');
+    expect(sum(tr.series.orders_completed)).toBe(2); expect(sum(tr.series.deliveries_delivered)).toBe(2); expect(sum(tr.series.tickets_opened)).toBe(1);
+  });
+  it('a series appears only for readers who may see its section', async () => {
+    expect(Object.keys((await trend(U.ordersonly.tok)).series).sort()).toEqual(['gmv_completed', 'orders_completed', 'orders_placed']);
+    expect((await trend(U.plain.tok)).series).toEqual({});
+    expect((await as(U.nobi.tok).get(`${B}/trend`)).status).toBe(403);
+    expect((await as(U.exec.tok).get(`${B}/trend?from=2020-01-01&to=2022-01-01`)).status).toBe(400);
+  });
+  it('orders by delivery wilaya', async () => {
+    expect(sec(await dash(), 'commerce').lists.by_wilaya).toEqual([{ wilaya: 'Alger', orders: 4, completed: 2, gmv: '2200.00' }]);
+    expect(sec((await as(U.exec.tok).get(`${B}/executive`)).body, 'commerce').lists).toBeUndefined();
+  });
+  it('the dashboard and the series download as CSV, with the same permissions', async () => {
+    const r = await as(U.exec.tok).get(`${B}/dashboard.csv`);
+    expect(r.status).toBe(200); expect(r.headers['content-type']).toMatch(/^text\/csv/); expect(r.headers['content-disposition']).toContain('dashboard.csv');
+    const lines = r.text.trim().split('\r\n');
+    expect(lines[0]).toBe('section,metric,label,value,unit,previous,change,change_kind,period_from,period_to,previous_from,previous_to');
+    expect(lines.find(l => l.startsWith('commerce,orders_placed,'))).toMatch(/^commerce,orders_placed,Orders placed,4,count,0,,,/);
+    expect(lines.find(l => l.startsWith('support,tickets_open_now,'))).toMatch(/,1,count,,,,\d{4}-\d{2}-\d{2},\d{4}-\d{2}-\d{2},,$/);   // a picture of now: no previous
+    const own = (await as(U.ordersonly.tok).get(`${B}/dashboard.csv`)).text.trim().split('\r\n').slice(1);
+    expect(own.length).toBeGreaterThan(0); expect(own.every(l => l.startsWith('commerce,'))).toBe(true);
+    expect((await as(U.nobi.tok).get(`${B}/dashboard.csv`)).status).toBe(403);
+    const t2 = (await as(U.exec.tok).get(`${B}/trend.csv`)).text.trim().split('\r\n');
+    expect(t2[0]).toBe('date,orders_placed,orders_completed,gmv_completed,deliveries_delivered,deliveries_failed,tickets_opened'); expect(t2).toHaveLength(31);
+  });
+});
+
 describe('comparison with the period just before', () => {
   const metric = (d: any, s: string, k: string) => sec(d, s).metrics.find((x: any) => x.key === k);
   it('the change is in percent of the previous value, in points for rates, and unknown rather than invented', () => {
@@ -180,3 +215,11 @@ describe('people are told about orders (feeds the inbox and push)', () => {
   });
 });
 
+describe('days are company days, not UTC days', () => {
+  it('an order at 00:30 in Algiers counts on that local day, though it is still the previous day in UTC', async () => {
+    const id = (await t.db.query(`select id from orders where status not in ('completed','cancelled') limit 1`)).rows[0].id;
+    await t.db.query(`update orders set created_at='2020-03-29T23:30:00Z' where id=$1`, [id]);   // 30 March 00:30 in Africa/Algiers (UTC+1)
+    const tr = (await as(U.exec.tok).get(`${B}/trend?from=2020-03-29&to=2020-03-30`)).body;
+    expect(tr.days).toEqual(['2020-03-29', '2020-03-30']); expect(tr.series.orders_placed).toEqual([0, 1]);
+  });
+});
