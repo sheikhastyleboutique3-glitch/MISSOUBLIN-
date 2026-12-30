@@ -8,6 +8,7 @@ import { ForgotPassword } from '../components/PasswordReset';
 import { PartyAuthProvider, useParty } from './shopAuth';
 import { Files } from '../components/Files';
 import { OfflineNotice } from '../components/Offline';
+import { PushSwitch } from '../components/PushSwitch';
 
 const ORDER_ST = ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'rejected', 'cancelled', 'delivery_failed'];
 const TICKET_ST = ['new', 'assigned', 'in_progress', 'waiting_customer', 'escalated', 'resolved', 'closed'];
@@ -269,7 +270,7 @@ function AccountScreen() {
   const del = async (id: string) => { setErr(null); try { await api('DELETE', `/shop/addresses/${id}`); await load(); } catch (x) { setErr(x); } };
   const redeem = async (e: FormEvent) => { e.preventDefault(); setErr(null); setMsg(null); try { const r = await api<any>('POST', '/shop/loyalty/redeem', { points: Math.trunc(Number(points)) }); setPoints(''); setMsg(t('shop.voucher', { code: r.code, value: money(r.value) })); await load(); } catch (x) { setErr(x); } };
   const setMarketing = async (c: boolean) => { setErr(null); try { await api('PUT', '/shop/me/marketing-consent', { consent: c }); setConsent(c); } catch (x) { setErr(x); } };
-  return <div><h1>{profile?.fullName}</h1><p className="muted" dir="ltr">{profile?.phone}</p><ErrorBox error={err} />{msg && <Notice kind="ok">{msg}</Notice>}
+  return <div><h1>{profile?.fullName}</h1><p className="muted" dir="ltr">{profile?.phone}</p><PushSwitch /><ErrorBox error={err} />{msg && <Notice kind="ok">{msg}</Notice>}
     <section className="card"><h2>{t('shop.loyalty')}</h2>{!loyalty ? <Loading /> : !loyalty.enabled && loyalty.balance === 0 ? <p className="muted">{t('shop.loyalty_off')}</p> : <>
       <p data-points><strong>{t('shop.points', { n: loyalty.balance })}</strong></p>
       {loyalty.enabled && loyalty.balance > 0 && <form className="row" onSubmit={redeem} aria-label={t('shop.redeem')}><input aria-label={t('shop.redeem_points')} type="number" min={1} max={loyalty.balance} step={1} value={points} onChange={e => setPoints(e.target.value)} required /><button className="btn btn-small">{t('shop.redeem')}</button></form>}

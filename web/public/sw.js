@@ -39,4 +39,22 @@ if (typeof self !== 'undefined' && typeof self.skipWaiting === 'function') {
     }).catch(function () { return caches.match(r.shell).then(function (hit) { return hit || Response.error(); }); }));
   });
 }
-if (typeof module !== 'undefined') module.exports = { route: route, CACHE: CACHE };
+/** A pushed message: { title, body, url, tag } (encrypted by the server for this phone only; the browser decrypts it). */
+function notice(data) {
+  var d = data || {};
+  return { title: String(d.title || 'MISSOUBLIN'), options: { body: String(d.body || ''), tag: String(d.tag || 'msb'), renotify: true, icon: '/favicon.svg', badge: '/favicon.svg', data: { url: typeof d.url === 'string' && /^\/(?![\/\\])/.test(d.url) ? d.url : '/' } } };
+}
+if (typeof self !== 'undefined' && typeof self.skipWaiting === 'function') {
+  self.addEventListener('push', function (e) {
+    var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+    var n = notice(d); e.waitUntil(self.registration.showNotification(n.title, n.options));
+  });
+  self.addEventListener('notificationclick', function (e) {
+    e.notification.close(); var url = (e.notification.data && e.notification.data.url) || '/';
+    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+      for (var i = 0; i < cs.length; i++) { if (new URL(cs[i].url).pathname.indexOf(url) === 0 && 'focus' in cs[i]) return cs[i].focus(); }
+      return self.clients.openWindow(url);
+    }));
+  });
+}
+if (typeof module !== 'undefined') module.exports = { route: route, notice: notice, CACHE: CACHE };

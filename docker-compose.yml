@@ -29,6 +29,10 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-none}
       # "postgres" when more than one API server runs (shared counters); "memory" for one server.
       RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-memory}
+      # Push notifications to phones (Web Push). Empty = off. Keys: docker compose run --rm api node dist/push-keys-cli.js
+      PUSH_VAPID_PUBLIC_KEY: ${PUSH_VAPID_PUBLIC_KEY:-}
+      PUSH_VAPID_PRIVATE_KEY: ${PUSH_VAPID_PRIVATE_KEY:-}
+      PUSH_SUBJECT: ${PUSH_SUBJECT:-}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
       RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-10}
       LLM_BASE_URL: ${LLM_BASE_URL:-}

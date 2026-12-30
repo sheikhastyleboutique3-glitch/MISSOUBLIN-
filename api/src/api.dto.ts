@@ -308,6 +308,9 @@ export class AdjustPointsDto { @IsUUID() customerId: string; @IsInt() @Min(-1e7)
 export class PeriodQuery { @IsOptional() @Matches(DATE) from?: string; @IsOptional() @Matches(DATE) to?: string }
 
 // ---- management assistant (Phase 8d) ----
+export class PushKeysDto { @IsString() @MaxLength(200) p256dh: string; @IsString() @MaxLength(100) auth: string }
+export class PushSubscriptionDto { @IsString() @MaxLength(1000) endpoint: string; @ValidateNested() @Type(() => PushKeysDto) keys: PushKeysDto }
+export class PushEndpointDto { @IsString() @MaxLength(1000) endpoint: string }
 export class InsightAskDto { @IsString() @MinLength(3) @MaxLength(300) question: string }
 export class AskDto { @IsString() @MinLength(3) @MaxLength(300) question: string; @IsOptional() @Matches(DATE) from?: string; @IsOptional() @Matches(DATE) to?: string }
 

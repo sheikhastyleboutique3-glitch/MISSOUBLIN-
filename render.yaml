@@ -24,6 +24,12 @@ services:
         value: /data/files
       - key: SMS_MODE
         value: none
+      - key: PUSH_VAPID_PUBLIC_KEY   # push to phones; generate with: node dist/push-keys-cli.js (Render Shell). Empty = off
+        sync: false
+      - key: PUSH_VAPID_PRIVATE_KEY
+        sync: false
+      - key: PUSH_SUBJECT
+        sync: false
       - key: LLM_PROVIDER      # none = rules and statistics only; see docs/ai-assistant.md
         value: none
       - key: LLM_BASE_URL
