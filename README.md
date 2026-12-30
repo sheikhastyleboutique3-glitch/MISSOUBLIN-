@@ -1,224 +1,264 @@
 <p align="center">
-  <img src="docs/images/banner.svg" alt="MISSOUBLIN — المسبلين" width="100%">
+  <img src="docs/images/banner.svg" alt="MISSOUBLIN — المسبلين · توصيل بالأمانة" width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/sheikhastyleboutique3-glitch/MISSOUBLIN-/actions/workflows/ci.yml"><img src="https://github.com/sheikhastyleboutique3-glitch/MISSOUBLIN-/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white" alt="NestJS 11">
+  <a href="https://github.com/sheikhastyleboutique3-glitch/MISSOUBLIN-/actions/workflows/mobile.yml"><img src="https://github.com/sheikhastyleboutique3-glitch/MISSOUBLIN-/actions/workflows/mobile.yml/badge.svg" alt="Mobile apps"></a>
+  <img src="https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white" alt="NestJS 12">
+  <img src="https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black" alt="React + Vite">
   <img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
-  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white" alt="Node.js 22">
-  <img src="https://img.shields.io/badge/languages-dz%20%C2%B7%20ar%20%C2%B7%20fr%20%C2%B7%20en-006233" alt="4 languages">
-  <img src="https://img.shields.io/badge/status-pre--production%2C%20pilot%20next-D49B2A" alt="Status: pre-production">
+  <img src="https://img.shields.io/badge/Android%20%C2%B7%20iOS%20%C2%B7%20PWA-apps-006233" alt="Android, iOS, PWA">
+  <img src="https://img.shields.io/badge/languages-dz%20%C2%B7%20ar%20%C2%B7%20fr%20%C2%B7%20en-D49B2A" alt="4 languages">
+  <img src="https://img.shields.io/badge/tests-546%20API%20%2B%20174%20UI-3ddc84" alt="tests">
+  <img src="https://img.shields.io/badge/status-ready%20for%20a%20pilot-D21034" alt="Status: ready for a pilot">
 </p>
 
 <p align="center">
   <b>One self-hosted platform to run an Algerian delivery marketplace and the company behind it.</b><br>
-  Marketplace · delivery · customer service · HR & payroll · double-entry accounting · procurement · contracts, risk, audit and IT · dashboards.
+  Marketplace · delivery · customer service · smart assistant · HR &amp; payroll · double-entry accounting · procurement · stock · contracts, risk, audit and IT.
+</p>
+
+<p align="center">
+  <a href="#-بالعربية">العربية</a> ·
+  <a href="#-screens">Screens</a> ·
+  <a href="#-whats-new">What's new</a> ·
+  <a href="#-features">Features</a> ·
+  <a href="#-workflows">Workflows</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-installation">Installation</a> ·
+  <a href="#-status-said-plainly">Status</a>
 </p>
 
 ---
 
 <div dir="rtl">
 
-### 🇩🇿 بالعربية باختصار
+## 🇩🇿 بالعربية
 
-**MISSOUBLIN (المسبلين)** منظومة أعمال جزائرية متكاملة تُستضاف على خادمك. الكود والبيانات ملكك، ولا ارتباط بمزوّد واحد. تجمع في خادم واحد وقاعدة بيانات PostgreSQL واحدة:
-- سوق التجار والطلبات مع الدفع عند الاستلام
-- التوصيل والمخزون
-- خدمة العملاء
-- الموارد البشرية والرواتب
-- المحاسبة بالقيد المزدوج
-- المشتريات
-- العقود والأصول والالتزامات القانونية والمخاطر والتدقيق الداخلي وتقنية المعلومات
-- لوحات المؤشرات
+**MISSOUBLIN (المسبلين)** منظومة جزائرية كاملة تُستضاف على خادمك. الكود والبيانات ملكك، ولا ارتباط بمزوّد واحد.
 
-**الحالة الحالية:**
-- واجهة برمجية (API) كاملة ومُختبرة.
-- لوحة الإدارة وتطبيقات الزبون والتاجر والسائق موجودة، **لكن لم تُجرَّب على هاتف حقيقي بعد**. [دليل التجربة](docs/pilot.md) جاهز.
-- لا قيم قانونية أو ضريبية جزائرية مدمجة: كل نسبة وقاعدة يُدخلها المختص ويعتمدها.
-- اقرأ [ما ينقص](docs/gaps.md) و[دليل التشغيل والنسخ الاحتياطي](docs/operations.md) قبل أي استعمال حقيقي.
+| التطبيق | لمن | أين |
+|---|---|---|
+| 🧭 **لوحة الإدارة** | الإدارة، المالية، الموارد البشرية، الإسناد، الدعم | `https://نطاقك/` على الحاسوب |
+| 🛒 **تطبيق الزبون** | من يطلب | `/shop/` على الهاتف، أو ملف APK |
+| 🏪 **تطبيق التاجر** | المطاعم والمحلات | `/merchant/` على الهاتف، أو ملف APK |
+| 🛵 **تطبيق السائق** | الليفرورات | `/driver/` على الهاتف، أو ملف APK |
 
-**التثبيت باختصار** (التفاصيل في [قسم Installation](#-installation)):
+**أهم ما فيها:**
+- **مساعد ذكي** يحلل بياناتك: مؤشر صحة النشاط، وتنبيهات قبل أن تكبر المشكلة، واقتراحات، وتقارير لحظية، وسؤال بلغتك. لا يخترع أرقاماً: كل رقم محسوب من بياناتك.
+- **طلب كامل:** من سلة الزبون إلى قبول التاجر، وإسناد السائق، والتسليم برمز من 4 أرقام، والدفع عند الاستلام، ثم القيود المحاسبية وتسوية التاجر والسائق.
+- **إشعارات على الهاتف**، وصوت عند طلب جديد، وفتح التطبيق بدون إنترنت، وطريق السائق على الخريطة.
+- **إدارة الشركة:** الموظفون والعقود والحضور والعطل والرواتب، والمحاسبة بالقيد المزدوج، والمشتريات، والمخزون، والعقود والأصول، والمخاطر والتدقيق، والدعم التقني.
+- **أمان:** كل صلاحية تُفحص في الخادم، والموافقات تحتاج شخصاً آخر، والسجلات المالية لا تُحذف ولا تُعدَّل، والبيانات الحساسة مشفّرة.
+- **أربع لغات:** الدارجة، والعربية، والفرنسية، والإنجليزية، مع اتجاه من اليمين لليسار.
+- **لا قيم قانونية أو ضريبية من الذاكرة:** كل نسبة يُدخلها المختص.
 
-| من | ماذا يفعل |
-|---|---|
-| المسؤول عن الخادم | خادم Linux عليه Docker، ونطاق (domain) يشير إليه، والمنفذان 80 و443 مفتوحان. ثم: `cp .env.example .env`، توليد الأسرار الثلاثة بـ `openssl`، إضافة `DOMAIN=` و`WEB_PORT=127.0.0.1:8080`، ثم `docker compose --profile https up -d --build`، ثم إنشاء حساب المالك مرة واحدة. شهادة HTTPS تُجلب تلقائياً. |
-| الموظفون | لا شيء يُثبَّت: يفتحون `https://النطاق/` في المتصفح على الحاسوب. |
-| الزبون والتاجر والسائق | يفتح الرابط في هاتفه (`/shop/` أو `/merchant/` أو `/driver/`). في Android: القائمة ⋮ ثم «تثبيت التطبيق». في iPhone: من Safari، زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». |
-| المطوّرون | Node.js 22، ثم `npm ci` و`npm test` في `api` و`web`. |
-| تطبيقات APK و iOS | تُبنى من GitHub: Actions ← **Mobile apps** ← Run workflow بعنوان موقعك، ثم تجدها في **Releases**. التفاصيل: [docs/mobile.md](docs/mobile.md). |
-| السحابة (Render + Neon) | [docs/deploy-cloud.md](docs/deploy-cloud.md). Firebase لا يصلح لتشغيل المنظومة. |
+**الحالة:** جاهزة لتجربة صغيرة ([دليل التجربة](docs/pilot.md)). لم تُجرَّب بعد على هاتف حقيقي مع مستخدمين حقيقيين. قبل الزبائن الحقيقيين: مزوّد SMS، ونطاق بـ HTTPS، ونسخ احتياطية خارج الخادم، والقيم القانونية من مختص ([القائمة](docs/gaps.md)).
+
+**التثبيت باختصار:** خادم Linux عليه Docker ونطاق ← `cp .env.example .env` وتوليد الأسرار ← `docker compose --profile https up -d --build` ← إنشاء حساب المالك. التفاصيل في [Installation](#-installation)، والسحابة (Render + Neon) في [docs/deploy-cloud.md](docs/deploy-cloud.md)، وملفات APK وiOS في [docs/mobile.md](docs/mobile.md).
 
 </div>
 
 ---
 
-## 📑 Contents
+## 📸 Screens
 
-- [Why it exists](#-why-it-exists)
-- [Status, said plainly](#-status-said-plainly)
-- [Architecture](#-architecture)
-- [Modules](#-modules)
-- [Key workflows](#-key-workflows)
-- [Installation](#-installation)
-- [Configuration](#-configuration)
-- [Updates](#-updates)
-- [Backups and restore](#-backups-and-restore)
-- [Security model](#-security-model)
-- [Testing and quality](#-testing-and-quality)
-- [What is missing](#-what-is-missing)
-- [Repository layout](#-repository-layout)
-- [Project rules](#-project-rules)
+Real screenshots of the built apps, taken in a headless browser against the real API with made-up demo data (`api/scripts/demo-server.mjs`). Phones were simulated at 390 × 844; no real phone has been used yet.
 
----
+<table>
+  <tr>
+    <td width="66%"><img src="docs/images/screens/backoffice-dashboard.png" alt="Back office: smart assistant with the health score, alerts, suggestions and live reports, in Darija"></td>
+    <td width="34%"><img src="docs/images/screens/merchant-orders.png" alt="Merchant app on a phone: the shop's own smart assistant and incoming orders"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Back office · smart assistant</b> (Darija, right to left): health score 91, alerts, estimates and the busiest hour, computed from the company's own data.</sub></td>
+    <td><sub><b>Merchant app</b>: the shop's own assistant, new orders, sound and push.</sub></td>
+  </tr>
+</table>
 
-## 🎯 Why it exists
-
-Running a delivery marketplace means running many businesses at once:
-- orders and merchants;
-- drivers and cash on delivery;
-- support and refunds;
-- staff and payroll;
-- the books, suppliers, contracts, risks and IT.
-
-MISSOUBLIN keeps all of them in **one system with one set of rules**:
-
-| Principle | What it means in the code |
-|---|---|
-| 🏠 **You own it** | Plain NestJS and PostgreSQL in Docker, with no proprietary cloud service. Your data stays in your database ([ADR-001](docs/adr/ADR-001-portable-architecture.md)). |
-| 🔐 **The server decides** | Every permission is checked on the server, with branch or department scope. Screens hide things for convenience only. |
-| 🧾 **Nothing is rewritten** | Ledger entries, audit events, stock movements, payments and history rows refuse UPDATE, DELETE and TRUNCATE in the database. Corrections are made by reversal. |
-| 👥 **Two people for money** | Approvals, payroll, settlements, invoices, coupons, contracts, policies and disposals all refuse to let the person who prepared something also approve it. |
-| ⚖️ **No invented law** | No Algerian tax rate, payroll rule, chart of accounts or legal deadline is built in. Experts enter them as data; until then the system waits and says why. |
-| 📏 **Honest numbers** | Dashboards compute live figures with a written definition. "Cannot be measured" is shown as `null`, never as `0`. |
-| 🌍 **Four languages** | Every message exists in Algerian Darija, Arabic, French and English. A check fails the build if one is missing. |
-
----
-
-## 🚦 Status, said plainly
-
-> [!IMPORTANT]
-> **Every screen exists; none is tested on real phones yet.** All 452 API routes are covered by automated tests. The staff back office and the customer, merchant and driver apps have screens. Before real customers, staff or money, work through the P0 list (SMS provider, HTTPS, backups off the server, legal values checked by specialists). Do not put real customers, staff or money on it before working through the [P0 list](docs/gaps.md#p0-before-going-live).
-
-| Area | State |
-|---|---|
-| Back-end modules (Phases 0 to 9) | ✅ Implemented and tested at API level. Per-module honest labels are in [`docs/module-status.md`](docs/module-status.md). |
-| Business scenarios A to E (order, payroll, procurement, complaint, reconciliation) | 🟡 Each runs as one automated chain at API level. None is marked "passed" until real people have run it with the screens. |
-| Real PostgreSQL, real server, Docker image, backup and restore | ✅ Run in CI on PostgreSQL 16 on every change. |
-| Staff back office (web) | 🟡 Sign-in with two-step code, dashboard, approvals, settings, my account, the set-up screens (accounting, legal obligations, users and roles) the daily operations screens (orders, dispatch, drivers, merchants, support, customers) the people screens (employees and contracts, time and leave, recruitment, payroll) and the finance screens (journal entries, reports, month closing, tills, driver cash, bank reconciliation, refund payouts, merchant and driver settlements) procurement (requests, orders, receiving, invoice matching, suppliers, reports), contracts and fixed assets, governance (policies with acknowledgment, risk register and heat map, internal audit), the IT service desk, coupons and loyalty points, scheduled jobs, and "My work" for every employee (clock in and out, attendance corrections, leave, payslips, contract). Four languages, right-to-left for Arabic and Darija. |
-| Customer app (installable web app at /shop/) | 🟡 Register with phone check, sign in, shops by category, cart, checkout with coupon and cash on delivery, orders with delivery code, cancel, rating, public parcel tracking, help requests, loyalty points and vouchers, addresses, marketing choice. |
-| Merchant app (installable web app at /merchant/) | 🟡 Apply to sell, sign in, incoming orders refreshed every 30 seconds with accept, refuse with reason, preparing and ready, menu with prices, stock, options and hide/show, shops paused or resumed, approved settlements, help requests. |
-| Driver app (installable web app at /driver/) | 🟡 Apply, sign in, go online or offline, accept or decline with a reason, pick up by typing the number written on the parcel, deliver with the customer's 4-digit code, report a failed delivery, cash held, earnings and settlements, history, help. Position shared only if the driver allows it. |
-| Smart assistant | ✅ Health score, smart alerts, suggestions and live reports computed from your own data, in the back office and in the merchant app, plus questions in plain language. Statistics and rules by default; an optional language model that only rephrases and is checked number by number ([`docs/ai-assistant.md`](docs/ai-assistant.md)). |
-| Files (documents, product pictures) | ✅ Stored on the server, encrypted, type checked from the content, 5 MB at most. One server only (object storage is listed in gaps). |
-| HTTPS | ✅ Bundled proxy (Caddy) with automatic certificate: `docker compose --profile https`. Not yet tried with a public domain. |
-| Push notifications to phones | ✅ Web Push (no Firebase account), off until keys are set. Not yet received on a real phone. |
-| Online payments, SMS and e-mail | 🔌 Need external integrations. Nothing is simulated. SMS has a pilot-only mode that sends nothing ([`docs/pilot.md`](docs/pilot.md)). |
-| Legal, tax and payroll values | 🧑‍⚖️ Waiting for the accountant and the legal reviewer. Defaults are 0 or off. |
-
----
-
-## 🏗️ Architecture
-
-```mermaid
-flowchart LR
-  subgraph Clients["Clients (to be built)"]
-    C1[Customer app]:::todo
-    C2[Merchant portal]:::todo
-    C3[Driver app]:::todo
-    C4[Staff back office]:::todo
-  end
-  P[HTTPS reverse proxy]
-  subgraph API["MISSOUBLIN API · NestJS 11"]
-    G[Auth guard<br/>JWT · MFA policy · rate limit]
-    Z[Authorization<br/>permission + branch / department scope]
-    M[Domain modules]
-    A[Approvals engine]
-    O[Finance outbox]
-    S[Scheduler]
-    AU[Audit log]
-  end
-  DB[(PostgreSQL 16<br/>constraints · triggers · append-only tables)]
-  X[[External: SMS · payments · LLM · storage]]:::todo
-  C1 & C2 & C3 & C4 --> P --> G --> Z --> M
-  M --> A & O & AU
-  S --> M
-  M --> DB
-  O -->|posted by accountant or scheduler| DB
-  M -. ports and adapters .-> X
-  classDef todo stroke-dasharray: 5 5,stroke:#D49B2A,color:#8a6a1c;
-```
-
-- **One deployable, many modules.** It is a modular monolith: modules call each other through services, never through each other's tables.
-- **Rules live in the database too.** Balance checks, immutability, frozen documents, one-open-thing-at-a-time indexes and CHECK constraints hold even if application code has a bug.
-- **Integrations are ports.** SMS, the assistant and future payment or storage providers sit behind interfaces. The default adapter **fails loudly**; it never pretends.
-
----
-
-## 🧩 Modules
-
-<p align="center"><img src="docs/images/modules.svg" alt="Module map" width="100%"></p>
+<table>
+  <tr>
+    <td width="34%"><img src="docs/images/screens/driver-work.png" alt="Driver app on a phone: jobs with pick-up and delivery addresses and directions"></td>
+    <td width="33%"><img src="docs/images/screens/shop-home.png" alt="Customer app on a phone, in Darija"></td>
+    <td width="33%"><img src="docs/images/screens/shop-home-fr.png" alt="Customer app on a phone, in French"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Driver app</b>: jobs, directions, parcel number typed from the parcel, collect cash on delivery.</sub></td>
+    <td><sub><b>Customer app</b> (Darija): shops by category and search.</sub></td>
+    <td><sub><b>Customer app</b> (French): the same screen in another language.</sub></td>
+  </tr>
+</table>
 
 <details>
-<summary><b>Open the full list (25 back-end modules)</b></summary>
+<summary><b>More screens (back office)</b></summary>
 
-| Domain | Modules | Highlights |
-|---|---|---|
-| 🛒 Commerce | customers, merchants, catalog, cart, orders, promotions | Phone verification by SMS code; prices always from the database; idempotent checkout; order status graph stored as data; platform-funded coupons with atomic use counting; loyalty points as single-use vouchers. |
-| 🚚 Logistics | logistics, inventory | Driver approval and zones; automatic or manual dispatch with override reasons; random tracking numbers and public tracking; 4-digit delivery code with limited attempts; COD collection; fleet; FEFO stock lots, transfers, counts and adjustments by approval. |
-| 🎧 Service | crm, support, messaging, assistant, notifications | Segments; tickets with 7 statuses; refund decisions with approval levels; live chat with queues; rule-based assistant answering only from the customer's own orders and the knowledge base; call log and callbacks. |
-| 👥 People | hr, payroll | Encrypted national ID and bank details; contracts; recruitment; shifts and attendance; leave ledger; payroll from approved, frozen rule sets with separate verification, validation and payment. |
-| 💰 Finance | accounting, settlements | Double-entry ledger enforced by triggers; monthly periods that close in order; outbox events posted by the accountant; tills, bank import and matching; merchant and driver settlements built from ledger lines. |
-| 📦 Procurement | procurement | Supplier approval; purchase requests with two approval levels; orders within the approved amount; goods receipts into stock; three-way-match invoices with holds; duplicate detection; payments; AP ageing. |
-| ⚖️ Corporate | corporate | Commercial contracts with immutable versions; fixed assets with custody and disposal; legal obligations that need a legal reviewer's citation; policies with per-version acknowledgment; risk register; internal audit with independence rules; IT tickets, service targets and change control. |
-| 🧭 Platform | identity, org, approvals, audit, settings, workflow, bi | Roles and scopes; TOTP two-step verification; approvals engine with levels, amount limits and guards; immutable audit; validated settings; scheduler with leases and run history; dashboards; management assistant. |
-
-Counts: 127 permissions, 47 default roles, 20 migrations, 454 translation keys per language.
+| | |
+|---|---|
+| <img src="docs/images/screens/backoffice-dashboard-fr.png" alt="Dashboard in French"> | <img src="docs/images/screens/backoffice-dispatch.png" alt="Dispatch board"> |
+| Dashboard and assistant in French | Dispatch: orders waiting for a driver, drivers on duty, failed deliveries |
+| <img src="docs/images/screens/backoffice-orders-fr.png" alt="Orders list"> | <img src="docs/images/screens/backoffice-inventory.png" alt="Stock screen"> |
+| Orders with filters and paging | Stock: below minimum, items, warehouses, receive, issue, transfer, adjust |
 </details>
 
 ---
 
-## 🔁 Key workflows
+## 🆕 What's new
+
+The latest work, newest first. Every item is merged into `main` with CI green.
+
+| | Change | Pull request |
+|---|---|---|
+| 🍪 | **Sign-in tokens in httpOnly cookies**: page scripts can never read the refresh token; one cookie per app. | #67 |
+| 🪣 | **Files in S3-compatible storage** (AWS S3, R2, B2, Scaleway, OVH, MinIO), checked against a real server in CI. | #67 |
+| 📈 | **Monitoring**: Prometheus metrics with its own token, and an optional Uptime Kuma for up/down alerts. | #66 |
+| ⏪ | **Point-in-time recovery**: WAL archiving, base backups and restore to any minute; a drill runs in CI. | #66 |
+| 🔔 | **Push notifications to phones** (Web Push, no Firebase account): new order, new job, order progress. | #65 |
+| 📦 | **Dependency updates**: NestJS 12, Node 26, nginx 1.31, Android Gradle plugin 9. | #64 |
+| 🗺 | **Driver directions**, **apps open offline**, **shared rate limits** for several servers, **load test** in CI. | #63 |
+| 🏬 | **Stock screen** in the back office, and **paging** for every long list. | #62 |
+| 🗄 | **Restricted database role**, **encryption key change**, **OpenAPI description**, Google Play bundle. | #60 |
+| ✦ | **Smart assistant**: health score, alerts, suggestions, live reports, questions; optional checked AI model. | #59 |
+| 📱 | **Android and iOS apps** built by GitHub Actions; **Render + Neon** deployment. | #42 |
+
+---
+
+## ✨ Features
+
+### The four apps
+
+| 🧭 Back office | 🛒 Customer | 🏪 Merchant | 🛵 Driver |
+|---|---|---|---|
+| Dashboard and smart assistant | Register with a phone code | Apply to sell, then approval | Apply, then approval |
+| Approvals inbox (two people for anything sensitive) | Shops by category, search | Incoming orders, sound and push | Go online or offline |
+| Orders, dispatch, drivers, merchants | Cart, coupon, cash on delivery | Accept, refuse with a reason, preparing, ready | Accept or decline a job |
+| Support tickets with attachments, CRM | Order tracking and delivery code | Menu, prices, options, stock, pictures | Pick up by the number written on the parcel |
+| Employees, contracts, time, leave, recruitment, payroll | Rating, help requests with photos | Shop's own smart assistant | Deliver with the customer's 4-digit code |
+| Accounting, tills, bank matching, settlements | Loyalty points and vouchers | Branches open or paused | Directions in the phone's maps app |
+| Procurement, stock, contracts and assets | Saved addresses | Settlements | Cash held, earnings, settlements |
+| Policies, risks, internal audit, IT desk, coupons, jobs | Push notifications | Help requests | Push notifications |
+| "My work" for every employee | Opens without a connection | Opens without a connection | Opens without a connection |
+
+All four apps run in the browser and install on the home screen; Android APKs and iOS apps wrap the same pages ([docs/mobile.md](docs/mobile.md)).
+
+### ✦ Smart assistant
+
+```mermaid
+flowchart LR
+  D[(Your own data<br/>orders · delivery · stock · support · finance)] --> S[Statistics with evidence rules<br/>no card without enough data]
+  S --> C[Cards: alerts · suggestions · live reports · notes]
+  S --> H[Health score 0–100<br/>weighted, factors shown]
+  C --> P{Permissions of the reader}
+  H --> P
+  P --> UI[Panel in the back office<br/>and in the merchant app]
+  Q[Question in your language] --> R[Rules pick the matching cards]
+  R --> A[Answer]
+  R -. optional, off by default .-> L[Language model rephrases the same facts]
+  L --> V{Every number in the facts?}
+  V -- yes --> A
+  V -- no --> R
+```
+
+- Compares the last 7 days with the 7 before, finds the busiest hour, estimates the next week from the last four (with its range, called an estimate), spots stock running out, a jump in cancellations, slow acceptance, waiting orders, ratings, overdue tickets and blocked accounting.
+- **Never invents a figure.** A card appears only with enough data; there is no promised uplift; a language model, if switched on, only rephrases and its answer is refused if any number is not in the facts. Details: [docs/ai-assistant.md](docs/ai-assistant.md).
+
+### Company management
+
+| Domain | What it does |
+|---|---|
+| 💰 **Finance** | Double-entry ledger enforced by the database; periods that close in order; accounting events from orders, payroll and receipts; tills; bank import and matching; merchant and driver settlements from ledger lines; refund payouts. |
+| 👥 **People** | Employees with encrypted national ID and bank details; contracts; shifts, attendance and corrections; leave ledger; recruitment with CVs; payroll from approved, frozen rule sets with separate verification, validation, approval and payment; payslips. |
+| 📦 **Procurement and stock** | Suppliers; purchase requests with two levels; orders within the approved amount; goods receipts; three-way-match invoices with holds; payments; FEFO stock lots, transfers, counts and adjustments by approval. |
+| ⚖ **Governance** | Contracts with versions; fixed assets; legal obligations that need a reviewer's citation; policies with acknowledgment and reminders; risk register and heat map; internal audit; IT tickets, service targets and change control. |
+| 🧭 **Platform** | 127 permissions, 46 default roles, scopes by branch and department; approvals engine with levels, limits and guards; immutable audit trail; validated settings; scheduler with reminders and retries; notifications in the app and by push. |
+
+---
+
+## 🔁 Workflows
 
 <details open>
-<summary><b>🛵 Customer order to cash in the books</b></summary>
+<summary><b>🛵 A customer order, from the cart to the books</b></summary>
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor C as Customer
-  participant API
+  participant API as MISSOUBLIN API
   actor M as Merchant
+  actor Dsp as Dispatcher
   actor D as Driver
   actor Acc as Accountant
-  C->>API: register + verify phone (SMS code)
-  C->>API: checkout (COD, optional coupon)
-  Note over API: prices from DB · stock reserved · coupon use counted atomically
+  C->>API: checkout (cash on delivery, optional coupon)
+  Note over API: prices from the database · stock reserved · coupon counted atomically · idempotent
+  API-->>M: 🔔 "New order" (in the app, sound, push)
   M->>API: accept → preparing → ready
-  API->>D: assignment (auto or manual)
-  D->>API: pick up (scan tracking no.)
-  D->>API: deliver with customer's 4-digit code
-  Note over API: COD collected · order completed · accounting event queued
-  Acc->>API: post outbox (or the scheduler does)
-  Note over API: Dr cash with drivers / Cr merchant payable, commission, delivery, tax, Dr promotion expense
-  D->>API: cash handover at the till
-  Acc->>API: merchant settlement → approval by another person → payment
+  API-->>C: 🔔 "Accepted"
+  Dsp->>API: assign (automatic ranking or manual with a reason)
+  API-->>D: 🔔 "New job"
+  D->>API: accept · pick up by typing the parcel number
+  API-->>C: 🔔 "On the way" (with the delivery code)
+  D->>API: deliver with the customer's 4-digit code
+  Note over API: cash collected · order completed · accounting event queued
+  Acc->>API: post the event (or the scheduled job does)
+  Note over API: Dr cash with drivers · Cr merchant payable, commission, delivery, tax
+  D->>API: hand the cash in at the till
+  Acc->>API: merchant and driver settlements → approved by another person → paid
 ```
 </details>
 
 <details>
-<summary><b>✅ Approvals (used by every sensitive action)</b></summary>
+<summary><b>📦 Order status</b></summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: customer checks out
+  pending --> accepted: merchant accepts
+  pending --> rejected: merchant refuses (reason)
+  pending --> cancelled: customer or staff
+  accepted --> preparing
+  preparing --> ready
+  ready --> out_for_delivery: driver picks up (parcel number)
+  out_for_delivery --> delivered: customer's 4-digit code
+  out_for_delivery --> delivery_failed: driver reports (reason)
+  delivery_failed --> ready: back to the merchant
+  delivered --> completed
+  rejected --> [*]: stock and coupon given back
+  cancelled --> [*]: stock and coupon given back
+  completed --> [*]
+```
+</details>
+
+<details>
+<summary><b>✅ Approvals (every sensitive action)</b></summary>
 
 ```mermaid
 flowchart TD
-  R[Request created<br/>amount + reason] --> P{Policy for this type}
+  R[Request with amount and reason] --> P{Policy for this type}
   P -- none --> X[Refused: no approval policy]
-  P --> L1[Level 1 approver]
-  L1 -->|amount above level limit<br/>or always escalate| L2[Level 2 approver]
-  L1 -->|within limit| H[Handler applies the change<br/>in the same transaction]
+  P --> S{Approver's scope covers it?<br/>branch or company}
+  S -- no --> X2[Refused]
+  S --> L1[Level 1 approver]
+  L1 -->|above the level limit<br/>or always escalate| L2[Level 2 approver]
+  L1 -->|within the limit| H[Change applied in the same transaction]
   L2 --> H
   H -->|handler fails| F[Recorded as failed · nothing applied]
-  L1 & L2 -. "requester, or someone who already decided,<br/>or a guard (e.g. invoice recorder)" .-> D[Refused: separation of duties]
+  L1 & L2 -. requester, someone who already decided, or a guard .-> D[Refused: separation of duties]
+  H --> PAY[Paying out: never by whoever asked for or approved it]
+```
+</details>
+
+<details>
+<summary><b>🔔 Notifications and push</b></summary>
+
+```mermaid
+flowchart LR
+  E[Business event<br/>new order · new job · order progress · reminders] --> N[(Inbox notification<br/>in the person's language)]
+  N --> APP[Shown in the app]
+  N --> W[Push sender<br/>claims each once · several servers safe]
+  W --> ENC[Encrypted for that phone only<br/>RFC 8291 · signed VAPID]
+  ENC --> PS{{Push service<br/>FCM · Apple · Mozilla only}}
+  PS --> PH[📱 Phone notification → opens the right app]
+  PS -. device gone .-> DEL[Device removed]
 ```
 </details>
 
@@ -227,16 +267,14 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  PR[Purchase request] -->|dept head, 2nd level above limit| PO[Purchase order<br/>≤ approved amount · lines frozen]
-  PO --> GR[Goods receipt<br/>not by the buyer · stock at order price]
-  GR -->|outbox| L1[(Dr inventory / Cr goods received not invoiced)]
+  PR[Purchase request] -->|department head · 2nd level above limit| PO[Purchase order<br/>within approved amount]
+  PO --> GR[Goods receipt<br/>not by the buyer]
   GR --> INV{Supplier invoice<br/>3-way match}
-  INV -->|qty > received| HOLDQ[Held · cannot be overridden]
+  INV -->|more than received| HOLDQ[Held · cannot be overridden]
   INV -->|price over tolerance| HOLDP[Held · override approval]
   INV -->|matched| AP[Approval · not by the recorder]
   HOLDP --> AP
-  AP --> L2[(Dr GRNI ± price variance + input tax / Cr supplier payable)]
-  AP --> PAY[Payment · not by the recorder] --> L3[(Dr supplier payable / Cr bank or till)]
+  AP --> PAY[Payment · not by the recorder or approver]
 ```
 </details>
 
@@ -245,38 +283,93 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  RS[Rule set drafted] -->|2 people approve| FR[Frozen rule set]
-  FR --> RUN[Run calculated] --> VA[Attendance verified] --> RV[Reviewed] --> FV[Finance validated] --> MA[Management approved] --> PD[Paid]
-  PD -->|outbox| GL[(Salary expense, withholdings, net pay)]
-  RUN -. no active rule set .-> STOP[Refused: no payroll without approved rules]
+  RS[Rule set drafted by HR<br/>values from a specialist] -->|2 people approve| FR[Frozen rule set]
+  FR --> RUN[Run calculated] --> VA[Attendance verified] --> RV[Reviewed] --> FV[Finance validated] --> MA[Management approved] --> PD[Paid · payslips released]
+  RUN -. no approved rule set .-> STOP[Refused: no payroll without approved rules]
 ```
 </details>
 
 <details>
-<summary><b>⚖️ Legal obligations (no invented law)</b></summary>
+<summary><b>🚀 From a change to the phones: CI, releases and deployment</b></summary>
 
 ```mermaid
 flowchart LR
-  EX[Example library<br/>topic + authority only] -->|import| DR[Draft · unverified]
-  NEW[Company adds its own] --> DR
-  DR -->|legal reviewer ≠ author<br/>writes the official citation| AC[Active · tracked]
-  AC -->|wording changes| DR
-  AC --> DUE[Reminders before due date] --> EV[Filing recorded with evidence<br/>immutable] --> AC
+  PRq[Pull request] --> CI{CI}
+  CI --> T1[546 API tests · 174 UI tests · types · 4 languages · OpenAPI up to date · npm audit]
+  CI --> T2[Real PostgreSQL 16: migrations · server · restricted role · key change · load test · backups · point-in-time drill]
+  CI --> T3[Docker images · whole stack with HTTPS · cookies · object storage]
+  CI --> T4[Android APK + AAB · iOS build]
+  T1 & T2 & T3 & T4 --> MRG[Squash merge to main]
+  MRG --> RND[Render auto-deploys<br/>or: git pull && docker compose up -d --build]
+  MRG --> REL[Actions → Mobile apps → Releases<br/>APK for Android · iOS for the simulator]
 ```
 </details>
 
 <details>
-<summary><b>💾 Update and backup cycle</b></summary>
+<summary><b>💾 Backups and recovery</b></summary>
 
 ```mermaid
 flowchart LR
-  B[Back up<br/>pg_dump or ops/backup.sh] --> OFF[Copy off the server]
-  B --> U[git pull · docker compose up -d --build]
-  U --> MIG{Migrations at start<br/>one transaction each · advisory lock}
-  MIG -->|ok| READY[/v1/readyz = ready/]
-  MIG -->|fails| RB[Fully undone · API stays down<br/>go back to previous version]
-  OFF --> DRILL[Monthly drill<br/>ops/verify-backup.sh]
+  DB[(PostgreSQL)] -->|nightly| DUMP[pg_dump · checksum · optional encryption]
+  DB -->|every change, ≤ 5 min| WAL[WAL archive]
+  DB -->|daily or weekly| BASE[Base backup]
+  FILES[(Files volume or bucket)] --> FT[Files archive]
+  DUMP & WAL & BASE & FT --> OFF[Copy OFF the server]
+  OFF --> R1[Restore a dump into an empty database]
+  OFF --> R2[Restore to any minute]
+  R1 & R2 --> DRILL[Monthly drill: verify-backup.sh · pitr-drill.sh]
 ```
+</details>
+
+More: [docs/workflows.md](docs/workflows.md).
+
+---
+
+## 🏗 Architecture
+
+```mermaid
+flowchart LR
+  subgraph Phones["📱 Phones"]
+    PWA[Installed web apps<br/>shop · merchant · driver]
+    AND[Android APK<br/>Trusted Web Activity]
+    IOS[iOS app<br/>WKWebView]
+  end
+  PC[🖥 Back office<br/>browser]
+  CADDY[Caddy · HTTPS<br/>automatic certificate]
+  NGINX[nginx · one origin<br/>security headers · offline worker]
+  subgraph API["MISSOUBLIN API · NestJS 12"]
+    G[Guards: session · MFA policy · rate limit · paging]
+    Z[Permission + branch/department scope]
+    MOD[27 domain modules]
+    APR[Approvals engine]
+    INS[Smart assistant]
+    OUT[Finance outbox]
+    SCH[Scheduler · reminders · retries]
+    PUSH[Push sender]
+    AUD[Audit trail]
+  end
+  DB[(PostgreSQL 16<br/>constraints · triggers · append-only)]
+  FS[(Files: volume or S3)]
+  EXT[[SMS · payments · AI model · e-mail]]:::opt
+  PWA & AND & IOS & PC --> CADDY --> NGINX --> G --> Z --> MOD
+  MOD --> APR & INS & OUT & AUD & PUSH
+  SCH --> MOD
+  MOD --> DB
+  MOD --> FS
+  PUSH --> PSV{{Push services}}
+  MOD -. ports and adapters .-> EXT
+  MON[Prometheus · Uptime Kuma] -. /v1/metrics · /v1/readyz .-> NGINX
+  classDef opt stroke-dasharray: 5 5,stroke:#D49B2A,color:#8a6a1c;
+```
+
+- **One deployable, many modules** (a modular monolith). Modules call each other's services, never each other's tables.
+- **The database enforces rules too**: balanced entries, append-only money and audit tables, frozen documents, CHECK constraints. The running server can use a role that cannot remove them.
+- **Integrations are ports** with adapters that **fail loudly** when not configured: SMS, files, AI model, push. Nothing is simulated in production.
+- **Tech:** NestJS 12, PostgreSQL 16, React + Vite, nginx, Caddy, Docker Compose; no Redis, no queue, no external cloud required.
+
+<details>
+<summary><b>Module map</b></summary>
+<p align="center"><img src="docs/images/modules.svg" alt="Module map" width="100%"></p>
 </details>
 
 ---
@@ -387,144 +480,144 @@ UI text is generated from `web/scripts/strings.py` (`python3 scripts/strings.py`
 
 ---
 
-## ⚙️ Configuration
+## ⚙ Configuration
 
-| Where | What |
-|---|---|
-| `.env` | `DB_PASSWORD`, `JWT_SECRET`, `DATA_ENC_KEY` (required; weak or placeholder values are refused), `DOMAIN` and `WEB_PORT` for HTTPS; `EDGE_NET` if its range is taken; `SMS_MODE`, `PILOT_PHONES`, `PILOT_ACK` for a pilot only; `TRUST_PROXY`, `SCHEDULER=off`, `PORT`. Each is explained in [`.env.example`](.env.example) and [`docs/operations.md`](docs/operations.md#2-secrets-env). |
-| `PATCH /v1/settings/:key` | Validated business settings: time zone, VAT rate, delivery fee, minimum order, support windows, alert windows, loyalty rates, procurement tolerances, risk threshold, and the two-step requirement for staff. Each change needs a reason and is audited. |
-| Approval policies | Levels, permissions and amount limits per request type, stored as data. Seeded values are **proposals**. |
-| Posting mappings | The accountant chooses which account carries each business meaning, such as merchant payable or promotion expense. |
-| `/v1/admin/workflow/jobs` | Turn scheduled jobs on or off and set their time. The job that posts to the ledger is **off** until finance enables it. |
+Everything is set in `.env` (explained line by line in [`.env.example`](.env.example) and [`docs/operations.md`](docs/operations.md)). Business values (fees, VAT, limits, loyalty) are **settings** changed in the back office with a reason, and audited.
+
+| Group | Variables | Default |
+|---|---|---|
+| 🔑 Secrets (required) | `DB_PASSWORD`, `JWT_SECRET`, `DATA_ENC_KEY` | refused if weak or a placeholder |
+| 🌐 HTTPS | `DOMAIN`, `WEB_PORT`, `EDGE_NET`, `COOKIE_SECURE` | off until `--profile https` |
+| 🗄 Database | `APP_DATABASE_URL` (restricted role), `PG_ARCHIVE_MODE` (point-in-time recovery) | owner role · archiving off |
+| 📁 Files | `FILES_STORE=s3`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PATH_STYLE` | encrypted `files` volume |
+| 🔔 Push | `PUSH_VAPID_PUBLIC_KEY`, `PUSH_VAPID_PRIVATE_KEY`, `PUSH_SUBJECT` | off |
+| ✦ AI model | `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT_MS` + setting `insights.ai_enabled` | off (statistics and rules only) |
+| 📱 SMS | `SMS_MODE`, `PILOT_PHONES`, `PILOT_ACK` | no provider (pilot mode logs codes for listed numbers only) |
+| 🚦 Limits | `RATE_LIMIT_STORE`, `RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_AUTH_PER_MINUTE` | memory · 300 · 10 |
+| 📈 Monitoring | `METRICS_TOKEN`, `--profile monitoring` | off |
+| 🤖 Android | `ANDROID_CERT_SHA256` | no app links |
 
 ---
 
 ## 🔄 Updates
 
 ```bash
-mkdir -p backups && docker compose exec -T db pg_dump -U missoublin -Fc missoublin > backups/before-update.dump   # 1. always back up first
+mkdir -p backups && docker compose exec -T db pg_dump -U missoublin -Fc missoublin > backups/before-update.dump   # 1. back up first
 git pull                                        # 2. new version
-docker compose up -d --build                    # 3. migrations run automatically, once, in order
-curl -fsS http://localhost:3000/v1/readyz       # 4. confirm
+docker compose --profile https up -d --build    # 3. migrations run automatically, once, in order
+curl -fsS https://<your domain>/v1/readyz       # 4. check
 ```
 
-- Migrations only go forward.
-- A failing migration is completely undone, and the API does not start. Your data is unchanged, and you can return to the previous version.
-- Going back after a *successful* update means restoring the backup from step 1.
-
-Details: [`docs/operations.md` § 4](docs/operations.md#4-updating-to-a-new-version).
+Migrations only go forward. A failing migration is undone completely and the API does not start: your data is unchanged. On Render every merge to `main` deploys by itself.
 
 ---
 
-## 💾 Backups and restore
+## 💾 Backups and recovery
 
-| Script | Does |
+| Tool | Does |
 |---|---|
-| [`ops/backup.sh`](ops/backup.sh) | Writes a time-stamped `pg_dump` with a `.sha256` checksum. It encrypts the file when `BACKUP_PASSPHRASE` is set, and can prune old backups. It refuses client tools whose version differs from the server. |
+| [`ops/backup.sh`](ops/backup.sh) | Time-stamped dump with checksum, optional encryption, files archive, pruning. |
 | [`ops/restore.sh`](ops/restore.sh) | Restores **only into an empty database**, after checking the checksum. |
-| [`ops/verify-backup.sh`](ops/verify-backup.sh) | Restores into a temporary database, compares the row count of **every table** with the live one, and cleans up. This is your monthly restore drill. |
-
-CI runs all three on PostgreSQL 16 on every change: 156 tables compared, for plain and encrypted backups. CI also confirms the scripts refuse a wrong passphrase, a damaged file, a non-empty target and mismatched tools.
+| [`ops/verify-backup.sh`](ops/verify-backup.sh) | Restores into a temporary database and compares the row count of every table: the monthly drill. |
+| [`ops/base-backup.sh`](ops/base-backup.sh) · [`ops/pitr-restore.sh`](ops/pitr-restore.sh) · [`ops/pitr-drill.sh`](ops/pitr-drill.sh) | Point-in-time recovery: restore the database as it was at any minute. |
+| `npm run key:rotate` | Changes `DATA_ENC_KEY`: re-encrypts every protected value and file, all or nothing. |
 
 > [!WARNING]
-> Keep backups **off the server**, and keep `DATA_ENC_KEY` and the backup passphrase **apart from the backups**. Without `DATA_ENC_KEY`, encrypted fields can never be read again: national IDs, bank accounts and two-step secrets. Nightly dumps do not cover the hours between two backups. Point-in-time recovery is listed in [gaps](docs/gaps.md).
+> Keep backups **off the server**, and keep `DATA_ENC_KEY` and the backup passphrase **apart from the backups**. Without `DATA_ENC_KEY` the encrypted fields (national IDs, bank accounts, two-step secrets, files) can never be read again.
 
 ---
 
-## 🛡️ Security model
+## 🛡 Security model
 
-- **Sign-in:**
-  - 15-minute access tokens and 30-day rotating refresh tokens. Reuse of a refresh token ends every session of that user.
-  - Lockout after 5 failures for 15 minutes. Lockout, refresh rotation and delivery-code attempts are counted atomically.
-  - TOTP two-step verification with single-use recovery codes. It can be made mandatory for all staff.
-  - Changing a password ends every session. Signing out ends that sign-in at once: its access token stops working immediately.
-- **Customers** get no session until their phone number is verified. Registering again over an unverified number replaces the earlier claim, so a number cannot be squatted.
-- **Authorization:** each service checks a named permission and its scope. Approvers act only within their scope (branch requests by a branch approver, others company-wide only), and nobody pays out what they asked for or approved. A test confirms that every route requires sign-in except a fixed, reviewed list of 16 public routes.
-- **Data:**
-  - Sensitive fields are encrypted with AES-256-GCM and masked unless the reader holds the matching permission. Every full view is audited.
-  - The append-only tables refuse UPDATE, DELETE and TRUNCATE in the database.
-- **Input:** strict validation on every DTO. Unknown fields are rejected, and arrays and amounts are bounded.
-- **Start-up** refuses short, placeholder or low-variety secrets.
-
-An independent review found **no high-severity issues**. Medium findings were fixed in Phase 9; the remaining items are listed with priorities in [`docs/gaps.md`](docs/gaps.md).
+- **Sign-in:** 15-minute access tokens; 30-day rotating refresh tokens kept in an **httpOnly, SameSite=Strict cookie per app**, which page scripts cannot read. Reusing an old token ends every sign-in of that person. Signing out, a password change, a reset or a suspension stops access at once. Lock-out after 5 failures. Two-step verification (TOTP) with recovery codes, mandatory for staff if management wants.
+- **Authorization:** every action checks a named permission and its scope (company, branch, department) on the server. Approvers act only within their scope. Nobody approves their own request, and nobody pays out what they asked for or approved. Every route needs a sign-in except a reviewed list of 17 public ones (checked by a test).
+- **Data:** sensitive fields and every file are encrypted (AES-256-GCM); money, payroll, settlement and audit tables are append-only in the database; the running server can use a role that cannot remove those protections.
+- **Web:** strict content policy, no framing, no sniffing, no referrer, HSTS, one origin; push links open only pages of this site; push only to real push services; object storage over https.
+- **Input:** every request body validated, unknown fields refused, amounts and lists bounded, paging header sanitised.
+- **Start-up:** refuses weak secrets and half-configured integrations.
 
 ---
 
-## 🧪 Testing and quality
+## 🧪 Quality
 
-| Check | Runs |
+| Check | When |
 |---|---|
-| 516 API tests in 37 files: unit, API and multi-step business chains | Every change, on PGlite |
-| Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
-| Type check, translation completeness, production build | Every change |
-| Migrations, real server start, login, anonymous refusal, placeholder-secret refusal, pilot seed, pilot SMS refusal in production | Every change, real PostgreSQL 16 |
-| Docker image: build, health check, login, non-root user | Every change |
-| Whole stack with `docker compose --profile https`: HTTPS, HSTS, HTTP to HTTPS, app pages, rate limit not escapable with a forged address | Every change (certificate from Caddy's local authority, not a public one) |
-| Back office and the three apps: 167 interface tests, 4-language text check, build; web container serving pages with security headers and forwarding to the real API | Every change |
-| Backup, encrypted backup, restore, full verification, and four refusal cases | Every change, real PostgreSQL 16 |
-| Load test, penetration test, restore on *your* server | **Not done.** See [gaps](docs/gaps.md). |
+| **546 API tests** (43 files) and **174 interface tests** (19 files) | every change |
+| Mutation checks: each critical rule broken on purpose to prove a test catches it | every feature |
+| Types, translations complete in 4 languages (512 API + 2,178 UI texts), OpenAPI up to date, `npm audit` | every change |
+| Real PostgreSQL 16: migrations, server start, restricted role, key change, 20-user load test, backups, point-in-time drill | every change |
+| Docker images; the whole stack with HTTPS, cookies, rate limits; object storage against a real S3 server | every change |
+| Android APK and AAB, iOS build | every change to `mobile/` |
+| Real phones, real users, penetration test | **not done yet** |
+
+Measured in CI (near-empty database, CI machine, not your server): 20 users for 20 seconds → about 590 requests per second, 0 errors, 95% answered under 0.13 s.
+
+---
+
+## 🚦 Status, said plainly
+
+> [!IMPORTANT]
+> **Ready for a small pilot; not yet for real customers and money.** Every screen exists and is tested automatically, but none has been used on a real phone by real people. Before going live: an SMS provider, a domain with HTTPS, backups off the server, and legal and tax values from specialists ([docs/gaps.md](docs/gaps.md)).
+
+| Area | State |
+|---|---|
+| Back office, customer, merchant and driver apps | ✅ Built and tested · 🟡 not tried on real phones |
+| Smart assistant | ✅ Statistics and rules · 🟡 AI model optional, not tried with a real provider |
+| Android / iOS | ✅ APK and iOS simulator builds in CI · 🟡 no signed iOS build (needs an Apple account) |
+| Push, offline, directions | ✅ Built · 🟡 push not yet received on a real phone |
+| HTTPS, monitoring, backups, point-in-time recovery, object storage | ✅ Built and tested in CI · 🟡 not yet on your server or domain |
+| SMS, online payments (CIB, Edahabia, BaridiMob), e-mail | 🔌 Need providers. Nothing is simulated. |
+| VAT, payroll rules, compliance texts, approval limits, chart of accounts | 🧑‍⚖ Waiting for the accountant and the legal reviewer. Defaults are 0 or off. |
+
+Per-module details: [docs/module-status.md](docs/module-status.md).
 
 ---
 
 ## 🧭 What is missing
 
-The complete, prioritised list with owners is in **[`docs/gaps.md`](docs/gaps.md)**. The main items:
+Most open items are decisions or accounts only you can provide:
 
-1. 🖥 **A pilot on real phones with real users**: the kit is ready in [`docs/pilot.md`](docs/pilot.md).
-2. 📱 **SMS provider**, which customers need to verify their phone.
-3. 📒 **Accountant set-up**: chart of accounts, posting mappings, VAT and tax treatment.
-4. 🧑‍⚖️ **Legal review**: payroll rules, verification of compliance examples, approval limits.
-5. 🔑 **Monitoring**, **off-site backups** and a **restore drill** on your server.
-6. 💳 **Online payments** (CIB, Edahabia, BaridiMob) and push or e-mail notifications.
+1. 📱 **SMS provider** (customers verify their phone by SMS).
+2. 🌐 **Server and domain** (or Render + Neon), then the first pilot with real people ([docs/pilot.md](docs/pilot.md)).
+3. 📒 **Accountant**: chart of accounts, posting mappings, opening balances.
+4. 🧑‍⚖ **Legal review**: VAT, payroll rules, compliance texts, approval limits.
+5. 🍏 **Apple Developer and Google Play accounts** for store releases.
+6. 💳 **Online payments** and **e-mail** providers.
+
+The complete prioritised list: [docs/gaps.md](docs/gaps.md).
 
 ---
 
-## 🗂️ Repository layout
+## 🗂 Repository layout
 
-```text
+```
 .
-├── api/                     NestJS API
-│   ├── src/
-│   │   ├── modules/         domain modules (25)
-│   │   ├── db/migrations/   numbered SQL migrations (applied in order, once)
-│   │   ├── i18n/locales/    dz · ar · fr · en
-│   │   ├── common/          auth guard, crypto, money, secrets, rate limit…
-│   │   └── *.controllers.ts HTTP routes
-│   ├── test/                vitest suites (PGlite)
-│   └── scripts/check-i18n.mjs
-├── web/                     back office and the customer, merchant and driver apps (React + Vite, served by nginx)
-├── caddy/                   Caddyfile for the bundled HTTPS proxy
-├── mobile/                  Android (Trusted Web Activity) and iOS (WKWebView) apps for /shop/, /merchant/, /driver/
-├── render.yaml              Render Blueprint (API private, web public)
-├── ops/                     backup.sh · restore.sh · verify-backup.sh · pilot-seed.mjs
-├── docs/
-│   ├── module-status.md     honest per-module status
-│   ├── gaps.md              what is missing, prioritised
-│   ├── operations.md        install · update · backup · restore
-│   ├── pilot.md             pilot on real phones (Arabic and French)
-│   ├── payroll-policy.md    how payroll rules are governed
-│   ├── architecture.md · data-model.md · permissions-matrix.md · workflows.md · roadmap.md
-│   ├── adr/                 architecture decisions
-│   └── images/              banner and module map
-├── docker-compose.yml
-├── .env.example
-└── AGENTS.md                rules for anyone (or any AI agent) changing this code
+├── api/                     NestJS API · 27 modules · 29 migrations · tests on PGlite
+│   ├── src/modules/         commerce, logistics, finance, people, procurement, corporate, insights, notifications…
+│   ├── scripts/             demo-server.mjs (made-up data, for screenshots and trying the screens)
+│   └── test/                546 tests
+├── web/                     back office + customer, merchant and driver apps (React + Vite, nginx)
+│   ├── public/sw.js         offline shell and push notifications
+│   └── src/__tests__/       174 interface tests
+├── mobile/                  Android (Trusted Web Activity) and iOS (WKWebView) apps
+├── caddy/                   HTTPS proxy configuration
+├── ops/                     backups, restore, point-in-time recovery, pilot seed, load test
+├── docs/                    operations, mobile, cloud, pilot, AI assistant, gaps, module status, OpenAPI, ADRs
+├── docker-compose.yml       db · api · web · caddy (https) · uptime (monitoring)
+└── render.yaml              Render blueprint (API private, web public)
 ```
 
 ---
 
 ## 📜 Project rules
 
-From [`AGENTS.md`](AGENTS.md):
-- Permissions are always enforced on the server.
-- No legal, tax or payroll values from memory. They are dated settings, reviewed by an expert.
-- Financial and audit records are never edited or deleted; they are reversed.
-- Every user-facing text goes through the four translation files.
-- No secrets in code.
-- No feature is announced as done without a test that proves it.
+From [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md):
 
-Brand colours: <img src="https://img.shields.io/badge/-%23006233-006233" alt="#006233"> <img src="https://img.shields.io/badge/-%23D21034-D21034" alt="#D21034"> <img src="https://img.shields.io/badge/-%23D49B2A-D49B2A" alt="#D49B2A"> <img src="https://img.shields.io/badge/-%231C2421-1C2421" alt="#1C2421">
+- Permissions are enforced on the server; screens only hide what you cannot use.
+- No legal, tax or payroll value from memory: dated settings, set by a specialist.
+- Financial and audit records are never edited or deleted, only reversed.
+- Every UI text in Darija, Arabic, French and English.
+- No secrets in the code. No feature is "done" without a test that proves it.
+- Brand colours: `#006233` `#D21034` `#D49B2A` `#1C2421`.
 
-The slogan «توصيل بالأمانة» is still to be confirmed, and the banner is a placeholder until the official logo is added.
-
-> **Licence:** none has been chosen yet. Until one is added, all rights are reserved by the owner.
+Security issues: please report privately ([SECURITY.md](SECURITY.md)).

@@ -2,6 +2,8 @@
 .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
 .app-top { display: flex; justify-content: space-between; align-items: center; padding: .6rem 1rem; background: var(--green, #006233); color: #fff; }
 .app-top a { color: #fff; text-decoration: none; }
+.app-top .btn-ghost { color: #fff; border-color: rgba(255, 255, 255, .55); }   /* readable on the green bar */
+.app-top select { max-width: 9.5rem; }
 .brand-mini { display: flex; gap: .5rem; align-items: center; }
 .app-main { flex: 1; padding: 1rem; padding-bottom: 5.5rem; max-width: 720px; width: 100%; margin: 0 auto; }
 .app-tabs { position: fixed; inset-inline: 0; bottom: 0; display: flex; justify-content: space-around; background: #fff; border-top: 1px solid var(--line, #ddd); padding: .35rem 0 calc(.35rem + env(safe-area-inset-bottom)); }
@@ -13,7 +15,8 @@
 .chips { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .5rem; }
 .chip { border: 1px solid var(--line, #ccc); background: #fff; border-radius: 999px; padding: .3rem .8rem; white-space: nowrap; cursor: pointer; }
 .chip.active { background: var(--green, #006233); color: #fff; border-color: transparent; }
-.cards { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.cards { list-style: none; padding: 0; display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr); }   /* a grid column otherwise grows to its widest content and the page scrolls sideways on phones */
+.cards > * { min-width: 0; overflow-wrap: anywhere; }
 .cards .card { display: flex; flex-direction: column; gap: .3rem; }
 .qty { align-items: center; gap: .5rem; }
 .total { font-size: 1.1rem; }
