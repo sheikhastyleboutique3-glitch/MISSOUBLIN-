@@ -119,20 +119,29 @@ jobs:
       - name: Point-in-time recovery drill (base backup + archived WAL, restored to a moment between two writes)
         working-directory: .
         run: bash ops/pitr-drill.sh
-      - name: Files in real S3-compatible object storage (MinIO), through the signed adapter
+      - name: Files in real S3-compatible object storage (SeaweedFS, which checks signatures), through the signed adapter
         run: |
-          docker run -d --name minio -p 9000:9000 -e MINIO_ROOT_USER=ciaccess -e MINIO_ROOT_PASSWORD=cisecret123 quay.io/minio/minio server /data
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:9000/minio/health/ready && break; sleep 1; done
-          docker run --rm --network host --entrypoint sh quay.io/minio/mc -c "mc alias set l http://127.0.0.1:9000 ciaccess cisecret123 && mc mb l/msb-files"
+          echo '{"identities":[{"name":"ci","credentials":[{"accessKey":"ciaccess","secretKey":"cisecret123"}],"actions":["Admin","Read","Write","List"]}]}' > "$RUNNER_TEMP/s3.json"
+          docker run -d --name s3 -p 8333:8333 -v "$RUNNER_TEMP/s3.json:/etc/s3.json:ro" chrislusf/seaweedfs server -s3 -s3.port=8333 -s3.config=/etc/s3.json -dir=/data
           node -e "
-            const { S3FileStore, s3FromEnv } = require('./dist/modules/files/s3-store');
-            const s = new S3FileStore(s3FromEnv({ FILES_STORE: 's3', S3_ENDPOINT: 'http://localhost:9000', S3_BUCKET: 'msb-files', S3_REGION: 'us-east-1', S3_ACCESS_KEY_ID: 'ciaccess', S3_SECRET_ACCESS_KEY: 'cisecret123', S3_PATH_STYLE: 'true' }));
-            const bad = new S3FileStore(s3FromEnv({ FILES_STORE: 's3', S3_ENDPOINT: 'http://localhost:9000', S3_BUCKET: 'msb-files', S3_REGION: 'us-east-1', S3_ACCESS_KEY_ID: 'ciaccess', S3_SECRET_ACCESS_KEY: 'wrong-secret', S3_PATH_STYLE: 'true' }));
-            (async () => { const data = Buffer.from([0, 1, 2, 255, ...Buffer.from('MSB1 ciphertext')]);
+            const { S3FileStore, s3FromEnv, signS3 } = require('./dist/modules/files/s3-store');
+            const env = k => s3FromEnv({ FILES_STORE: 's3', S3_ENDPOINT: 'http://localhost:8333', S3_BUCKET: 'msb-files', S3_REGION: 'us-east-1', S3_ACCESS_KEY_ID: 'ciaccess', S3_SECRET_ACCESS_KEY: k, S3_PATH_STYLE: 'true' });
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            (async () => {
+              let made = false;
+              for (let i = 0; i < 60 && !made; i++) { try {
+                const amzDate = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+                const h = signS3({ method: 'PUT', host: 'localhost:8333', path: '/msb-files', headers: {}, payloadHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', region: 'us-east-1', accessKeyId: 'ciaccess', secretAccessKey: 'cisecret123', amzDate });
+                delete h.host; const r = await fetch('http://localhost:8333/msb-files', { method: 'PUT', headers: h }); made = r.ok || r.status === 409; if (!made) await sleep(1000);
+              } catch { await sleep(1000); } }
+              if (!made) throw new Error('could not create the bucket');
+              const s = new S3FileStore(env('cisecret123')), bad = new S3FileStore(env('wrong-secret'));
+              const data = Buffer.from([0, 1, 2, 255, ...Buffer.from('MSB1 ciphertext')]);
               await s.put('2030/ci-file', data); const back = await s.get('2030/ci-file'); if (!back.equals(data)) throw new Error('content differs');
               let refused = false; try { await bad.put('2030/x', data); } catch { refused = true; } if (!refused) throw new Error('a wrong secret was accepted');
-              console.log('object storage round trip OK; wrong secret refused'); })().catch(e => { console.error(e.message); process.exit(1); });"
-          docker rm -f minio
+              console.log('object storage round trip OK; wrong secret refused');
+            })().catch(e => { console.error(e.message); process.exit(1); });"
+          docker rm -f s3
       - name: The server refuses placeholder secrets
         env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci", JWT_SECRET: "generate-a-random-string-of-at-least-32-characters", DATA_ENC_KEY: "7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e" }
         run: "! node dist/main.js"

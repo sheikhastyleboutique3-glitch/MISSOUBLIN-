@@ -214,7 +214,7 @@ docker compose up -d
 
 ### 7.4 Files in object storage
 
-By default uploaded files are kept, encrypted, in the `files` volume. With several API servers, or to keep files off the server, use any S3-compatible storage: set `FILES_STORE=s3` and the `S3_*` values (see `.env.example`). Files are encrypted by the server before they leave it, so the storage provider only sees ciphertext. Existing files are not moved automatically: copy the `files` volume's folders into the bucket with the same names (for example `mc mirror` or `aws s3 sync`) before switching. Tested against the AWS signature example and a real MinIO server in CI.
+By default uploaded files are kept, encrypted, in the `files` volume. With several API servers, or to keep files off the server, use any S3-compatible storage: set `FILES_STORE=s3` and the `S3_*` values (see `.env.example`). Files are encrypted by the server before they leave it, so the storage provider only sees ciphertext. Existing files are not moved automatically: copy the `files` volume's folders into the bucket with the same names (for example `mc mirror` or `aws s3 sync`) before switching. Tested against the AWS signature example and a real S3-compatible server (SeaweedFS) in CI.
 
 ## 8. Without Docker
 
