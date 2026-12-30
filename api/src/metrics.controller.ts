@@ -11,7 +11,11 @@ export class MetricsController {
   async metrics(@Headers('authorization') auth: string | undefined, @Res() res: any) {
     if (!tokenMatches(auth, process.env.METRICS_TOKEN)) throw new NotFoundException({ code: 'not_found' });   // looks like nothing is there
     const one = async (sql: string) => { try { return Number((await this.db.query(sql)).rows[0]?.n ?? 0); } catch { return null; } };
+    const pool = this.db.poolStats?.() ?? null;
     const body = await render(async () => ({
+      msb_db_pool_connections: { help: 'Database connections open in this server.', value: pool ? pool.total : null },
+      msb_db_pool_idle: { help: 'Open database connections not in use.', value: pool ? pool.idle : null },
+      msb_db_pool_waiting: { help: 'Requests waiting for a free database connection (above 0 for long: raise DB_POOL_MAX or find slow queries).', value: pool ? pool.waiting : null },
       msb_db_up: { help: '1 when the database answers.', value: (await one('select 1 as n')) === 1 ? 1 : 0 },
       msb_finance_outbox_blocked: { help: 'Accounting events that could not be posted.', value: await one(`select count(*)::int as n from finance_outbox where status='blocked'`) },
       msb_finance_outbox_pending: { help: 'Accounting events waiting to be posted.', value: await one(`select count(*)::int as n from finance_outbox where status='pending'`) },

@@ -209,12 +209,20 @@ docker compose up -d
 ### 7.3 Monitoring and alerts
 
 - **Is it up?** `docker compose --profile monitoring up -d` starts Uptime Kuma on the server (port 3001, this machine only; reach it with `ssh -L 3001:127.0.0.1:3001 server`). Add a check of `https://<DOMAIN>/v1/readyz` every minute and an alert channel (Telegram, e-mail, …). Or use any outside service on the same address.
-- **How is it doing?** Set `METRICS_TOKEN` and point Prometheus (or Grafana Agent) at `/v1/metrics` with `Authorization: Bearer <token>`: requests by route and status, response times, server errors, memory, database up, accounting events blocked or waiting, failing jobs, orders waiting for a merchant, unsent push. Suggested alerts: `msb_db_up == 0`, a rise in `msb_http_server_errors_total`, `msb_orders_waiting_merchant > 0` for 15 minutes, `msb_jobs_failing > 0`.
+- **How is it doing?** Set `METRICS_TOKEN` and point Prometheus (or Grafana Agent) at `/v1/metrics` with `Authorization: Bearer <token>`: requests by route and status, response times, server errors, memory, database up, accounting events blocked or waiting, failing jobs, orders waiting for a merchant, unsent push, database pool use (§ 7.5). Suggested alerts: `msb_db_up == 0`, a rise in `msb_http_server_errors_total`, `msb_orders_waiting_merchant > 0` for 15 minutes, `msb_jobs_failing > 0`.
 - **What went wrong?** Errors are written to the API log with their stack trace (`docker compose logs api`). Failing scheduled jobs already notify the job managers in the app.
 
 ### 7.4 Files in object storage
 
 By default uploaded files are kept, encrypted, in the `files` volume. With several API servers, or to keep files off the server, use any S3-compatible storage: set `FILES_STORE=s3` and the `S3_*` values (see `.env.example`). Files are encrypted by the server before they leave it, so the storage provider only sees ciphertext. Existing files are not moved automatically: copy the `files` volume's folders into the bucket with the same names (for example `mc mirror` or `aws s3 sync`) before switching. Tested against the AWS signature example and a real S3-compatible server (SeaweedFS) in CI.
+
+### 7.5 Database connection pool
+
+Each API server keeps up to `DB_POOL_MAX` connections open (default 10). A request that finds them all busy waits at most `DB_CONNECT_TIMEOUT_MS` (default 10 seconds) and then fails with an error, instead of hanging. `DB_STATEMENT_TIMEOUT_MS` (default 0, no limit) makes PostgreSQL stop any request query that runs longer; migrations at start-up use their own connection and are never limited. A wrong value stops the server at start-up with the variable's name.
+
+- All API servers together, plus backups and tools, must stay under PostgreSQL's `max_connections` (100 by default; managed services such as Neon set their own limit, so use their pooled address).
+- Watch `msb_db_pool_waiting` on `/v1/metrics` (§ 7.3). If it stays above 0, find the slow screens first (`msb_http_request_duration_seconds`), then raise `DB_POOL_MAX` a little, then measure again with `ops/load-test.mjs`.
+- These defaults have only been measured on the CI runner, not on your server.
 
 ## 8. Without Docker
 
