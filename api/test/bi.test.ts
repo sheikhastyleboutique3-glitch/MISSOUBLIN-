@@ -2,6 +2,8 @@ import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, seedUser, PW } from './helpers';
 import { normalizePhone } from '../src/common/phone';
+import { changeOf } from '../src/modules/bi/bi.service';
+import { addDays } from '../src/common/zoned';
 
 // All amounts, prices and thresholds are fixtures. Expected dashboard numbers are worked out by hand in the comments.
 let t: Awaited<ReturnType<typeof setup>>;
@@ -110,7 +112,41 @@ describe('with a worked example', () => {
   it('a period with no activity reports counts of zero and null for averages', async () => {
     const d = await dash(U.exec.tok, '?from=2020-01-01&to=2020-01-31');
     expect(val(d, 'commerce', 'orders_placed')).toBe(0); expect(val(d, 'commerce', 'average_order_value')).toBe(null); expect(val(d, 'logistics', 'delivery_success_rate')).toBe(null);
+    expect(val(d, 'commerce', 'gmv_completed')).toBe('0.00'); expect(val(d, 'promotions', 'discount_given')).toBe('0.00');   // money always has two decimals
     expect(d.period).toMatchObject({ from: '2020-01-01', to: '2020-01-31', timezone: 'Africa/Algiers' });
+  });
+});
+
+describe('comparison with the period just before', () => {
+  const metric = (d: any, s: string, k: string) => sec(d, s).metrics.find((x: any) => x.key === k);
+  it('the change is in percent of the previous value, in points for rates, and unknown rather than invented', () => {
+    expect(changeOf('count', 6, 4)).toEqual({ kind: 'percent', value: 50 }); expect(changeOf('DZD', '900.00', '1200.00')).toEqual({ kind: 'percent', value: -25 });
+    expect(changeOf('count', 1, 3)).toEqual({ kind: 'percent', value: -66.7 });
+    expect(changeOf('percent', 25, 40)).toEqual({ kind: 'points', value: -15 });                    // 40% -> 25% is 15 points down, not -37.5%
+    expect(changeOf('count', 5, 0)).toBe(null);                                                   // from nothing: no percentage exists
+    expect(changeOf('DZD', null, '10.00')).toBe(null); expect(changeOf('percent', 10, null)).toBe(null);
+  });
+  it('the previous period has the same length and ends the day before', async () => {
+    const d = await dash(U.exec.tok, '?from=2026-03-01&to=2026-03-31');
+    expect(d.period.previous).toEqual({ from: '2026-01-29', to: '2026-02-28' });                  // 31 days before 1 March
+    expect((await dash(U.exec.tok, '?from=2026-03-10&to=2026-03-10')).period.previous).toEqual({ from: '2026-03-09', to: '2026-03-09' });
+  });
+  it('the worked example seen from the next 30 days: everything is in "before", and pictures of now have no "before"', async () => {
+    const today = (await dash()).period.to;
+    const d = await dash(U.exec.tok, `?from=${addDays(today, 1)}&to=${addDays(today, 30)}`);       // previous period = the last 30 days, which hold the example
+    expect(metric(d, 'commerce', 'orders_placed')).toMatchObject({ value: 0, previous: 4, change: { kind: 'percent', value: -100 } });
+    expect(metric(d, 'commerce', 'gmv_completed')).toMatchObject({ value: '0.00', previous: '2200.00', change: { kind: 'percent', value: -100 } });
+    expect(metric(d, 'commerce', 'cancellation_rate')).toMatchObject({ value: null, previous: 25, change: null });   // no orders now: no rate, so no change
+    expect(metric(d, 'promotions', 'coupons_used')).toMatchObject({ previous: 1 }); expect(metric(d, 'support', 'tickets_opened')).toMatchObject({ previous: 1 });
+    for (const [s, k] of [['support', 'tickets_open_now'], ['logistics', 'drivers_available_now'], ['risks', 'risks_open'], ['finance', 'outbox_pending']]) {
+      expect(metric(d, s, k)).not.toHaveProperty('previous'); expect(metric(d, s, k)).not.toHaveProperty('change');
+    }
+    const now = await dash();                                                                       // the 30 days before the example are empty
+    expect(metric(now, 'commerce', 'orders_placed')).toMatchObject({ value: 4, previous: 0, change: null });
+  });
+  it('no section is computed for "before" that the reader may not see', async () => {
+    const o = await dash(U.ordersonly.tok); expect(o.sections.map((s: any) => s.key)).toEqual(['commerce']);
+    expect(o.sections[0].metrics.find((x: any) => x.key === 'orders_placed')).toHaveProperty('previous');
   });
 });
 

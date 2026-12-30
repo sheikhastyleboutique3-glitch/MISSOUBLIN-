@@ -124,6 +124,23 @@ describe('dashboard', () => {
     expect(card('gmv_completed')).not.toHaveTextContent('Sum of the total paid.');
     expect(screen.getByText('Pizzeria Atlas')).toBeInTheDocument();
   });
+  it('shows the period just before, and the change exactly as the server computed it; pictures of now show none', async () => {
+    const D = { ...DASH, period: { ...DASH.period, previous: { from: '2025-12-02', to: '2025-12-31' } }, sections: [{ ...DASH.sections[0], metrics: [
+      { ...DASH.sections[0].metrics[0], previous: '1760.00', change: { kind: 'percent', value: 25 } },
+      { ...DASH.sections[0].metrics[2], previous: 40, change: { kind: 'points', value: -15 } },
+      { key: 'orders_placed', label: 'Orders placed', value: 3, unit: 'count', definition: 'Orders.', previous: 0, change: null },
+      { key: 'tickets_open_now', label: 'Open now', value: 2, unit: 'count', definition: 'Now.' }] }] };
+    fakeApi(base(['bi.read'], { 'GET /admin/bi/dashboard': () => ({ body: D }) }));
+    signedIn(); const { container } = mount('/');
+    await screen.findByRole('heading', { name: dz['bi.s.commerce'] });
+    const card = (k: string) => container.querySelector(`[data-key="${k}"]`)!;
+    expect(container.querySelector('[data-previous]')).toHaveTextContent('2025-12-02'); expect(container.querySelector('[data-previous]')).toHaveTextContent('2025-12-31');
+    expect(card('gmv_completed').querySelector('[data-change="percent"]')).toHaveTextContent(/▲ \u200e?\+25/);   // a direction mark keeps the sign on the left in Arabic
+    expect(card('gmv_completed').querySelector('[data-compare]')).toHaveTextContent(new Intl.NumberFormat('ar-DZ-u-nu-latn', { minimumFractionDigits: 2 }).format(1760));
+    expect(card('cancellation_rate').querySelector('[data-change="points"]')).toHaveTextContent(new RegExp(`▼ \u200e?-15 ${dz['dash.change_pts'].replace('{v} ', '')}`));
+    expect(card('orders_placed').querySelector('[data-change="none"]')).toHaveTextContent(dz['dash.change_none']);   // from 0: no percentage is invented
+    expect(card('tickets_open_now').querySelector('[data-compare]')).toBeNull();
+  });
   it('asks the server for the chosen period', async () => {
     const api = fakeApi(base(['bi.read'], { 'GET /admin/bi/dashboard': () => ({ body: DASH }) }));
     signedIn(); mount('/');

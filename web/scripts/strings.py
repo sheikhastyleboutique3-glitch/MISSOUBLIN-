@@ -1709,6 +1709,14 @@ S.update({
 'chat.closed_ok': ('Conversation closed.', 'Conversation clôturée.', 'أُغلقت المحادثة.', 'المحادثة تسكّرت.'),
 })
 
+S.update({
+'dash.compared_with': ('Compared with the period just before: {from} to {to}.', 'Comparé à la période juste avant : du {from} au {to}.', 'مقارنةً بالفترة السابقة مباشرةً: من {from} إلى {to}.', 'مقارنة مع الفترة لي قبلها: من {from} حتى {to}.'),
+'dash.change_pct': ('{v}%', '{v} %', '{v}٪', '{v}٪'),
+'dash.change_pts': ('{v} points', '{v} points', '{v} نقطة', '{v} نقطة'),
+'dash.change_none': ('No change can be computed', 'Évolution non calculable', 'لا يمكن حساب التغيّر', 'ما نقدروش نحسبو الفرق'),
+'dash.before': ('before: {v}', 'avant : {v}', 'قبل: {v}', 'قبل: {v}'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:
