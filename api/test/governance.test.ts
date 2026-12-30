@@ -2,11 +2,12 @@ import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, seedUser, PW, companyDay } from './helpers';
 import { normalizePhone } from '../src/common/phone';
+import { RemindersService } from '../src/modules/workflow/reminders.service';
 
 // Titles, scores and dates are test fixtures.
 let t: Awaited<ReturnType<typeof setup>>;
 const http = () => request(t.app.getHttpServer());
-const as = (tok: string) => ({ get: (u: string) => http().get(u).set('Authorization', `Bearer ${tok}`), post: (u: string, b: object = {}) => http().post(u).set('Authorization', `Bearer ${tok}`).send(b) });
+const as = (tok: string) => ({ get: (u: string) => http().get(u).set('Authorization', `Bearer ${tok}`), post: (u: string, b: object = {}) => http().post(u).set('Authorization', `Bearer ${tok}`).send(b), put: (u: string, b: object) => http().put(u).set('Authorization', `Bearer ${tok}`).send(b) });
 const login = async (e: string) => (await http().post('/v1/auth/login').send({ identifier: e, password: PW })).body.accessToken as string;
 const decide = (tok: string, id: string, decision = 'approved') => as(tok).post(`/v1/approvals/${id}/decision`, { decision, comment: 'ok' });
 const day = (n: number) => companyDay(n);
@@ -89,6 +90,41 @@ describe('policies', () => {
     const opt = await as(U.pm.tok).post(G, { title: 'Optional reading', category: 'other', mandatory: false, summary: 'Nice to know', body: BODY }); const s2 = await as(U.pm.tok).post(`${G}/${opt.body.id}/submit`); await decide(U.pa.tok, s2.body.approvalId);
     expect((await as(U.aud2.tok).get(`${G}/pending-for-me`)).body.map((x: any) => x.id)).not.toContain(opt.body.id);
     expect((await as(U.aud2.tok).get(G)).body.map((x: any) => x.id)).toContain(opt.body.id);
+  });
+});
+
+describe('policy audience by department', () => {
+  let p: string, kitchen: string, office: string;
+  const pending = async (who: string) => (await as(U[who].tok).get(`${G}/pending-for-me`)).body.map((x: any) => x.id);
+  const employee = async (userId: string, dep: string, status = 'active') => t.db.query(`insert into employees(company_id,employee_no,user_id,full_name,hire_date,department_id,status) values ($1,$2,$3,'x','2025-01-01',$4,$5)`, [t.boot.companyId, `E-${userId.slice(0, 8)}`, userId, dep, status]);
+  beforeAll(async () => {
+    kitchen = (await t.db.query(`insert into departments(company_id,name) values ($1,'Kitchen') returning id`, [t.boot.companyId])).rows[0].id;
+    office = (await t.db.query(`insert into departments(company_id,name) values ($1,'Office') returning id`, [t.boot.companyId])).rows[0].id;
+    await employee(U.aud.id, kitchen); await employee(U.aud2.id, office); await employee(U.ia2.id, kitchen, 'terminated');   // "none" has no employee record
+    const c = await as(U.pm.tok).post(G, { title: 'Kitchen hygiene', category: 'safety', summary: 'Hands and surfaces', body: BODY }); p = c.body.id;
+    await decide(U.pa.tok, (await as(U.pm.tok).post(`${G}/${p}/submit`)).body.approvalId);
+  });
+  it('with no department named, everyone is asked (as before)', async () => {
+    expect(await pending('aud')).toContain(p); expect(await pending('aud2')).toContain(p); expect(await pending('none')).toContain(p);
+    const g = (await as(U.pm.tok).get(`${G}/${p}`)).body; expect(g.audience).toEqual([]); expect(g.departments.map((d: any) => d.name)).toEqual(['Kitchen', 'Office']);
+  });
+  it('naming a department asks only its current staff; coverage counts only them; reminders reach only them', async () => {
+    expect((await as(U.pm.tok).put(`${G}/${p}/audience`, { departmentIds: [kitchen], reason: 'Only the kitchen handles food' })).body).toMatchObject({ everyone: false });
+    expect(await pending('aud')).toContain(p); expect(await pending('aud2')).not.toContain(p); expect(await pending('none')).not.toContain(p); expect(await pending('ia2')).not.toContain(p);   // terminated
+    const cov = (await as(U.pm.tok).get(`${G}/${p}/coverage`)).body;
+    expect(cov).toMatchObject({ required: 1, acknowledged: 0, audience: [{ id: kitchen, name: 'Kitchen' }] }); expect(cov.missing.map((m: any) => m.id)).toEqual([U.aud.id]);
+    await t.get(RemindersService).policyAcknowledgmentsFor(t.boot.companyId);
+    const told = (await t.db.query(`select user_id from notifications where kind='policy_ack_reminder' and params->>'title'='Kitchen hygiene'`)).rows.map((r: any) => r.user_id);
+    expect(told).toEqual([U.aud.id]);
+    const log = (await t.db.query(`select before, after, reason from audit_events where action='policy.audience_changed' and entity_id=$1`, [p])).rows;
+    expect(log).toEqual([{ before: { departments: [] }, after: { departments: [kitchen] }, reason: 'Only the kitchen handles food' }]);
+  });
+  it('only a policy manager may change it, only to departments of the company; an empty list means everyone again', async () => {
+    expect((await as(U.aud.tok).put(`${G}/${p}/audience`, { departmentIds: [], reason: 'trying it' })).status).toBe(403);
+    expect((await as(U.pm.tok).put(`${G}/${p}/audience`, { departmentIds: ['00000000-0000-4000-8000-000000000009'], reason: 'unknown one' })).body.code).toBe('department_invalid');
+    expect((await as(U.pm.tok).put(`${G}/${p}/audience`, { departmentIds: [kitchen], reason: 'x' })).status).toBe(400);   // a reason is required
+    expect((await as(U.pm.tok).put(`${G}/${p}/audience`, { departmentIds: [], reason: 'Back to everyone' })).body.everyone).toBe(true);
+    expect(await pending('aud2')).toContain(p);
   });
 });
 

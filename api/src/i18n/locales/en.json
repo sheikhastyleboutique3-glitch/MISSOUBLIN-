@@ -510,5 +510,6 @@
   "error.push_not_configured": "Push notifications are not set up on this server yet.",
   "error.push_endpoint_not_allowed": "This browser's notification service is not supported.",
   "error.push_keys_invalid": "The browser sent an invalid notification key. Try again.",
-  "error.not_found": "Not found."
+  "error.not_found": "Not found.",
+  "error.department_invalid": "One of the departments does not exist in this company."
 }

@@ -29,7 +29,7 @@ export class RoleRequestDto {
 export class DecisionDto { @IsIn(['approved', 'rejected']) decision: 'approved' | 'rejected'; @IsOptional() @IsString() @MaxLength(500) comment?: string }
 
 // ---- commerce ----
-import { ArrayMaxSize, IsBoolean, IsInt, IsNumber, Matches, Max, Min, ValidateNested, IsDateString } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsInt, IsNumber, Matches, Max, Min, ValidateNested, IsDateString } from 'class-validator';
 import { Type } from 'class-transformer';
 export class RegisterCustomerDto { @IsString() @MaxLength(30) phone: string; @IsString() @MinLength(2) @MaxLength(120) fullName: string; @IsString() @MaxLength(200) password: string; @IsOptional() @IsIn(['dz', 'ar', 'fr', 'en']) language?: string }
 export class ResetWithCodeDto { @IsString() @MaxLength(30) phone: string; @Matches(/^\d{6}$/) code: string; @IsString() @MaxLength(200) password: string }
@@ -273,6 +273,7 @@ export class ComplianceCycleDto { @Matches(DATE) filedOn: string; @IsString() @M
 // ---- governance, risk, internal audit (Phase 7b-2) ----
 export class PolicyDto { @IsString() @MinLength(3) @MaxLength(200) title: string; @IsIn(['conduct', 'security', 'finance', 'hr', 'operations', 'safety', 'privacy', 'other']) category: string; @IsOptional() @IsUUID() ownerId?: string; @IsOptional() @IsBoolean() mandatory?: boolean; @IsString() @MinLength(3) @MaxLength(500) summary: string; @IsString() @MinLength(20) @MaxLength(60000) body: string }
 export class PolicyVersionDto { @IsString() @MinLength(3) @MaxLength(500) summary: string; @IsString() @MinLength(20) @MaxLength(60000) body: string }
+export class PolicyAudienceDto { @IsArray() @ArrayMaxSize(200) @IsUUID('all', { each: true }) departmentIds: string[]; @IsString() @MinLength(5) @MaxLength(300) reason: string }
 export class PolicyDraftPatchDto { @IsOptional() @IsString() @MinLength(3) @MaxLength(500) summary?: string; @IsOptional() @IsString() @MinLength(20) @MaxLength(60000) body?: string }
 export class RiskDto { @IsString() @MinLength(3) @MaxLength(200) title: string; @IsOptional() @IsString() @MaxLength(2000) description?: string; @IsIn(['operational', 'financial', 'legal', 'security', 'reputation', 'safety', 'strategic', 'other']) category: string; @IsOptional() @IsUUID() ownerId?: string; @IsInt() @Min(1) @Max(5) likelihood: number; @IsInt() @Min(1) @Max(5) impact: number }
 export class RiskReassessDto { @IsInt() @Min(1) @Max(5) likelihood: number; @IsInt() @Min(1) @Max(5) impact: number; @IsString() @MinLength(5) @MaxLength(1000) note: string }

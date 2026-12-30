@@ -6,6 +6,9 @@ import { AuthzService } from '../identity/authz.service';
 import { AuthUser } from '../identity/auth.service';
 
 export const POLICY_PUBLICATION = 'policy_publication';
+/** SQL: is user `uid` in the audience of policy `p`? Everyone when no department is named; otherwise staff whose (not terminated) employee record is in one of them. */
+export const IN_AUDIENCE = (p: string, uid: string) => `(not exists (select 1 from policy_audience pa where pa.policy_id=${p}.id)
+  or exists (select 1 from policy_audience pa join employees e on e.department_id=pa.department_id where pa.policy_id=${p}.id and e.user_id=${uid} and e.status <> 'terminated'))`;
 
 /**
  * Company policies. A version's wording is frozen once it is submitted, publishing needs a person other than the author, and every staff member's
@@ -112,19 +115,20 @@ export class PoliciesService implements OnModuleInit {
   async pendingFor(u: AuthUser) {
     return (await this.db.query(
       `select p.id, p.policy_no, p.title, p.current_version as version from policies p
-        where p.company_id=$1 and p.mandatory and p.current_version is not null
+        where p.company_id=$1 and p.mandatory and p.current_version is not null and ${IN_AUDIENCE('p', '$2')}
           and not exists (select 1 from policy_acknowledgments a where a.policy_id=p.id and a.version_no=p.current_version and a.user_id=$2) order by p.policy_no`, [u.companyId, u.id])).rows;
   }
 
-  /** Who has and has not acknowledged the version in force. The audience is every active staff account. */
+  /** Who has and has not acknowledged the version in force, among the policy's audience (every active staff account unless departments are named). */
   async coverage(u: AuthUser, id: string) {
     await this.authz.assertAny(u.id, 'governance.read');
     const p = await this.policy(this.db, u, id);
     if (p.current_version === null) throw new ConflictException({ code: 'policy_not_published' });
-    const staff = (await this.db.query(`select id, full_name from users where company_id=$1 and status='active' and user_type='staff' order by full_name`, [u.companyId])).rows;
+    const staff = (await this.db.query(`select x.id, x.full_name from users x, policies p where p.id=$2 and x.company_id=$1 and x.status='active' and x.user_type='staff' and ${IN_AUDIENCE('p', 'x.id')} order by x.full_name`, [u.companyId, id])).rows;
     const done = new Set((await this.db.query('select user_id from policy_acknowledgments where policy_id=$1 and version_no=$2', [id, p.current_version])).rows.map((r: any) => r.user_id));
     const missing = staff.filter((s: any) => !done.has(s.id));
-    return { policyNo: p.policy_no, version: p.current_version, required: staff.length, acknowledged: staff.length - missing.length, missing: missing.map((m: any) => ({ id: m.id, name: m.full_name })) };
+    const audience = (await this.db.query('select d.id, d.name from policy_audience pa join departments d on d.id=pa.department_id where pa.policy_id=$1 order by d.name', [id])).rows;
+    return { policyNo: p.policy_no, version: p.current_version, audience, required: staff.length, acknowledged: staff.length - missing.length, missing: missing.map((m: any) => ({ id: m.id, name: m.full_name })) };
   }
 
   async list(u: AuthUser) {
@@ -137,6 +141,24 @@ export class PoliciesService implements OnModuleInit {
     await this.authz.assertAny(u.id, 'governance.read');
     const p = await this.policy(this.db, u, id);
     p.versions = (await this.db.query('select version_no, summary, body, status, published_at, created_by, created_at from policy_versions where policy_id=$1 order by version_no', [id])).rows;
+    p.audience = (await this.db.query('select d.id, d.name from policy_audience pa join departments d on d.id=pa.department_id where pa.policy_id=$1 order by d.name', [id])).rows;
+    // The departments to choose from, for whoever may change the audience.
+    if ((await this.authz.scopeFor(u.id, 'governance.manage')).company) p.departments = (await this.db.query('select id, name from departments where company_id=$1 order by name', [u.companyId])).rows;
     return p;
+  }
+
+  /** Names the departments that must acknowledge the policy; an empty list means everyone again. Every change is audited with its reason. */
+  async setAudience(u: AuthUser, id: string, d: { departmentIds: string[]; reason: string }) {
+    await this.authz.assert(u.id, 'governance.manage');
+    const ids = [...new Set(d.departmentIds)];
+    return this.db.tx(async q => {
+      await this.policy(q, u, id, true);
+      if (ids.length && (await q.query('select count(*)::int as n from departments where company_id=$1 and id = any($2::uuid[])', [u.companyId, ids])).rows[0].n !== ids.length) throw new BadRequestException({ code: 'department_invalid' });
+      const before = (await q.query('select department_id from policy_audience where policy_id=$1 order by department_id', [id])).rows.map((r: any) => r.department_id);
+      await q.query('delete from policy_audience where policy_id=$1', [id]);
+      for (const dep of ids) await q.query('insert into policy_audience(policy_id,department_id) values ($1,$2)', [id, dep]);
+      await this.audit.log(q, { companyId: u.companyId, actorId: u.id, action: 'policy.audience_changed', entityType: 'policy', entityId: id, before: { departments: before }, after: { departments: [...ids].sort() }, reason: d.reason });
+      return { id, departmentIds: ids, everyone: ids.length === 0 };
+    });
   }
 }

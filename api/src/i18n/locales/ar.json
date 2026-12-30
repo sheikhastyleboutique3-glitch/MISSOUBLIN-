@@ -510,5 +510,6 @@
   "error.push_not_configured": "إشعارات الهاتف غير مضبوطة على هذا الخادم بعد.",
   "error.push_endpoint_not_allowed": "خدمة الإشعارات في هذا المتصفح غير مدعومة.",
   "error.push_keys_invalid": "أرسل المتصفح مفتاح إشعار غير صالح. حاول مجدداً.",
-  "error.not_found": "غير موجود."
+  "error.not_found": "غير موجود.",
+  "error.department_invalid": "أحد الأقسام غير موجود في هذه الشركة."
 }

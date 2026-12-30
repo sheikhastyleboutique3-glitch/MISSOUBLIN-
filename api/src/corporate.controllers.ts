@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { CurrentUser, UserTypes } from './common/auth.guard';
 import { AuthUser } from './modules/identity/auth.service';
 import { LegalContractsService } from './modules/corporate/contracts.service';
@@ -73,6 +73,7 @@ export class AdminGovernanceController {
   @Get('policies/:id/coverage') coverage(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.coverage(u, id); }
   @Post('policies/:id/versions') version(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.PolicyVersionDto) { return this.p.newVersion(u, id, b); }
   @Post('policies/:id/draft') @HttpCode(200) draft(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.PolicyDraftPatchDto) { return this.p.editDraft(u, id, b); }
+  @Put('policies/:id/audience') audience(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.PolicyAudienceDto) { return this.p.setAudience(u, id, b); }
   @Post('policies/:id/submit') @HttpCode(200) submit(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.submit(u, id); }
   @Post('policies/:id/acknowledge') @HttpCode(200) ack(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.acknowledge(u, id); }
 }

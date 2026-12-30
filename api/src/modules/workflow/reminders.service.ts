@@ -3,6 +3,7 @@ import { Db, DB, Queryable } from '../../db/db';
 import { localDate } from '../../common/zoned';
 import { NotificationsService } from '../notifications/notifications.service';
 import { SettingsService } from '../settings/settings.service';
+import { IN_AUDIENCE } from '../corporate/policies.service';
 
 /**
  * Reminders the scheduler sends without a person pressing a button. Each one is sent once per stage
@@ -47,7 +48,7 @@ export class RemindersService {
       const rows = (await q.query(
         `select p.policy_no, p.title, p.current_version as version, u.id as user_id
            from policies p join users u on u.company_id=p.company_id and u.status='active' and u.user_type='staff'
-          where p.company_id=$1 and p.mandatory and p.current_version is not null
+          where p.company_id=$1 and p.mandatory and p.current_version is not null and ${IN_AUDIENCE('p', 'u.id')}
             and not exists (select 1 from policy_acknowledgments a where a.policy_id=p.id and a.version_no=p.current_version and a.user_id=u.id)
             and not exists (select 1 from notifications n where n.user_id=u.id and n.kind='policy_ack_reminder' and n.params->>'policyNo'=p.policy_no
                             and n.params->>'version'=p.current_version::text and n.created_at > now() - ($2 * interval '1 day'))`, [companyId, every])).rows;
