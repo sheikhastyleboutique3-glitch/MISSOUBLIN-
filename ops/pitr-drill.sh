@@ -13,7 +13,7 @@ docker run -d --name "$NAME" -e POSTGRES_PASSWORD=drill -v "$W/wal:/wal" --entry
 q() { docker exec "$NAME" psql -U postgres -tAc "$1"; }
 for i in $(seq 1 60); do docker exec "$NAME" pg_isready -U postgres >/dev/null 2>&1 && q 'select 1' >/dev/null 2>&1 && break; sleep 1; done
 q 'create table drill(x int)'
-docker exec "$NAME" pg_basebackup -U postgres -D /wal/base/b1 -Ft -z -Xs --checkpoint=fast
+docker exec -u postgres "$NAME" pg_basebackup -U postgres -D /wal/base/b1 -Ft -z -Xs --checkpoint=fast
 q 'insert into drill values (1)'; sleep 2
 T="$(q "select to_char(now(), 'YYYY-MM-DD HH24:MI:SS.US TZH:TZM')")"; sleep 2
 q 'insert into drill values (2)'

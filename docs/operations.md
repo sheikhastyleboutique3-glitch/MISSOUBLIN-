@@ -133,7 +133,7 @@ A nightly dump loses everything since the night before. With archiving, every ch
 
 ```bash
 echo "PG_ARCHIVE_MODE=on" >> .env && docker compose up -d db          # 1. switch archiving on (restarts the database briefly)
-docker compose exec -T db bash -s < ops/base-backup.sh               # 2. a base backup now, then daily or weekly (cron)
+docker compose exec -T -u postgres db bash -s < ops/base-backup.sh               # 2. a base backup now, then daily or weekly (cron)
 ```
 - The archive and base backups are in the `wal` volume: **copy it off the server** like the dumps (`docker run --rm -v missoublin-_wal:/wal -v "$PWD":/out alpine tar czf /out/wal-$(date +%F).tgz /wal`). Delete base backups older than your retention, and the archive files older than the oldest base backup you keep.
 - **Restore to a moment** (into a new, empty folder; the running database is not touched): `BASE=/wal/base/<date> WAL_DIR=/wal/archive TARGET_TIME='2030-01-01 10:30:00+01' TARGET_DIR=/restore ops/pitr-restore.sh`, then start PostgreSQL 16 on that folder, check the data, and point the API at it.
