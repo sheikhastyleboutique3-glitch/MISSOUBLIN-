@@ -212,6 +212,10 @@ docker compose up -d
 - **How is it doing?** Set `METRICS_TOKEN` and point Prometheus (or Grafana Agent) at `/v1/metrics` with `Authorization: Bearer <token>`: requests by route and status, response times, server errors, memory, database up, accounting events blocked or waiting, failing jobs, orders waiting for a merchant, unsent push. Suggested alerts: `msb_db_up == 0`, a rise in `msb_http_server_errors_total`, `msb_orders_waiting_merchant > 0` for 15 minutes, `msb_jobs_failing > 0`.
 - **What went wrong?** Errors are written to the API log with their stack trace (`docker compose logs api`). Failing scheduled jobs already notify the job managers in the app.
 
+### 7.4 Files in object storage
+
+By default uploaded files are kept, encrypted, in the `files` volume. With several API servers, or to keep files off the server, use any S3-compatible storage: set `FILES_STORE=s3` and the `S3_*` values (see `.env.example`). Files are encrypted by the server before they leave it, so the storage provider only sees ciphertext. Existing files are not moved automatically: copy the `files` volume's folders into the bucket with the same names (for example `mc mirror` or `aws s3 sync`) before switching. Tested against the AWS signature example and a real S3-compatible server (SeaweedFS) in CI.
+
 ## 8. Without Docker
 
 You need Node.js 22 and PostgreSQL 16.

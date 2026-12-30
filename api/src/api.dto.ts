@@ -11,6 +11,8 @@ export class DisableMfaDto { @IsString() @MaxLength(200) password: string; @IsSt
 export class ReasonDto { @IsString() @MinLength(3) @MaxLength(500) reason: string }
 export class SettingDto { @IsDefined() value: unknown; @IsString() @MinLength(3) @MaxLength(500) reason: string }
 export class RefreshDto { @IsString() @MinLength(10) refreshToken: string }
+/** With the X-App header the refresh token comes from the httpOnly cookie, so the body may be empty. */
+export class OptionalRefreshDto { @IsOptional() @IsString() @MinLength(10) refreshToken?: string }
 export class CreateBranchDto { @IsString() @MinLength(1) @MaxLength(20) code: string; @IsString() @MinLength(1) @MaxLength(120) name: string }
 export class CreateDepartmentDto { @IsString() @MinLength(1) @MaxLength(120) name: string; @IsOptional() @IsUUID() branchId?: string }
 export class CreateUserDto {

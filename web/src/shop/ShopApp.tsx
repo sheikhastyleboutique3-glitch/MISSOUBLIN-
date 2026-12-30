@@ -296,7 +296,7 @@ export function ShopRoutes() {
 }
 export function ShopProviders({ children }: { children: ReactNode }) { return <I18nProvider><PartyAuthProvider type="customer">{children}</PartyAuthProvider></I18nProvider>; }
 /** Call once before rendering: the customer app keeps its own sign-in, separate from the back office. */
-export function configureShop() { configureSession({ key: 'msb.shop.refresh', persistent: true }); }
+export function configureShop() { configureSession({ key: 'msb.shop.refresh', persistent: true, app: 'shop' }); }
 export function ShopApp() {
   return <ShopProviders><BrowserRouter basename="/shop"><ShopRoutes /></BrowserRouter></ShopProviders>;
 }

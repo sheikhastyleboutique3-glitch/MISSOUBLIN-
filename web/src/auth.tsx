@@ -41,8 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session.setTokens(await api<any>('POST', '/auth/mfa', { mfaToken, code })); await load();
   }, [load]);
   const logout = useCallback(async () => {
-    const rt = session.refreshToken();
-    try { if (rt) await api('POST', '/auth/logout', { refreshToken: rt }); } catch { /* signing out locally is what matters */ }
+    try { await api('POST', '/auth/logout', {}); } catch { /* signing out locally is what matters */ }   // the server revokes this app's cookie sign-in
     session.clear(); setProfile(null);
   }, []);
   const can = useCallback((...perms: string[]) => !!profile && perms.some(p => profile.permissions.includes(p)), [profile]);

@@ -1,38 +1,39 @@
 /**
  * The only door to the API. The browser always calls the SAME origin (/v1/...), so no secrets or tokens travel across sites.
- * - The access token lives in memory only. The refresh token is kept in sessionStorage so a page reload in the same tab stays signed in;
- *   closing the tab ends it. (An httpOnly cookie would be stronger; see docs/gaps.md.)
+ * - The access token lives in memory only. The refresh token is an httpOnly cookie that page scripts cannot read: every call says
+ *   which app it is (X-App), and the server keeps one cookie per app. Storage only holds a "signed in" marker, never a token.
  * - Error messages are already translated by the server (Accept-Language), so the UI shows them as they come.
  */
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: unknown) { super(message); }
 }
 
-// Where the refresh token is kept. The back office uses sessionStorage (closing the tab signs out); the customer, merchant and driver apps
-// keep it in localStorage under their own key so an installed app stays signed in (see docs/gaps.md for the trade-off).
-let REFRESH_KEY = 'msb.refresh';
+// The back office forgets the marker when the tab closes (and its cookie when the browser closes); the customer, merchant and driver
+// apps keep it so an installed app stays signed in.
+let MARK_KEY = 'msb.refresh';
+let APP = 'backoffice';
 let store: Storage = sessionStorage;
-export function configureSession(o: { key: string; persistent: boolean }) { REFRESH_KEY = o.key; store = o.persistent ? localStorage : sessionStorage; }
+export function configureSession(o: { key: string; persistent: boolean; app?: string }) { MARK_KEY = o.key; store = o.persistent ? localStorage : sessionStorage; APP = o.app ?? 'backoffice'; }
 let access: string | null = null;
 let language = 'dz';
 let onEnded: (() => void) | null = null;
 
 export const session = {
   setLanguage(l: string) { language = l; },
-  setTokens(t: { accessToken: string; refreshToken: string }) { access = t.accessToken; store.setItem(REFRESH_KEY, t.refreshToken); },
-  hasRefresh() { return !!store.getItem(REFRESH_KEY); },
-  refreshToken() { return store.getItem(REFRESH_KEY); },
-  clear() { access = null; store.removeItem(REFRESH_KEY); },
+  /** The refresh token is not here: the server put it in this app's httpOnly cookie. */
+  setTokens(t: { accessToken: string }) { access = t.accessToken; store.setItem(MARK_KEY, '1'); },
+  hasRefresh() { return !!store.getItem(MARK_KEY); },
+  clear() { access = null; store.removeItem(MARK_KEY); },
   onEnded(fn: () => void) { onEnded = fn; },
+  app() { return APP; },
 };
 
 let refreshing: Promise<boolean> | null = null;
 async function refresh(): Promise<boolean> {
-  const rt = store.getItem(REFRESH_KEY);
-  if (!rt) return false;
+  if (!store.getItem(MARK_KEY)) return false;
   refreshing ??= (async () => {
     try {
-      const r = await fetch('/v1/auth/refresh', { method: 'POST', headers: { 'content-type': 'application/json', 'accept-language': language }, body: JSON.stringify({ refreshToken: rt }) });
+      const r = await fetch('/v1/auth/refresh', { method: 'POST', headers: { 'content-type': 'application/json', 'accept-language': language, 'x-app': APP }, body: '{}' });
       if (!r.ok) return false;
       session.setTokens(await r.json());
       return true;
@@ -52,7 +53,7 @@ export async function apiPage<T = any>(path: string, page: number): Promise<{ da
 }
 
 async function call<T>(method: string, path: string, body: unknown, retried: boolean, extra: Record<string, string>): Promise<{ data: T; headers: Headers | null }> {
-  const headers: Record<string, string> = { 'accept-language': language, ...extra };
+  const headers: Record<string, string> = { 'accept-language': language, 'x-app': APP, ...extra };
   const file = typeof Blob !== 'undefined' && body instanceof Blob; // uploads send the file itself
   if (body !== undefined) headers['content-type'] = file ? 'application/octet-stream' : 'application/json';
   if (access) headers.authorization = `Bearer ${access}`;

@@ -205,6 +205,6 @@ export function MerchantRoutes() {
   </Route></Routes>;
 }
 export function MerchantProviders({ children }: { children: ReactNode }) { return <I18nProvider><PartyAuthProvider type="merchant">{children}</PartyAuthProvider></I18nProvider>; }
-export function configureMerchant() { configureSession({ key: 'msb.merchant.refresh', persistent: true }); }
+export function configureMerchant() { configureSession({ key: 'msb.merchant.refresh', persistent: true, app: 'merchant' }); }
 export function MerchantApp() { return <MerchantProviders><BrowserRouter basename="/merchant"><MerchantRoutes /></BrowserRouter></MerchantProviders>; }
 void opts;

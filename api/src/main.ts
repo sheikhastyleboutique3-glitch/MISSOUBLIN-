@@ -1,3 +1,4 @@
+import { s3FromEnv, S3FileStore } from './modules/files/s3-store';
 import { pushFromEnv, PushService } from './modules/notifications/push.service';
 import { ratesFromEnv } from './common/rate-limit';
 import 'reflect-metadata';
@@ -20,12 +21,13 @@ async function main() {
   const sms = smsFromEnv(process.env);
   const llm = llmFromEnv(process.env);
   const push = pushFromEnv(process.env);
+  const s3 = s3FromEnv(process.env);
   // With MIGRATION_DATABASE_URL the tables are migrated as their OWNER, and the server then runs as a restricted role (docs/operations.md).
   if (process.env.MIGRATION_DATABASE_URL) { const owner = PgDb.fromUrl(process.env.MIGRATION_DATABASE_URL); try { await migrate(owner); } finally { await owner.close(); } }
   const db = PgDb.fromUrl(url);
   if (!process.env.MIGRATION_DATABASE_URL) await migrate(db);
   await syncPermissions(db);
-  const app = configureApp(await NestFactory.create(AppModule.register(db, secret, enc, ratesFromEnv(process.env), sms, undefined, undefined, llm, push)));
+  const app = configureApp(await NestFactory.create(AppModule.register(db, secret, enc, ratesFromEnv(process.env), sms, undefined, s3 ? new S3FileStore(s3) : undefined, llm, push)));
   if (process.env.TRUST_PROXY) (app.getHttpAdapter().getInstance() as any).set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : process.env.TRUST_PROXY);
   app.enableShutdownHooks();
   await app.listen(Number(process.env.PORT ?? 3000));

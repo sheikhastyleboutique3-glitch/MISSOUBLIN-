@@ -23,7 +23,8 @@ describe('customer app: account', () => {
     const f = await screen.findByRole('form', { name: dz['shop.login.title'] });
     fill(f, dz['shop.phone'], ' 0557000001 '); fill(f, dz['shop.password'], 'secret-pass'); fireEvent.submit(f);
     await screen.findByText(dz['shop.no_merchants']);
-    expect(localStorage.getItem('msb.shop.refresh')).toBe(tokens.refreshToken); expect(sessionStorage.getItem('msb.refresh')).toBe('staff-token');
+    expect(localStorage.getItem('msb.shop.refresh')).toBe('1');   // a marker only: the token is in an httpOnly cookie
+    expect(JSON.stringify(localStorage)).not.toContain(tokens.refreshToken); expect(sessionStorage.getItem('msb.refresh')).toBe('staff-token');
     expect(sent(api)[0].body).toEqual({ identifier: '0557000001', password: 'secret-pass' });
   });
   it('a staff account is refused and pointed to its own app', async () => {

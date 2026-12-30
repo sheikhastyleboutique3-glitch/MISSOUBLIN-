@@ -178,5 +178,5 @@ export function DriverRoutes() {
   </Route></Routes>;
 }
 export function DriverProviders({ children }: { children: ReactNode }) { return <I18nProvider><PartyAuthProvider type="driver">{children}</PartyAuthProvider></I18nProvider>; }
-export function configureDriver() { configureSession({ key: 'msb.driver.refresh', persistent: true }); }
+export function configureDriver() { configureSession({ key: 'msb.driver.refresh', persistent: true, app: 'driver' }); }
 export function DriverApp() { return <DriverProviders><BrowserRouter basename="/driver"><DriverRoutes /></BrowserRouter></DriverProviders>; }

@@ -25,8 +25,7 @@ export function PartyAuthProvider({ type, children }: { type: 'customer' | 'merc
     session.setTokens(r); await load();
   }, [load, type]);
   const logout = useCallback(async () => {
-    const rt = session.refreshToken();
-    try { if (rt) await api('POST', '/auth/logout', { refreshToken: rt }); } catch { /* signing out on this device is what matters */ }
+    try { await api('POST', '/auth/logout', {}); } catch { /* signing out on this device is what matters */ }   // the server revokes this app's cookie sign-in
     session.clear(); setProfile(null);
   }, []);
   const value = useMemo(() => ({ profile, ready, login, logout, reload: load }), [profile, ready, login, logout, load]);
