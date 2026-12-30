@@ -27,12 +27,12 @@ export const PW = 'correct-horse-battery';
 
 export const ENC = 'test-enc-key-test-enc-key-test-enc-key-1';
 const HIGH = { default: { limit: 100000, windowMs: 60000 }, auth: { limit: 100000, windowMs: 60000 } };
-export async function setup(rates: any = HIGH, opts: { llm?: import('../src/modules/insights/llm.port').LanguageModel } = {}) {
+export async function setup(rates: any = HIGH, opts: { llm?: import('../src/modules/insights/llm.port').LanguageModel; push?: import('../src/modules/notifications/push.service').PushConfig } = {}) {
   const sms = new MemorySms(); const files = new MemoryFileStore();
   const db = new PGliteDb(new PGlite({ parsers: { 1082: (v: string) => v } }));
   await migrate(db);
   const boot = await bootstrapCompany(db, { companyName: 'Test Co', ownerEmail: 'ceo@test.dz', ownerName: 'CEO', ownerPassword: PW });
-  const mod = await Test.createTestingModule({ imports: [AppModule.register(db, SECRET, ENC, rates, sms, undefined, files, opts.llm)] }).compile();
+  const mod = await Test.createTestingModule({ imports: [AppModule.register(db, SECRET, ENC, rates, sms, undefined, files, opts.llm, opts.push ?? null)] }).compile();
   const app: INestApplication = configureApp(mod.createNestApplication());
   await app.init();
   return { db, app, boot, sms, files, get: <T>(c: new (...a: any[]) => T) => app.get(c) };

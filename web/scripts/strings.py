@@ -1637,6 +1637,12 @@ S.update({
 'offline.notice': ('No connection. You can look around, but nothing can be sent until the connection is back.', 'Pas de connexion. Vous pouvez consulter, mais rien ne peut être envoyé avant le retour du réseau.', 'لا يوجد اتصال. يمكنك التصفح، لكن لا يمكن إرسال أي شيء حتى يعود الاتصال.', 'ما كاينش كونيكسيون. تقدر تشوف، بصح ما تقدر تبعث والو حتى ترجع.'),
 })
 
+S.update({
+'push.turn_on': ('Notify me on this phone', 'M’avertir sur ce téléphone', 'نبّهني على هذا الهاتف', 'نبّهني في هاد التيليفون'),
+'push.on': ('Notifications on (tap to stop)', 'Notifications activées (toucher pour arrêter)', 'الإشعارات مفعّلة (المس للإيقاف)', 'الإشعارات خدامين (اضغط باش توقف)'),
+'push.denied': ('Notifications are blocked for this app in the phone settings.', 'Les notifications sont bloquées pour cette app dans les réglages du téléphone.', 'الإشعارات محظورة لهذا التطبيق في إعدادات الهاتف.', 'الإشعارات مبلوكيين لهاد التطبيق في إعدادات التيليفون.'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:

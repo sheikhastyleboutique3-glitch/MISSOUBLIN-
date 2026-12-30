@@ -9,7 +9,7 @@ import dz from '../i18n/dz.json';
 // public/sw.js is plain JavaScript run by the browser; its decision function is loaded here without a browser.
 const mod: any = { exports: {} };
 new Function('module', 'self', swSource as string)(mod, undefined);
-const { route } = mod.exports;
+const { route, notice } = mod.exports;
 
 describe('offline shell', () => {
   it('never caches the API, offers the three apps offline, not the back office', () => {
@@ -25,5 +25,10 @@ describe('offline shell', () => {
     expect(screen.queryByText(dz['offline.notice'])).toBeNull();
     act(() => { window.dispatchEvent(new Event('offline')); }); expect(screen.getByText(dz['offline.notice'])).toBeInTheDocument();
     act(() => { window.dispatchEvent(new Event('online')); }); expect(screen.queryByText(dz['offline.notice'])).toBeNull();
+  });
+  it('a pushed message is shown with its text, opens the right app, and never a link to another site', () => {
+    expect(notice({ title: 'MISSOUBLIN', body: 'طلب جديد ORD-1', url: '/merchant/', tag: 'new_order' })).toEqual({ title: 'MISSOUBLIN', options: { body: 'طلب جديد ORD-1', tag: 'new_order', renotify: true, icon: '/favicon.svg', badge: '/favicon.svg', data: { url: '/merchant/' } } });
+    expect(notice({ url: 'https://evil.example/' }).options.data.url).toBe('/'); expect(notice({ url: '//evil.example/' }).options.data.url).toBe('/'); expect(notice({ url: '/\\evil.example' }).options.data.url).toBe('/'); expect(notice({ url: '/driver/history' }).options.data.url).toBe('/driver/history');
+    expect(notice(undefined).title).toBe('MISSOUBLIN');
   });
 });

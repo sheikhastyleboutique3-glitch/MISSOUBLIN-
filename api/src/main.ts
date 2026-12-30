@@ -1,3 +1,4 @@
+import { pushFromEnv, PushService } from './modules/notifications/push.service';
 import { ratesFromEnv } from './common/rate-limit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
@@ -18,16 +19,17 @@ async function main() {
   const enc = assertStrongSecret('DATA_ENC_KEY', process.env.DATA_ENC_KEY);
   const sms = smsFromEnv(process.env);
   const llm = llmFromEnv(process.env);
+  const push = pushFromEnv(process.env);
   // With MIGRATION_DATABASE_URL the tables are migrated as their OWNER, and the server then runs as a restricted role (docs/operations.md).
   if (process.env.MIGRATION_DATABASE_URL) { const owner = PgDb.fromUrl(process.env.MIGRATION_DATABASE_URL); try { await migrate(owner); } finally { await owner.close(); } }
   const db = PgDb.fromUrl(url);
   if (!process.env.MIGRATION_DATABASE_URL) await migrate(db);
   await syncPermissions(db);
-  const app = configureApp(await NestFactory.create(AppModule.register(db, secret, enc, ratesFromEnv(process.env), sms, undefined, undefined, llm)));
+  const app = configureApp(await NestFactory.create(AppModule.register(db, secret, enc, ratesFromEnv(process.env), sms, undefined, undefined, llm, push)));
   if (process.env.TRUST_PROXY) (app.getHttpAdapter().getInstance() as any).set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : process.env.TRUST_PROXY);
   app.enableShutdownHooks();
   await app.listen(Number(process.env.PORT ?? 3000));
   // Recurring jobs run only in the real server process, and can be switched off with SCHEDULER=off (for example on a read-only replica).
-  if (process.env.SCHEDULER !== 'off') app.get(JobsService).start();
+  if (process.env.SCHEDULER !== 'off') { app.get(JobsService).start(); app.get(PushService).start(); }
 }
 main().catch(e => { console.error(e.message); process.exit(1); });

@@ -11,6 +11,7 @@ import { Files } from '../components/Files';
 import { SoundSwitch, useArrivalAlert } from '../components/ArrivalAlert';
 import { InsightsPanel } from '../components/InsightsPanel';
 import { OfflineNotice } from '../components/Offline';
+import { PushSwitch } from '../components/PushSwitch';
 
 const ORDER_ST = ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'rejected', 'cancelled', 'delivery_failed'];
 const PARTY_ST = ['pending', 'approved', 'suspended', 'rejected'];
@@ -109,7 +110,7 @@ function OrdersScreen() {
   return <div><h1>{t('mer.nav.orders')}</h1><ErrorBox error={meErr ?? err} />{me && me.status === 'approved' && <InsightsPanel scope="merchant" compact />}{me && me.status !== 'approved' && <NotApproved me={me} />}
     {waiting > 0 && <Notice kind="warn">{t('mer.waiting', { n: waiting })}</Notice>}
     <label className="check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> {t('mer.show_finished')}</label>
-    <p className="small muted">{t('mer.refresh_hint')} <SoundSwitch on={alert.on} toggle={alert.toggle} /></p>
+    <p className="small muted">{t('mer.refresh_hint')} <SoundSwitch on={alert.on} toggle={alert.toggle} /></p><PushSwitch />
     {!rows ? <Loading /> : shown.length === 0 ? <Notice>{t('mer.no_orders')}</Notice> : <ul className="cards">{shown.map(o => <OrderCard key={o.id} o={o} onDone={load} />)}</ul>}
   </div>;
 }

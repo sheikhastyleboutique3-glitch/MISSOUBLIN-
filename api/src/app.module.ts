@@ -80,6 +80,8 @@ import { AdminPromotionsController, ShopPromotionsController } from './promotion
 import { BiService } from './modules/bi/bi.service';
 import { ManagementAssistantService } from './modules/bi/management-assistant.service';
 import { AdminBiController } from './bi.controllers';
+import { PushController } from './push.controllers';
+import { PUSH_CONFIG, PushConfig, PushService } from './modules/notifications/push.service';
 import { useControllersForOpenApi } from './openapi-doc';
 import { AdminInsightsController, MerchantInsightsController } from './insights.controllers';
 import { InsightsService } from './modules/insights/insights.service';
@@ -95,11 +97,11 @@ import { AdminSettlementsController, MerchantSettlementsController, DriverEarnin
 import { ApprovalsService } from './modules/approvals/approvals.service';
 
 /** Every HTTP controller. Also used to generate the OpenAPI description (src/openapi.ts). */
-export const CONTROLLERS = [AdminInsightsController, MerchantInsightsController, FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController];
+export const CONTROLLERS = [PushController, AdminInsightsController, MerchantInsightsController, FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController];
 
 @Module({})
 export class AppModule {
-  static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms(), assistant: AssistantPort = new RuleBasedAssistant(), files: FileStore = new DiskFileStore(process.env.FILES_DIR ?? './data/files'), llm: LanguageModel = new NoLanguageModel()): DynamicModule {
+  static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms(), assistant: AssistantPort = new RuleBasedAssistant(), files: FileStore = new DiskFileStore(process.env.FILES_DIR ?? './data/files'), llm: LanguageModel = new NoLanguageModel(), push: PushConfig | null = null): DynamicModule {
     useControllersForOpenApi(CONTROLLERS);
     return {
       module: AppModule,
@@ -107,6 +109,7 @@ export class AppModule {
       providers: [
         { provide: DB, useValue: db },
         { provide: LLM, useValue: llm },
+        { provide: PUSH_CONFIG, useValue: push },
         { provide: 'JWT_SECRET', useValue: jwtSecret },
         { provide: SMS, useValue: sms },
         { provide: ASSISTANT, useValue: assistant },
@@ -118,7 +121,7 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
         AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, PasswordResetService, SettingsService,
-        NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, MerchantSettlementsService, DriverSettlementsService, SuppliersService, LegalContractsService, AssetsService, ComplianceService, PoliciesService, RisksService, InternalAuditService, ItTicketsService, ItChangesService, JobsService, RemindersService, InsightsService, InsightsAskService, PromotionsService, BiService, ManagementAssistantService, PurchasingService, ReceivingService, SupplierInvoicesService, ProcurementReportsService, JournalService, AccountingService, FinanceOutboxService, TreasuryService, RefundPayoutService, PayrollSetupService, PayrollRunsService, HrAccess, EmployeesService, ContractsService, AttendanceService, LeaveService, RecruitmentService, StockEngine, InventoryService, AdjustmentsService,
+        NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, MerchantSettlementsService, DriverSettlementsService, SuppliersService, LegalContractsService, AssetsService, ComplianceService, PoliciesService, RisksService, InternalAuditService, ItTicketsService, ItChangesService, JobsService, RemindersService, InsightsService, InsightsAskService, PushService, PromotionsService, BiService, ManagementAssistantService, PurchasingService, ReceivingService, SupplierInvoicesService, ProcurementReportsService, JournalService, AccountingService, FinanceOutboxService, TreasuryService, RefundPayoutService, PayrollSetupService, PayrollRunsService, HrAccess, EmployeesService, ContractsService, AttendanceService, LeaveService, RecruitmentService, StockEngine, InventoryService, AdjustmentsService,
         OrderStatusService, DriversService, DispatchService, DeliveryService, TrackingService, FleetService,
         CustomersService, MerchantsService, CatalogService, CartService, OrdersService,
       ],

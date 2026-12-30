@@ -498,5 +498,16 @@
   "insight.m_rating_low": "Your rating is {avg}/5 from {n} reviews. Look at the recent orders with problems.",
   "insight.empty": "Not enough data yet for insights. They appear as orders come in.",
   "insight.note_rules": "Answered from the figures on this page by fixed rules, not by a language model.",
-  "insight.note_model": "Phrased by a language model from the figures on this page. Every number in it was checked against those figures."
+  "insight.note_model": "Phrased by a language model from the figures on this page. Every number in it was checked against those figures.",
+  "notify.new_order": "New order {order} ({total} DZD). Accept or refuse it.",
+  "notify.new_job": "New delivery for you: order {order}. Accept or decline it.",
+  "notify.order_accepted": "Your order {order} was accepted and is being prepared.",
+  "notify.order_on_the_way": "Your order {order} is on the way. Keep your delivery code ready.",
+  "notify.order_delivered": "Your order {order} was delivered. Enjoy!",
+  "notify.order_rejected": "The shop could not take your order {order}. Nothing is charged.",
+  "notify.order_cancelled": "Your order {order} was cancelled. Nothing is charged.",
+  "notify.order_delivery_failed": "Delivery of your order {order} did not succeed. We will contact you.",
+  "error.push_not_configured": "Push notifications are not set up on this server yet.",
+  "error.push_endpoint_not_allowed": "This browser's notification service is not supported.",
+  "error.push_keys_invalid": "The browser sent an invalid notification key. Try again."
 }

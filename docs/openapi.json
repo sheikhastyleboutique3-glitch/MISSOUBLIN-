@@ -3160,6 +3160,54 @@
           "lines"
         ]
       },
+      "PushEndpointDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "endpoint"
+        ]
+      },
+      "PushKeysDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "p256dh": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "auth": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "auth",
+          "p256dh"
+        ]
+      },
+      "PushSubscriptionDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "keys": {
+            "$ref": "#/components/schemas/PushKeysDto"
+          }
+        },
+        "required": [
+          "endpoint",
+          "keys"
+        ]
+      },
       "RateDto": {
         "type": "object",
         "additionalProperties": false,
@@ -16469,6 +16517,65 @@
             }
           }
         ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/push/status": {
+      "get": {
+        "operationId": "PushController.status",
+        "tags": [
+          "push"
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/push/subscriptions": {
+      "post": {
+        "operationId": "PushController.subscribe",
+        "tags": [
+          "push"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscriptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/push/subscriptions/remove": {
+      "post": {
+        "operationId": "PushController.remove",
+        "tags": [
+          "push"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushEndpointDto"
+              }
+            }
+          }
+        },
         "responses": {
           "default": {
             "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."

@@ -498,5 +498,16 @@
   "insight.m_rating_low": "تقييمك {avg} من 5 حسب {n} تقييم. راجع الطلبات الأخيرة التي فيها مشاكل.",
   "insight.empty": "لا توجد بيانات كافية للتحليلات بعد. تظهر مع وصول الطلبات.",
   "insight.note_rules": "الجواب من أرقام هذه الصفحة بقواعد ثابتة وليس من نموذج لغوي.",
-  "insight.note_model": "صاغه نموذج لغوي من أرقام هذه الصفحة. تم التحقق من كل رقم فيه."
+  "insight.note_model": "صاغه نموذج لغوي من أرقام هذه الصفحة. تم التحقق من كل رقم فيه.",
+  "notify.new_order": "طلب جديد {order} ({total} دج). اقبله أو ارفضه.",
+  "notify.new_job": "توصيل جديد لك: الطلب {order}. اقبله أو اعتذر عنه.",
+  "notify.order_accepted": "قُبل طلبك {order} وهو قيد التحضير.",
+  "notify.order_on_the_way": "طلبك {order} في الطريق. جهّز رمز التسليم.",
+  "notify.order_delivered": "تم تسليم طلبك {order}. بالهناء!",
+  "notify.order_rejected": "تعذّر على المتجر قبول طلبك {order}. لن يُدفع شيء.",
+  "notify.order_cancelled": "أُلغي طلبك {order}. لن يُدفع شيء.",
+  "notify.order_delivery_failed": "لم ينجح توصيل طلبك {order}. سنتواصل معك.",
+  "error.push_not_configured": "إشعارات الهاتف غير مضبوطة على هذا الخادم بعد.",
+  "error.push_endpoint_not_allowed": "خدمة الإشعارات في هذا المتصفح غير مدعومة.",
+  "error.push_keys_invalid": "أرسل المتصفح مفتاح إشعار غير صالح. حاول مجدداً."
 }

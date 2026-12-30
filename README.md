@@ -112,7 +112,8 @@ MISSOUBLIN keeps all of them in **one system with one set of rules**:
 | Smart assistant | ✅ Health score, smart alerts, suggestions and live reports computed from your own data, in the back office and in the merchant app, plus questions in plain language. Statistics and rules by default; an optional language model that only rephrases and is checked number by number ([`docs/ai-assistant.md`](docs/ai-assistant.md)). |
 | Files (documents, product pictures) | ✅ Stored on the server, encrypted, type checked from the content, 5 MB at most. One server only (object storage is listed in gaps). |
 | HTTPS | ✅ Bundled proxy (Caddy) with automatic certificate: `docker compose --profile https`. Not yet tried with a public domain. |
-| Online payments, SMS, push and e-mail | 🔌 Need external integrations. Nothing is simulated. SMS has a pilot-only mode that sends nothing ([`docs/pilot.md`](docs/pilot.md)). |
+| Push notifications to phones | ✅ Web Push (no Firebase account), off until keys are set. Not yet received on a real phone. |
+| Online payments, SMS and e-mail | 🔌 Need external integrations. Nothing is simulated. SMS has a pilot-only mode that sends nothing ([`docs/pilot.md`](docs/pilot.md)). |
 | Legal, tax and payroll values | 🧑‍⚖️ Waiting for the accountant and the legal reviewer. Defaults are 0 or off. |
 
 ---

@@ -1,3 +1,4 @@
+import { NotificationsService } from '../notifications/notifications.service';
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { toCents } from '../../common/money';
@@ -32,7 +33,7 @@ export function rank(c: Candidate[]): Candidate[] {
 @Injectable()
 export class DispatchService {
   constructor(@Inject(DB) private readonly db: Db, private readonly authz: AuthzService, private readonly audit: AuditService,
-    private readonly settings: SettingsService, private readonly status: OrderStatusService) {}
+    private readonly settings: SettingsService, private readonly status: OrderStatusService, private readonly notifications: NotificationsService) {}
 
   private async candidates(q: Queryable, companyId: string, order: { id: string; delivery_address: any; merchant_branch_id: string }): Promise<Candidate[]> {
     const branch = (await q.query('select lat,lng from merchant_branches where id=$1', [order.merchant_branch_id])).rows[0];
@@ -113,6 +114,7 @@ export class DispatchService {
           JSON.stringify({ ranking: ranked.map(r => ({ driverId: r.driverId, zoneMatch: r.zoneMatch, distanceKm: r.distanceKm && Math.round(r.distanceKm * 10) / 10, active: r.active })) }), fee.toFixed(2)])).rows[0];
       await q.query(`update parcels set status='assigned' where id=$1`, [parcel.id]);
       await this.status.trackingEvent(q, parcel.id, 'assigned', actor.id, 'staff', { note: mode });
+      await this.notifications.notify(q, chosen.driverId, 'new_job', { order: o.order_no });
       await this.audit.log(q, { companyId: actor.companyId, actorId: actor.id, action: 'delivery.assigned', entityType: 'order', entityId: o.id, after: { driverId: chosen.driverId, mode }, reason });
       return a;
     });

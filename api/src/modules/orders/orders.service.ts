@@ -1,3 +1,4 @@
+import { NotificationsService } from '../notifications/notifications.service';
 import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
@@ -34,7 +35,7 @@ export async function seedOrderTransitions(q: Queryable, companyId: string) {
 @Injectable()
 export class OrdersService {
   constructor(@Inject(DB) private readonly db: Db, private readonly authz: AuthzService, private readonly audit: AuditService,
-    private readonly merchants: MerchantsService, private readonly settings: SettingsService, private readonly status: OrderStatusService, private readonly promotions: PromotionsService) {}
+    private readonly merchants: MerchantsService, private readonly settings: SettingsService, private readonly status: OrderStatusService, private readonly promotions: PromotionsService, private readonly notifications: NotificationsService) {}
 
   // ================= checkout =================
   async checkout(u: AuthUser, idempotencyKey: string, d: { addressId: string; branchId?: string; scheduledFor?: string; notes?: string; paymentMethod: 'cod'; couponCode?: string }) {
@@ -136,6 +137,9 @@ export class OrdersService {
     await q.query(`insert into payment_events(payment_id,from_status,to_status,actor_id) values ($1,null,'pending',$2)`, [pay.id, u.id]);
     await q.query('delete from cart_items where cart_id=$1', [cart.id]);
     await q.query('update carts set merchant_id=null where id=$1', [cart.id]);
+    // The shop's people are told at once (in the app, and by push on their phone if they turned it on).
+    for (const m of (await q.query('select user_id from merchant_users where merchant_id=$1', [merchantId])).rows)
+      await this.notifications.notify(q, m.user_id, 'new_order', { order: order.order_no, total: order.total });
     await this.audit.log(q, { companyId: u.companyId, actorId: u.id, action: 'order.placed', entityType: 'order', entityId: order.id, after: { orderNo: order.order_no, total: order.total } });
     return { id: order.id, replayed: false };
   }

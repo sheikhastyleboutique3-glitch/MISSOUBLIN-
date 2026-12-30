@@ -1,8 +1,10 @@
+import { NotificationsService } from '../notifications/notifications.service';
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { Db, DB, Queryable } from '../../db/db';
 import { AuditService } from '../audit/audit.service';
 
+const CUSTOMER_NEWS: Record<string, string> = { accepted: 'order_accepted', out_for_delivery: 'order_on_the_way', delivered: 'order_delivered', rejected: 'order_rejected', cancelled: 'order_cancelled', delivery_failed: 'order_delivery_failed' };
 const RESTORE_STOCK_ON = new Set(['cancelled', 'rejected']);
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 /** Random, non-sequential tracking number (10 symbols, ~50 bits) so numbers cannot be guessed or enumerated. */
@@ -15,7 +17,7 @@ export function newTrackingNo(): string {
 /** Single place where an order changes status. Every path (customer, merchant, staff, driver, system) goes through apply(). */
 @Injectable()
 export class OrderStatusService {
-  constructor(@Inject(DB) private readonly db: Db, private readonly audit: AuditService) {}
+  constructor(@Inject(DB) private readonly db: Db, private readonly audit: AuditService, private readonly notifications: NotificationsService) {}
 
   async requireRule(q: Queryable, companyId: string, from: string, to: string, kinds: string[]) {
     const rule = (await q.query(
@@ -34,6 +36,9 @@ export class OrderStatusService {
     if (needReason && (!reason || reason.trim().length < 3)) throw new BadRequestException({ code: 'reason_required' });
     await q.query('update orders set status=$2 where id=$1', [o.id, to]);
     await q.query('insert into order_events(order_id,from_status,to_status,actor_id,actor_kind,reason) values ($1,$2,$3,$4,$5,$6)', [o.id, o.status, to, actorId, kind, reason ?? null]);
+    // The customer hears about the steps that matter to them; not about what they did themselves.
+    const tell = CUSTOMER_NEWS[to];
+    if (tell && kind !== 'customer') { const r = (await q.query('select customer_id, order_no from orders where id=$1', [o.id])).rows[0]; if (r) await this.notifications.notify(q, r.customer_id, tell, { order: r.order_no }); }
 
     if (to === 'accepted') {
       const exists = (await q.query('select id from parcels where order_id=$1', [o.id])).rows[0];

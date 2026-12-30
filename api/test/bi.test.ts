@@ -131,3 +131,16 @@ describe('who sees what', () => {
     for (const q of ['?from=2030-02-01&to=2030-01-01', '?from=2020-01-01&to=2022-01-01', '?from=abc']) expect((await as(U.exec.tok).get(`${B}/dashboard${q}`)).status).toBe(400);
   });
 });
+
+describe('people are told about orders (feeds the inbox and push)', () => {
+  it('the shop hears of each new order, the driver of each new job, the customer of acceptance, the road and delivery', async () => {
+    const rows = (await t.db.query(`select u.email, u.phone, n.kind, n.params from notifications n join users u on u.id=n.user_id`)).rows;
+    const of = (pred: (r: any) => boolean) => rows.filter(pred).map((r: any) => r.kind);
+    expect(of(r => r.email === 'm1@m.dz').filter((k: string) => k === 'new_order').length).toBe(4);                 // 4 orders placed with m1
+    expect(of(r => r.phone === '+213662000001').filter((k: string) => k === 'new_job').length).toBe(2);             // 2 assigned to the driver
+    const c1 = of(r => r.phone === (rows.find((x: any) => x.kind === 'order_delivered')?.phone));
+    expect(c1).toEqual(expect.arrayContaining(['order_accepted', 'order_on_the_way', 'order_delivered']));
+    expect(rows.filter((r: any) => r.kind === 'new_order').every((r: any) => /^ORD-\d{8}$/.test(r.params.order))).toBe(true);
+  });
+});
+

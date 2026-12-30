@@ -498,5 +498,16 @@
   "insight.m_rating_low": "Votre note est de {avg}/5 sur {n} avis. Regardez les commandes récentes avec problème.",
   "insight.empty": "Pas encore assez de données pour des analyses. Elles apparaissent au fil des commandes.",
   "insight.note_rules": "Réponse tirée des chiffres de cette page par des règles fixes, pas par un modèle de langage.",
-  "insight.note_model": "Formulé par un modèle de langage à partir des chiffres de cette page. Chaque nombre a été vérifié."
+  "insight.note_model": "Formulé par un modèle de langage à partir des chiffres de cette page. Chaque nombre a été vérifié.",
+  "notify.new_order": "Nouvelle commande {order} ({total} DZD). Acceptez-la ou refusez-la.",
+  "notify.new_job": "Nouvelle livraison pour vous : commande {order}. Acceptez-la ou refusez-la.",
+  "notify.order_accepted": "Votre commande {order} est acceptée et en préparation.",
+  "notify.order_on_the_way": "Votre commande {order} est en route. Préparez votre code de livraison.",
+  "notify.order_delivered": "Votre commande {order} est livrée. Bon appétit !",
+  "notify.order_rejected": "Le commerce n’a pas pu prendre votre commande {order}. Rien n’est facturé.",
+  "notify.order_cancelled": "Votre commande {order} est annulée. Rien n’est facturé.",
+  "notify.order_delivery_failed": "La livraison de votre commande {order} n’a pas abouti. Nous vous contacterons.",
+  "error.push_not_configured": "Les notifications push ne sont pas encore configurées sur ce serveur.",
+  "error.push_endpoint_not_allowed": "Le service de notification de ce navigateur n’est pas pris en charge.",
+  "error.push_keys_invalid": "Le navigateur a envoyé une clé de notification invalide. Réessayez."
 }

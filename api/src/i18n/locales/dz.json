@@ -498,5 +498,16 @@
   "insight.m_rating_low": "تقييمك {avg} من 5 على {n} تقييم. شوف الطلبات الأخيرة لي فيها مشاكل.",
   "insight.empty": "ما كاينش بيانات كافية للتحليلات باعد. تبان كي تجي الطلبات.",
   "insight.note_rules": "الجواب من أرقام هاد الصفحة بقواعد ثابتة ماشي من نموذج لغوي.",
-  "insight.note_model": "صاغو نموذج لغوي من أرقام هاد الصفحة. كل رقم فيه تأكدنا منو."
+  "insight.note_model": "صاغو نموذج لغوي من أرقام هاد الصفحة. كل رقم فيه تأكدنا منو.",
+  "notify.new_order": "طلب جديد {order} ({total} دج). اقبلو ولا ارفضو.",
+  "notify.new_job": "توصيل جديد ليك: الطلب {order}. اقبلو ولا رفضو.",
+  "notify.order_accepted": "الطلب تاعك {order} تقبل وراهم يحضروه.",
+  "notify.order_on_the_way": "الطلب تاعك {order} راهو جاي. وجّد الكود تاع التسليم.",
+  "notify.order_delivered": "الطلب تاعك {order} توصل. بالصحة!",
+  "notify.order_rejected": "الحانوت ما قدرش ياخذ الطلب تاعك {order}. ما تخلص والو.",
+  "notify.order_cancelled": "الطلب تاعك {order} تلغى. ما تخلص والو.",
+  "notify.order_delivery_failed": "التوصيل تاع الطلب {order} ما نجحش. غادي نعيطولك.",
+  "error.push_not_configured": "الإشعارات مازال ما تضبطوش في هاد السيرفر.",
+  "error.push_endpoint_not_allowed": "خدمة الإشعارات تاع هاد المتصفح ماهيش مدعومة.",
+  "error.push_keys_invalid": "المتصفح بعث مفتاح إشعار ماشي صحيح. عاود."
 }
