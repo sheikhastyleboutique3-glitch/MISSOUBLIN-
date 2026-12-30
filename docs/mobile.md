@@ -5,6 +5,7 @@
 | | Android | iOS |
 |---|---|---|
 | الطريقة | Trusted Web Activity: الصفحة تُفتح في Chrome بشاشة كاملة | تطبيق Swift صغير فيه WKWebView |
+| أقل إصدار | Android 7.0 أو أحدث. الهواتف الأقدم تستعمل الموقع من المتصفح. | iOS 15 أو أحدث |
 | معرّفات التطبيقات | `dz.missoublin.shop` · `dz.missoublin.merchant` · `dz.missoublin.driver` | نفس المعرّفات |
 | الكود | `mobile/android/` | `mobile/ios/` (المشروع يُولَّد بـ XcodeGen) |
 | البناء | GitHub Actions، workflow **Mobile apps** | GitHub Actions على macOS |

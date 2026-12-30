@@ -13,7 +13,7 @@ android {
     namespace 'dz.missoublin.app'
     compileSdk 36
     defaultConfig {
-        minSdk 23
+        minSdk 24      // Android 7.0 or newer (required by Browser Helper 2.8). Older phones use the web app in the browser.
         targetSdk 35   // Google Play requires a recent target level for new apps and updates
         versionCode versionCodeValue
         versionName versionNameValue
