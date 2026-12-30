@@ -8,6 +8,10 @@ export class I18nExceptionFilter implements ExceptionFilter {
   catch(e: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp(); const req = ctx.getRequest(); const res = ctx.getResponse();
     const lang = req.user?.language ?? fromAcceptLanguage(req.headers?.['accept-language']);
+    // An oversized upload is refused by the body parser before any handler runs. NestJS 11 passes the raw parser error;
+    // NestJS 12 wraps it as an HTTP 413. Either way the client gets the same localized answer.
+    if ((e as any)?.type === 'entity.too.large' || (e instanceof HttpException && e.getStatus() === 413 && !(e.getResponse() as any)?.code))
+      return res.status(413).json({ statusCode: 413, code: 'file_too_large', message: t('error.file_too_large', lang) });
     if (e instanceof HttpException) {
       const status = e.getStatus(); const r = e.getResponse() as any;
       const code: string = typeof r === 'object' && r?.code ? r.code : `http_${status}`;
@@ -16,8 +20,6 @@ export class I18nExceptionFilter implements ExceptionFilter {
       const { code: _c, message: _m, statusCode: _s, ...rest } = typeof r === 'object' && r ? r : ({} as Record<string, unknown>); void _c; void _m; void _s;
       return res.status(status).json({ statusCode: status, code, message, ...(Object.keys(rest).length ? { details: rest } : {}), ...(r?.permission ? { permission: r.permission } : {}) });
     }
-    // The upload parser refuses an oversized body before any handler runs.
-    if ((e as any)?.type === 'entity.too.large') return res.status(413).json({ statusCode: 413, code: 'file_too_large', message: t('error.file_too_large', lang) });
     this.log.error((e as Error)?.stack ?? String(e));
     res.status(500).json({ statusCode: 500, code: 'internal_error', message: t('error.internal_error', lang) });
   }

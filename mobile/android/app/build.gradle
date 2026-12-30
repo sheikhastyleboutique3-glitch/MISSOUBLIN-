@@ -11,10 +11,10 @@ def versionCodeValue = (project.findProperty('versionCode') ?: '1').toString().t
 
 android {
     namespace 'dz.missoublin.app'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         minSdk 23
-        targetSdk 34
+        targetSdk 35   // Google Play requires a recent target level for new apps and updates
         versionCode versionCodeValue
         versionName versionNameValue
         manifestPlaceholders = [hostName: host]
@@ -37,9 +37,10 @@ android {
     buildTypes {
         release { minifyEnabled false; if (ks) signingConfig signingConfigs.release }
     }
+    buildFeatures { resValues true }   // AGP 9 turns resValue off by default; the app links use it
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
 dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
 }
