@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { createHash, randomUUID } from 'crypto';
 import { Db, DB } from '../../db/db';
 import { Cipher } from '../../common/crypto';
@@ -10,12 +10,12 @@ import { LegalContractsService } from '../corporate/contracts.service';
 import { HrAccess } from '../hr/hr-access';
 import { FILE_STORE, FileStore } from './file-store';
 
-export const PURPOSES = ['driver_document', 'merchant_document', 'product_image', 'contract_document', 'candidate_cv', 'employee_document'] as const;
+export const PURPOSES = ['driver_document', 'merchant_document', 'product_image', 'contract_document', 'candidate_cv', 'employee_document', 'ticket_attachment'] as const;
 export type Purpose = typeof PURPOSES[number];
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const IMAGES_ONLY: Purpose[] = ['product_image'];
 /** Opening these files is recorded: they hold identity, contract or personal data. */
-const SENSITIVE: Purpose[] = ['driver_document', 'merchant_document', 'contract_document', 'candidate_cv', 'employee_document'];
+const SENSITIVE: Purpose[] = ['driver_document', 'merchant_document', 'contract_document', 'candidate_cv', 'employee_document', 'ticket_attachment'];
 
 /** Recognises the file from its first bytes; what the browser claims is ignored. Anything else (HTML, SVG, scripts, office files) is refused. */
 export function sniff(b: Buffer): string | null {
@@ -67,6 +67,14 @@ export class FilesService {
         if (u.type !== 'staff') this.deny();
         await exists('select 1 from candidates where id=$1 and company_id=$2');
         await this.authz.assertAny(u.id, mode === 'write' ? 'hr.recruitment.manage' : 'hr.recruitment.read'); return;
+      case 'ticket_attachment': {
+        // The person who opened the ticket, and support staff. Nobody adds to a closed ticket.
+        const tk = (await this.db.query('select requester_id, status from tickets where id=$1 and company_id=$2', [entityId, u.companyId])).rows[0];
+        if (!tk) throw new NotFoundException({ code: 'file_target_not_found' });
+        if (mode === 'write' && tk.status === 'closed') throw new ConflictException({ code: 'ticket_closed' });
+        if (u.type !== 'staff') { if (tk.requester_id !== u.id) this.deny(); return; }
+        if (!(await this.has(u, mode === 'write' ? 'support.work' : 'support.read'))) this.deny(); return;
+      }
       case 'employee_document': {
         if (u.type !== 'staff') this.deny();
         const e = await this.hr.load(this.db, u.companyId, entityId);

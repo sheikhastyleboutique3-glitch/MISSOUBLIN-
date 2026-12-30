@@ -124,3 +124,31 @@ describe('staff records', () => {
     expect((await as(empTok).upload({ purpose: 'employee_document', entityId: e1, label: 'Mine' }, PNG)).status).toBe(403);
   });
 });
+
+describe('ticket attachments', () => {
+  let ticket: string, agent: string, otherCustomer: string;
+  beforeAll(async () => {
+    const r = await as(customer).post('/v1/shop/tickets', { category: 'damaged_goods', subject: 'Broken jar', description: 'The jar arrived broken, photo attached' }); expect(r.status).toBe(201); ticket = r.body.id;
+    await seedUser(t.db, t.boot, 'agent@test.dz', 'support_agent'); agent = await login('agent@test.dz');
+    const phone = '0557000002'; await http().post('/v1/shop/register').send({ phone, fullName: 'Other', password: 'secret-pass' });
+    await http().post('/v1/shop/phone/verify').send({ phone, code: t.sms.sent.at(-1)!.text.match(/\d{6}/)![0] }); otherCustomer = await login(phone, 'secret-pass');
+  });
+  it('the customer attaches a photo to their own ticket; support reads it (recorded); nobody else can', async () => {
+    const up = await as(customer).upload({ purpose: 'ticket_attachment', entityId: ticket, label: 'Photo of the jar' }, PNG); expect(up.status).toBe(201);
+    expect((await as(customer).get(`/v1/files?purpose=ticket_attachment&entityId=${ticket}`)).body.map((f: any) => f.label)).toEqual(['Photo of the jar']);
+    expect((await as(agent).get(`/v1/files/${up.body.id}/content`)).status).toBe(200);
+    expect((await t.db.query(`select 1 from audit_events where action='file.viewed' and entity_id=$1`, [ticket])).rowCount).toBe(1);
+    expect((await as(agent).upload({ purpose: 'ticket_attachment', entityId: ticket, label: 'Courier note' }, PDF)).status).toBe(201);
+    expect((await as(otherCustomer).get(`/v1/files/${up.body.id}/content`)).status).toBe(403);
+    expect((await as(otherCustomer).upload({ purpose: 'ticket_attachment', entityId: ticket, label: 'Not mine' }, PNG)).status).toBe(403);
+    expect((await as(hr).get(`/v1/files/${up.body.id}/content`)).status).toBe(403);         // staff without support access
+    expect((await as(merchant.tok).get(`/v1/files/${up.body.id}/content`)).status).toBe(403);
+    expect((await as(dispatcher).upload({ purpose: 'ticket_attachment', entityId: ticket, label: 'A photo' }, PNG)).status).toBe(403);
+  });
+  it('a closed ticket takes no more attachments, and an unknown ticket is "not found"', async () => {
+    await t.db.query(`update tickets set status='closed' where id=$1`, [ticket]);
+    const r = await as(customer).upload({ purpose: 'ticket_attachment', entityId: ticket, label: 'Late photo' }, PNG); expect(r.status).toBe(409); expect(r.body.code).toBe('ticket_closed');
+    expect((await as(customer).get(`/v1/files?purpose=ticket_attachment&entityId=${ticket}`)).status).toBe(200);   // still readable
+    expect((await as(customer).upload({ purpose: 'ticket_attachment', entityId: '00000000-0000-4000-8000-000000000009', label: 'A photo' }, PNG)).body.code).toBe('file_target_not_found');
+  });
+});

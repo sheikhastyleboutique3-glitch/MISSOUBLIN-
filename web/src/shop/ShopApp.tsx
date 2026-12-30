@@ -6,6 +6,7 @@ import { ErrorBox, Field, formatValue, Loading, Notice } from '../components/ui'
 import { enumOf, opts, useFormat } from '../components/Resource';
 import { ForgotPassword } from '../components/PasswordReset';
 import { PartyAuthProvider, useParty } from './shopAuth';
+import { Files } from '../components/Files';
 
 const ORDER_ST = ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'rejected', 'cancelled', 'delivery_failed'];
 const TICKET_ST = ['new', 'assigned', 'in_progress', 'waiting_customer', 'escalated', 'resolved', 'closed'];
@@ -251,6 +252,7 @@ function TicketThread({ base, id, onChange }: { base: string; id: string; onChan
   const rate = async (e: FormEvent) => { e.preventDefault(); setErr(null); try { await api('POST', `/shop/tickets/${id}/rating`, { rating: Number(rating) }); await load(); } catch (x) { setErr(x); } };
   return <div className="subform"><ErrorBox error={err} /><p dir="auto">{d.description}</p>{d.resolution && <p><strong>{t('shop.help.answer')}:</strong> <span dir="auto">{d.resolution}</span></p>}
     <ol className="timeline">{(d.comments ?? []).map((c: any, n: number) => <li key={n}>{when(c.created_at)} · <span dir="auto">{c.body}</span></li>)}</ol>
+    <Files purpose="ticket_attachment" entityId={id} canUpload={d.status !== 'closed'} title="files.ticket" />
     {!['resolved', 'closed'].includes(d.status) && <form className="row" onSubmit={send} aria-label={t('it.reply')}><input aria-label={t('it.reply')} value={body} onChange={e => setBody(e.target.value)} required maxLength={3000} /><button className="btn btn-small">{t('tk.send')}</button></form>}
     {base === '/shop' && d.status === 'resolved' && !d.rating && <form className="row" onSubmit={rate} aria-label={t('shop.help.rate')}><select aria-label={t('shop.rating')} value={rating} onChange={e => setRating(e.target.value)}>{['5', '4', '3', '2', '1'].map(r => <option key={r} value={r}>{'★'.repeat(Number(r))}</option>)}</select><button className="btn btn-small">{t('shop.help.rate')}</button></form>}
   </div>;

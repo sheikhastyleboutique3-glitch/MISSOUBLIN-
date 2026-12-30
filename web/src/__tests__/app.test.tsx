@@ -118,7 +118,9 @@ describe('dashboard', () => {
     expect(card('average_order_value')).toHaveTextContent(dz['bi.unmeasurable']); expect(card('average_order_value').textContent).not.toMatch(/0[.,]00/);
     expect(card('cancellation_rate')).toHaveTextContent('25%');
     expect(card('brand_new_metric')).toHaveTextContent('Something new from the server');
-    expect(card('gmv_completed')).toHaveTextContent('Sum of the total paid.');
+    expect(card('gmv_completed')).toHaveTextContent(dz['bi.d.gmv_completed']); expect(card('gmv_completed')).not.toHaveTextContent('Sum of the total paid.');   // definitions in the reader's language
+    expect(card('brand_new_metric')).toHaveTextContent('New.');                                   // a metric the screen does not know yet keeps the server's English
+    expect(card('gmv_completed')).not.toHaveTextContent('Sum of the total paid.');
     expect(screen.getByText('Pizzeria Atlas')).toBeInTheDocument();
   });
   it('asks the server for the chosen period', async () => {
