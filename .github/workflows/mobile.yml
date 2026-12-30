@@ -50,7 +50,7 @@ jobs:
             "$AAPT" dump xmltree "$f" AndroidManifest.xml | grep -q "$APP_URL/$a/"
           done
           if [ "$signed" = yes ]; then keytool -printcert -jarfile out/missoublin-shop-*.apk | grep 'SHA256:'; else echo "debug build: signed with a throw-away debug key (fine for testing)"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: android-apks, path: 'out/*.a*' }
   ios:
     runs-on: macos-latest
@@ -70,7 +70,7 @@ jobs:
             (cd "$(dirname "$app")" && zip -qry "$GITHUB_WORKSPACE/out/missoublin-$(echo $s | tr A-Z a-z)-ios-simulator.zip" "$s.app")
           done
           ls -l ../../out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: ios-simulator-apps, path: out/*.zip }
   release:
     if: github.event_name == 'workflow_dispatch'
