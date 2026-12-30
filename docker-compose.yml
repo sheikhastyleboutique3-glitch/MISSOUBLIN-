@@ -6,7 +6,11 @@ services:
       POSTGRES_USER: missoublin
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
       POSTGRES_DB: missoublin
-    volumes: [dbdata:/var/lib/postgresql/data]
+    # Continuous WAL archiving for point-in-time recovery: PG_ARCHIVE_MODE=on in .env (docs/operations.md section 5.4).
+    # The archive folder must belong to postgres before the server starts; the image's own start script then drops root.
+    entrypoint: ["bash", "-c", "mkdir -p /wal/archive /wal/base && chown -R postgres:postgres /wal && exec docker-entrypoint.sh \"$$@\"", "--"]
+    command: ["postgres", "-c", "wal_level=replica", "-c", "archive_mode=${PG_ARCHIVE_MODE:-off}", "-c", "archive_timeout=300", "-c", "archive_command=test ! -f /wal/archive/%f && cp %p /wal/archive/%f"]
+    volumes: [dbdata:/var/lib/postgresql/data, wal:/wal]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U missoublin"], interval: 5s, retries: 10 }
   api:
     build: ./api
@@ -29,6 +33,8 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-none}
       # "postgres" when more than one API server runs (shared counters); "memory" for one server.
       RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-memory}
+      # Prometheus metrics at /v1/metrics with "Authorization: Bearer <METRICS_TOKEN>". Empty = no metrics endpoint.
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
       # Push notifications to phones (Web Push). Empty = off. Keys: docker compose run --rm api node dist/push-keys-cli.js
       PUSH_VAPID_PUBLIC_KEY: ${PUSH_VAPID_PUBLIC_KEY:-}
       PUSH_VAPID_PRIVATE_KEY: ${PUSH_VAPID_PRIVATE_KEY:-}
@@ -71,6 +77,14 @@ services:
     networks:
       edge: { ipv4_address: "${EDGE_NET:-172.31.250}.2" }
     restart: unless-stopped
+  # Uptime and alerts (Telegram, e-mail, WhatsApp via providers...): docker compose --profile monitoring up -d,
+  # then open http://127.0.0.1:3001 on the server (through an SSH tunnel) and add a check of https://<DOMAIN>/v1/readyz.
+  uptime:
+    image: louislam/uptime-kuma:1
+    profiles: [monitoring]
+    ports: ["127.0.0.1:3001:3001"]
+    volumes: [uptime:/app/data]
+    restart: unless-stopped
 networks:
   default: {}
   # Small private network between Caddy and the web container, with fixed addresses so nginx knows exactly which one is the proxy.
@@ -79,7 +93,10 @@ networks:
     ipam: { config: [{ subnet: "${EDGE_NET:-172.31.250}.0/28" }] }
 volumes:
   dbdata:
+  # archived WAL and base backups (copy this volume off the server too)
+  wal:
   files:
   # Caddy's certificates: keep this volume so certificates are not requested again on every restart.
   caddy_data:
+  uptime:
   caddy_config:

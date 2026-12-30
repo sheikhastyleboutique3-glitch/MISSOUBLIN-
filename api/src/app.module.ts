@@ -81,6 +81,7 @@ import { BiService } from './modules/bi/bi.service';
 import { ManagementAssistantService } from './modules/bi/management-assistant.service';
 import { AdminBiController } from './bi.controllers';
 import { PushController } from './push.controllers';
+import { MetricsController } from './metrics.controller';
 import { PUSH_CONFIG, PushConfig, PushService } from './modules/notifications/push.service';
 import { useControllersForOpenApi } from './openapi-doc';
 import { AdminInsightsController, MerchantInsightsController } from './insights.controllers';
@@ -97,7 +98,7 @@ import { AdminSettlementsController, MerchantSettlementsController, DriverEarnin
 import { ApprovalsService } from './modules/approvals/approvals.service';
 
 /** Every HTTP controller. Also used to generate the OpenAPI description (src/openapi.ts). */
-export const CONTROLLERS = [PushController, AdminInsightsController, MerchantInsightsController, FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController];
+export const CONTROLLERS = [MetricsController, PushController, AdminInsightsController, MerchantInsightsController, FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController];
 
 @Module({})
 export class AppModule {
