@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { Cipher } from '../../common/crypto';
@@ -97,7 +98,7 @@ export class EmployeesService implements OnModuleInit {
       `select e.id, e.employee_no, e.full_name, e.status, e.branch_id, e.department_id, e.job_position_id, p.title as position, e.hire_date, e.manager_id, e.user_id, e.phone, e.email
          from employees e left join job_positions p on p.id=e.job_position_id
         where e.company_id=$1 and ($2::boolean or e.branch_id = any($3::uuid[])) and ($4::text is null or e.status=$4) and ($5::uuid is null or e.branch_id=$5)
-          and ($6::text is null or e.full_name ilike $6 escape '\\' or e.employee_no ilike $6 escape '\\') order by e.full_name limit 500`,
+          and ($6::text is null or e.full_name ilike $6 escape '\\' or e.employee_no ilike $6 escape '\\') order by e.full_name ${pageSql(500)}`,
       [u.companyId, sc.company, sc.branchIds, f.status ?? null, f.branchId ?? null, like])).rows;
     if (this.access.authz.has(full)) return rows;
     return rows.map((r: any) => ({ id: r.id, employee_no: r.employee_no, full_name: r.full_name, position: r.position, department_id: r.department_id, branch_id: r.branch_id })); // roster view: no contact details, dates or status

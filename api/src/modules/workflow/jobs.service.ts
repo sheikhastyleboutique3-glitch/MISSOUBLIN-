@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Db, DB } from '../../db/db';
 import { addDays, localDate, zonedInstant } from '../../common/zoned';
@@ -161,6 +162,6 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
 
   async runs(u: AuthUser, key?: string) {
     await this.authz.assertAny(u.id, 'workflow.read');
-    return (await this.db.query(`select id, job_key, trigger, started_at, finished_at, status, result, error, run_by from job_runs where company_id=$1 and ($2::text is null or job_key=$2) order by id desc limit 200`, [u.companyId, key ?? null])).rows;
+    return (await this.db.query(`select id, job_key, trigger, started_at, finished_at, status, result, error, run_by from job_runs where company_id=$1 and ($2::text is null or job_key=$2) order by id desc ${pageSql(200)}`, [u.companyId, key ?? null])).rows;
   }
 }

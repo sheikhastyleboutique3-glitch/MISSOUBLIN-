@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { Cipher } from '../../common/crypto';
@@ -148,7 +149,7 @@ export class TreasuryService {
 
   async sessions(u: AuthUser, status?: string) {
     await this.authz.assertAny(u.id, 'treasury.read');
-    return (await this.db.query(`select s.id, r.name as register, s.status, s.opening_float::text, s.expected_amount::text, s.counted_amount::text, s.difference::text, s.opened_by, s.closed_by, s.opened_at, s.closed_at from cash_sessions s join cash_registers r on r.id=s.register_id where r.company_id=$1 and ($2::text is null or s.status=$2) order by s.opened_at desc limit 200`, [u.companyId, status ?? null])).rows;
+    return (await this.db.query(`select s.id, r.name as register, s.status, s.opening_float::text, s.expected_amount::text, s.counted_amount::text, s.difference::text, s.opened_by, s.closed_by, s.opened_at, s.closed_at from cash_sessions s join cash_registers r on r.id=s.register_id where r.company_id=$1 and ($2::text is null or s.status=$2) order by s.opened_at desc ${pageSql(200)}`, [u.companyId, status ?? null])).rows;
   }
 
   // ---------- COD handover from a driver ----------

@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { Db, DB, Queryable } from '../../db/db';
@@ -85,7 +86,7 @@ export class PromotionsService implements OnModuleInit {
     await this.authz.assertAny(u.id, 'promotions.read');
     return (await this.db.query(`select id, code, title, kind, value::text, max_discount::text, min_subtotal::text, starts_at, ends_at, max_uses, used_count, per_customer_limit, merchant_id, origin, status,
       case when status='active' and ends_at < now() then 'expired' when status='active' and starts_at > now() then 'scheduled' else status end as effective_status
-      from promotions where company_id=$1 and origin='campaign' order by created_at desc limit 300`, [u.companyId])).rows;
+      from promotions where company_id=$1 and origin='campaign' order by created_at desc ${pageSql(300)}`, [u.companyId])).rows;
   }
   async get(u: AuthUser, id: string) {
     await this.authz.assertAny(u.id, 'promotions.read');

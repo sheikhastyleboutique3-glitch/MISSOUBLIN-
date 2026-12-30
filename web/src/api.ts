@@ -42,6 +42,16 @@ async function refresh(): Promise<boolean> {
 }
 
 export async function api<T = any>(method: string, path: string, body?: unknown, retried = false, extra: Record<string, string> = {}): Promise<T> {
+  return (await call<T>(method, path, body, retried, extra)).data;
+}
+
+/** One page of a long list (pages start at 1). The server says whether another page follows (header X-Has-More). */
+export async function apiPage<T = any>(path: string, page: number): Promise<{ data: T; hasMore: boolean }> {
+  const r = await call<T>('GET', path, undefined, false, page > 1 ? { 'x-page': String(page) } : {});
+  return { data: r.data, hasMore: r.headers?.get('x-has-more') === 'true' };
+}
+
+async function call<T>(method: string, path: string, body: unknown, retried: boolean, extra: Record<string, string>): Promise<{ data: T; headers: Headers | null }> {
   const headers: Record<string, string> = { 'accept-language': language, ...extra };
   const file = typeof Blob !== 'undefined' && body instanceof Blob; // uploads send the file itself
   if (body !== undefined) headers['content-type'] = file ? 'application/octet-stream' : 'application/json';
@@ -49,12 +59,12 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
   let r: Response;
   try { r = await fetch(`/v1${path}`, { method, headers, body: body === undefined ? undefined : file ? (body as Blob) : JSON.stringify(body) }); }
   catch { throw new ApiError(0, 'network', ''); }
-  if (r.status === 401 && !retried && !path.startsWith('/auth/') && (await refresh())) return api<T>(method, path, body, true, extra);
+  if (r.status === 401 && !retried && !path.startsWith('/auth/') && (await refresh())) return call<T>(method, path, body, true, extra);
   if (r.status === 401 && !path.startsWith('/auth/')) { session.clear(); onEnded?.(); }
-  if (r.status === 204) return undefined as T;
+  if (r.status === 204) return { data: undefined as T, headers: r.headers ?? null };
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new ApiError(r.status, data.code ?? `http_${r.status}`, data.message ?? '', data.details);
-  return data as T;
+  return { data: data as T, headers: r.headers ?? null };
 }
 
 /** Downloads a protected file (with the access token) so the screen can show or save it. */

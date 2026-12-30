@@ -90,7 +90,7 @@ export function buildOpenApi(controllers: Function[], version: string) {
   const sorted = Object.fromEntries(Object.keys(paths).sort().map(k => [k, paths[k]]));
   return {
     openapi: '3.1.0',
-    info: { title: 'MISSOUBLIN API', version, description: 'Generated from the code. Every route needs a bearer access token unless it says "security: []". "x-account-types" lists the account types allowed (staff, customer, merchant, driver); inside staff, each action also checks a named permission and scope on the server.' },
+    info: { title: 'MISSOUBLIN API', version, description: 'Generated from the code. Every route needs a bearer access token unless it says "security: []". "x-account-types" lists the account types allowed (staff, customer, merchant, driver); inside staff, each action also checks a named permission and scope on the server. Long lists are paged: send the header X-Page: 2 (pages start at 1); the answer has X-Has-More: true when another page follows.' },
     servers: [{ url: '/' }],
     security: [{ bearer: [] }],
     components: { securitySchemes: { bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } }, schemas: Object.fromEntries(Object.keys(components).sort().map(k => [k, components[k]])) },

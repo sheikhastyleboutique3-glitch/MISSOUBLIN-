@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { localDate } from '../../common/zoned';
@@ -131,7 +132,7 @@ export class LegalContractsService implements OnModuleInit {
     await this.authz.assertAny(u.id, 'contracts.read');
     const today = await this.today(this.db, u.companyId);
     const conf = this.authz.has(await this.authz.scopeFor(u.id, 'contracts.confidential.read'));
-    return (await this.db.query(`${this.select} where c.company_id=$1 and ($3::text is null or c.status=$3) and ($4::text is null or c.kind=$4) and (not c.confidential or $5::boolean or c.owner_id=$6 or c.created_by=$6) order by c.created_at desc limit 300`,
+    return (await this.db.query(`${this.select} where c.company_id=$1 and ($3::text is null or c.status=$3) and ($4::text is null or c.kind=$4) and (not c.confidential or $5::boolean or c.owner_id=$6 or c.created_by=$6) order by c.created_at desc ${pageSql(300)}`,
       [u.companyId, today, f.status ?? null, f.kind ?? null, conf, u.id])).rows;
   }
 

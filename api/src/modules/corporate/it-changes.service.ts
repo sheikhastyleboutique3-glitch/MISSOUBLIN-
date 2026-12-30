@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { ApprovalsService } from '../approvals/approvals.service';
@@ -107,7 +108,7 @@ export class ItChangesService implements OnModuleInit {
 
   async list(u: AuthUser, status?: string) {
     await this.authz.assertAny(u.id, 'it.read');
-    return (await this.db.query(`select id, change_no, title, kind, risk_level, status, window_start, window_end, requested_by, implemented_by, reviewed_at from it_changes where company_id=$1 and ($2::text is null or status=$2) order by created_at desc limit 300`, [u.companyId, status ?? null])).rows;
+    return (await this.db.query(`select id, change_no, title, kind, risk_level, status, window_start, window_end, requested_by, implemented_by, reviewed_at from it_changes where company_id=$1 and ($2::text is null or status=$2) order by created_at desc ${pageSql(300)}`, [u.companyId, status ?? null])).rows;
   }
   async get(u: AuthUser, id: string) {
     await this.authz.assertAny(u.id, 'it.read');

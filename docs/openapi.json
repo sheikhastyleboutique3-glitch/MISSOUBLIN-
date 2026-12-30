@@ -3,7 +3,7 @@
   "info": {
     "title": "MISSOUBLIN API",
     "version": "0.1.0",
-    "description": "Generated from the code. Every route needs a bearer access token unless it says \"security: []\". \"x-account-types\" lists the account types allowed (staff, customer, merchant, driver); inside staff, each action also checks a named permission and scope on the server."
+    "description": "Generated from the code. Every route needs a bearer access token unless it says \"security: []\". \"x-account-types\" lists the account types allowed (staff, customer, merchant, driver); inside staff, each action also checks a named permission and scope on the server. Long lists are paged: send the header X-Page: 2 (pages start at 1); the answer has X-Has-More: true when another page follows."
   },
   "servers": [
     {

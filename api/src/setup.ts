@@ -1,3 +1,4 @@
+import { pagingMiddleware, PagingInterceptor } from './common/paging';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { raw } = require('express');
@@ -19,6 +20,8 @@ export function securityHeaders(_req: any, res: any, next: () => void) {
 export function configureApp(app: INestApplication) {
   (app.getHttpAdapter().getInstance() as any).disable?.('x-powered-by');
   app.use(securityHeaders);
+  app.use(pagingMiddleware);
+  app.useGlobalInterceptors(new PagingInterceptor());
   app.use('/v1/files', raw({ type: 'application/octet-stream', limit: UPLOAD_LIMIT }));
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   return app;

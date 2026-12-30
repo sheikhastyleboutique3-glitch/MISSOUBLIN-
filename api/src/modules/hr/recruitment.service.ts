@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { AuditService } from '../audit/audit.service';
@@ -32,7 +33,7 @@ export class RecruitmentService {
   }
   async listCandidates(u: AuthUser, q?: string) {
     await this.read(u); const like = q ? `%${q.replace(/[\\%_]/g, m => '\\' + m)}%` : null;
-    return (await this.db.query(`select * from candidates where company_id=$1 and ($2::text is null or full_name ilike $2 escape '\\') order by created_at desc limit 200`, [u.companyId, like])).rows;
+    return (await this.db.query(`select * from candidates where company_id=$1 and ($2::text is null or full_name ilike $2 escape '\\') order by created_at desc ${pageSql(200)}`, [u.companyId, like])).rows;
   }
 
   async apply(u: AuthUser, vacancyId: string, candidateId: string) {

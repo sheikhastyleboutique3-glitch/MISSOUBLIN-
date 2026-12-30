@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { localDate } from '../../common/zoned';
@@ -170,7 +171,7 @@ export class InternalAuditService implements OnModuleInit {
 
   async listEngagements(u: AuthUser) {
     await this.authz.assertAny(u.id, 'ia.read');
-    return (await this.db.query(`select e.id, e.ref_no, e.title, e.status, e.lead_id, e.planned_start, e.planned_end, (select count(*)::int from ia_findings f where f.engagement_id=e.id) as findings, (select count(*)::int from ia_findings f where f.engagement_id=e.id and f.status='open') as open_findings from ia_engagements e where e.company_id=$1 order by e.created_at desc limit 200`, [u.companyId])).rows;
+    return (await this.db.query(`select e.id, e.ref_no, e.title, e.status, e.lead_id, e.planned_start, e.planned_end, (select count(*)::int from ia_findings f where f.engagement_id=e.id) as findings, (select count(*)::int from ia_findings f where f.engagement_id=e.id and f.status='open') as open_findings from ia_engagements e where e.company_id=$1 order by e.created_at desc ${pageSql(200)}`, [u.companyId])).rows;
   }
 
   async getEngagement(u: AuthUser, id: string) {

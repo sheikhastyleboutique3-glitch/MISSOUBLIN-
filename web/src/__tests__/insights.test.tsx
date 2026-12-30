@@ -19,14 +19,14 @@ const mount = (scope: 'company' | 'merchant', compact = false) => render(<I18nPr
 beforeEach(() => { localStorage.clear(); sessionStorage.setItem('msb.refresh', 'r'); });
 
 describe('smart assistant panel', () => {
-  it('shows the score and band, every card with its tone, and links only to screens that exist', async () => {
+  it('shows the score and band, every card with its tone, and links to the right screen', async () => {
     fakeApi({ 'GET /admin/insights': () => ({ body: data }) });
     const { container } = mount('company');
     expect(await screen.findByText('82')).toBeInTheDocument(); expect(screen.getByText(dz['ai.band.good'])).toBeInTheDocument();
     const cards = container.querySelectorAll('.ai-card'); expect(cards).toHaveLength(3);
     expect(container.querySelector('[data-code="cancel_jump"]')!.getAttribute('data-tone')).toBe('high');
     expect(container.querySelector('[data-code="cancel_jump"] a')!.getAttribute('href')).toBe('/orders');
-    expect(container.querySelector('[data-code="stock_below_min"] a')).toBeNull();      // there is no stock screen in the back office: no dead link
+    expect(container.querySelector('[data-code="stock_below_min"] a')!.getAttribute('href')).toBe('/inventory');
     expect(container.querySelector('[data-code="sales_up"] a')).toBeNull();
     expect(screen.getAllByText(dz['ai.kind.alert'])).toHaveLength(2);
   });

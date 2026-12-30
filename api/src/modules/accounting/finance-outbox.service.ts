@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { toCents } from '../../common/money';
@@ -106,6 +107,6 @@ export class FinanceOutboxService {
 
   async list(u: AuthUser, status?: string) {
     await this.authz.assert(u.id, 'accounting.read');
-    return (await this.db.query(`select id, type, ref_id, status, blocked_reason, entry_id, created_at, processed_at from finance_outbox where company_id=$1 and ($2::text is null or status=$2) order by created_at desc limit 300`, [u.companyId, status ?? null])).rows;
+    return (await this.db.query(`select id, type, ref_id, status, blocked_reason, entry_id, created_at, processed_at from finance_outbox where company_id=$1 and ($2::text is null or status=$2) order by created_at desc ${pageSql(300)}`, [u.companyId, status ?? null])).rows;
   }
 }

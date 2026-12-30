@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { fromCents, toCents } from '../../common/money';
@@ -130,7 +131,7 @@ export class DriverSettlementsService implements OnModuleInit {
 
   async list(u: AuthUser, driverId?: string) {
     await this.authz.assert(u.id, 'settlements.read');
-    return (await this.db.query(`select s.id, s.driver_id, us.full_name as driver_name, s.up_to, s.status, s.deliveries, s.fees::text, s.bonuses::text, s.deductions::text, s.net::text, s.created_by, s.paid_at from driver_settlements s join users us on us.id=s.driver_id where s.company_id=$1 and ($2::uuid is null or s.driver_id=$2) order by s.created_at desc limit 200`, [u.companyId, driverId ?? null])).rows;
+    return (await this.db.query(`select s.id, s.driver_id, us.full_name as driver_name, s.up_to, s.status, s.deliveries, s.fees::text, s.bonuses::text, s.deductions::text, s.net::text, s.created_by, s.paid_at from driver_settlements s join users us on us.id=s.driver_id where s.company_id=$1 and ($2::uuid is null or s.driver_id=$2) order by s.created_at desc ${pageSql(200)}`, [u.companyId, driverId ?? null])).rows;
   }
   async get(u: AuthUser, id: string) {
     await this.authz.assert(u.id, 'settlements.read');

@@ -10,7 +10,7 @@ interface Answer { answer: string; generatedBy: string; aiStatus: 'off' | 'not_c
 
 /** Where a card's "Open" link goes. Only screens that exist for that kind of reader; a card without a place to go simply has no link. */
 const ROUTES: Record<'company' | 'merchant', Record<string, string>> = {
-  company: { orders: '/orders', dispatch: '/dispatch', drivers: '/drivers', merchants: '/merchants', support: '/support', accounting: '/accounting', scheduler: '/scheduler', approvals: '/approvals' },
+  company: { orders: '/orders', dispatch: '/dispatch', drivers: '/drivers', merchants: '/merchants', support: '/support', accounting: '/accounting', scheduler: '/scheduler', approvals: '/approvals', inventory: '/inventory' },
   merchant: { orders: '/', products: '/products' },
 };
 const ICON: Record<Card['kind'], string> = { alert: '⚠', suggestion: '✦', report: '✓', note: 'ℹ' };

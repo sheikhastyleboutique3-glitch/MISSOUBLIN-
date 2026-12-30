@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { AuditService } from '../audit/audit.service';
@@ -21,7 +22,7 @@ export class DeliveryService {
       `select a.id, a.status, a.driver_fee, a.assigned_at, o.id as order_id, o.order_no, o.status as order_status, o.total, o.delivery_address, p.tracking_no,
               b.name as pickup_name, b.wilaya as pickup_wilaya, b.commune as pickup_commune, b.street as pickup_street, b.lat as pickup_lat, b.lng as pickup_lng
          from delivery_assignments a join orders o on o.id=a.order_id join parcels p on p.id=a.parcel_id join merchant_branches b on b.id=o.merchant_branch_id
-        where a.driver_id=$1 and ($2::boolean or a.status in ('assigned','accepted','picked_up')) order by a.assigned_at desc limit 100`, [u.id, history])).rows;
+        where a.driver_id=$1 and ($2::boolean or a.status in ('assigned','accepted','picked_up')) order by a.assigned_at desc ${pageSql(100)}`, [u.id, history])).rows;
   }
 
   /** Locks and returns the driver's own assignment plus its order. Anyone else's assignment looks like it does not exist. */

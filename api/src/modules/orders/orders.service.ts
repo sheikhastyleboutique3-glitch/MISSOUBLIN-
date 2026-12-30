@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { fromCents, toCents } from '../../common/money';
@@ -183,12 +184,12 @@ export class OrdersService {
     return this.detail(id, 'customer');
   }
   async listForCustomer(u: AuthUser) {
-    return (await this.db.query('select id, order_no, status, total, currency, created_at from orders where customer_id=$1 order by created_at desc limit 100', [u.id])).rows;
+    return (await this.db.query(`select id, order_no, status, total, currency, created_at from orders where customer_id=$1 order by created_at desc ${pageSql(100)}`, [u.id])).rows;
   }
   async listForMerchant(u: AuthUser, status?: string) {
     const c = await this.merchants.context(u);
     return (await this.db.query(
-      `select id, order_no, status, total, currency, scheduled_for, created_at from orders where merchant_id=$1 and ($2::text is null or status=$2) order by created_at desc limit 100`, [c.merchantId, status ?? null])).rows;
+      `select id, order_no, status, total, currency, scheduled_for, created_at from orders where merchant_id=$1 and ($2::text is null or status=$2) order by created_at desc ${pageSql(100)}`, [c.merchantId, status ?? null])).rows;
   }
   async getForMerchant(u: AuthUser, id: string) {
     const c = await this.merchants.context(u);
@@ -199,7 +200,7 @@ export class OrdersService {
   async listForStaff(u: AuthUser, status?: string) {
     await this.authz.assert(u.id, 'orders.read');
     return (await this.db.query(
-      `select o.id, o.order_no, o.status, o.total, o.currency, o.merchant_id, m.name as merchant_name, o.created_at from orders o join merchants m on m.id = o.merchant_id where o.company_id=$1 and ($2::text is null or o.status=$2) order by o.created_at desc limit 200`, [u.companyId, status ?? null])).rows;
+      `select o.id, o.order_no, o.status, o.total, o.currency, o.merchant_id, m.name as merchant_name, o.created_at from orders o join merchants m on m.id = o.merchant_id where o.company_id=$1 and ($2::text is null or o.status=$2) order by o.created_at desc ${pageSql(200)}`, [u.companyId, status ?? null])).rows;
   }
   async getForStaff(u: AuthUser, id: string) {
     await this.authz.assert(u.id, 'orders.read');
