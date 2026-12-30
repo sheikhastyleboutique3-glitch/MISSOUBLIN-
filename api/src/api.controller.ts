@@ -1,3 +1,4 @@
+import { openApiDoc } from './openapi-doc';
 import { ServiceUnavailableException, BadRequestException, Body, Controller, Get, Headers, HttpCode, Inject, Ip, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { CurrentUser, Public } from './common/auth.guard';
 import { AuthService, AuthUser } from './modules/identity/auth.service';
@@ -34,6 +35,8 @@ export class ApiController {
   async logout(@Body() b: D.RefreshDto) { await this.auth.logout(b.refreshToken); }
 
   @Get('me') me(@CurrentUser() u: AuthUser) { return u; }
+  /** The API description, for developers of the apps. Needs a sign-in (any account): it lists every route, so it is not public. */
+  @Get('openapi.json') openapi() { return openApiDoc(); }
   @Get('staff/directory') directory(@CurrentUser() u: AuthUser) { return this.users.directory(u); }
   @Get('me/profile') profile(@CurrentUser() u: AuthUser) { return this.users.profile(u); }
   @Patch('me/language') language(@CurrentUser() u: AuthUser, @Body() b: D.LanguageDto) { return this.users.setOwnLanguage(u, b.language); }

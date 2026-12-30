@@ -19,6 +19,7 @@ cd ../web && npm ci && npm run typecheck && npm run i18n:check && npm test && np
 - UI text: add it to `web/scripts/strings.py`, then `python3 scripts/strings.py`. Do not edit the generated JSON.
 - Database changes: a new numbered file in `api/src/db/migrations/`. Migrations only go forward; never edit one already merged.
 - A new public (no sign-in) route must be added to the reviewed list in `api/test/hardening.test.ts`.
+- After changing routes or DTOs: `cd api && npm run build && npm run openapi`, and commit `docs/openapi.json` (CI checks it).
 
 ## المساهمة بالعربية
 اقرأ `AGENTS.md`. فرع لكل تغيير، ثم Pull Request نحو `main`. شغّل الفحوصات أعلاه، واكتب اختباراً لكل ميزة، وكل نص بأربع لغات، ولا أسرار في الكود.

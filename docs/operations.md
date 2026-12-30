@@ -151,11 +151,45 @@ The script restores into a temporary database, compares the row count of every t
 
 ## 7. Security switches and good practice
 
+### 7.1 Restricted database role (recommended before real use)
+
+By default the server connects to the database as the **owner** of the tables. If the application were ever compromised, the owner could drop the triggers that make the ledger, payroll, settlements and audit records append-only. With a restricted role it cannot: the role can read and write rows, but cannot drop, truncate or alter tables, switch triggers off, create roles, or change its own privileges.
+
+```bash
+# 1. once, as the owner (this also applies any pending migration). Choose a long random password:
+docker compose run --rm -e APP_DB_PASSWORD="$(openssl rand -hex 24)" api node dist/db/runtime-role-cli.js
+#    write the password down: it is not shown again
+# 2. in .env add the line below (the same password), then restart:
+#    APP_DATABASE_URL=postgres://missoublin_app:<password>@db:5432/missoublin
+docker compose up -d
+```
+From then on the owner's address is used only to migrate at start-up (`MIGRATION_DATABASE_URL`), and the server runs as `missoublin_app`. Without Docker: run `npm run db:runtime-role` with `DATABASE_URL` set to the owner, then start the server with `DATABASE_URL` = the restricted role and `MIGRATION_DATABASE_URL` = the owner. Backups (`ops/backup.sh`) keep using the owner. **Tested** on PostgreSQL 16 in CI; not yet on your server.
+
+
 - Turn on **two-step verification** for all staff (section 3).
 - Use HTTPS only. Do not expose the database port, which is not published in `docker-compose.yml`.
 - Keep `DATA_ENC_KEY` and the backup passphrase in a password manager or a sealed envelope, **apart from** the backups.
 - Accounts lock for 15 minutes after 5 wrong passwords or codes. Sign-in tokens last 15 minutes and sessions 30 days. Changing a password ends every session.
 - Money, audit and history tables reject UPDATE, DELETE and TRUNCATE at the database level. The application still connects as the table owner, which could remove those protections. A separate, restricted runtime role is listed in `docs/gaps.md`.
+
+### 7.2 Changing `DATA_ENC_KEY` (if it may have leaked)
+
+```bash
+# 1. back up (section 5), then STOP the API so nothing writes during the change
+docker compose stop api
+set -a; . ./.env; set +a                                    # loads the current DATA_ENC_KEY into this shell
+NEW=$(openssl rand -hex 32); echo "new key: $NEW"          # keep it offline, apart from the backups
+# 2. check: reads every encrypted value and file with the old key, changes nothing
+docker compose run --rm -e OLD_DATA_ENC_KEY="$DATA_ENC_KEY" -e NEW_DATA_ENC_KEY="$NEW" api node dist/db/rotate-key-cli.js
+# 3. apply
+docker compose run --rm -e OLD_DATA_ENC_KEY="$DATA_ENC_KEY" -e NEW_DATA_ENC_KEY="$NEW" api node dist/db/rotate-key-cli.js --apply
+# 4. put the new key in .env as DATA_ENC_KEY and start
+docker compose up -d
+```
+- If any value or file cannot be read with the old key, **nothing** is changed and the tool says so.
+- Interrupted? Run step 3 again: what is already on the new key is left alone.
+- Backups taken **before** the change still need the **old** key. Keep the old key until those backups expire.
+- If you switched on the restricted role (7.1), add `-e DATABASE_URL=postgres://missoublin:$DB_PASSWORD@db:5432/missoublin` to both commands: the change needs the owner.
 
 ## 8. Without Docker
 
