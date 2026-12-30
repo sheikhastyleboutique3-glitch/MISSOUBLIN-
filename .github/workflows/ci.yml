@@ -119,6 +119,20 @@ jobs:
       - name: Point-in-time recovery drill (base backup + archived WAL, restored to a moment between two writes)
         working-directory: .
         run: bash ops/pitr-drill.sh
+      - name: Files in real S3-compatible object storage (MinIO), through the signed adapter
+        run: |
+          docker run -d --name minio -p 9000:9000 -e MINIO_ROOT_USER=ciaccess -e MINIO_ROOT_PASSWORD=cisecret123 minio/minio server /data
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:9000/minio/health/ready && break; sleep 1; done
+          docker run --rm --network host --entrypoint sh minio/mc -c "mc alias set l http://127.0.0.1:9000 ciaccess cisecret123 && mc mb l/msb-files"
+          node -e "
+            const { S3FileStore, s3FromEnv } = require('./dist/modules/files/s3-store');
+            const s = new S3FileStore(s3FromEnv({ FILES_STORE: 's3', S3_ENDPOINT: 'http://localhost:9000', S3_BUCKET: 'msb-files', S3_REGION: 'us-east-1', S3_ACCESS_KEY_ID: 'ciaccess', S3_SECRET_ACCESS_KEY: 'cisecret123', S3_PATH_STYLE: 'true' }));
+            const bad = new S3FileStore(s3FromEnv({ FILES_STORE: 's3', S3_ENDPOINT: 'http://localhost:9000', S3_BUCKET: 'msb-files', S3_REGION: 'us-east-1', S3_ACCESS_KEY_ID: 'ciaccess', S3_SECRET_ACCESS_KEY: 'wrong-secret', S3_PATH_STYLE: 'true' }));
+            (async () => { const data = Buffer.from([0, 1, 2, 255, ...Buffer.from('MSB1 ciphertext')]);
+              await s.put('2030/ci-file', data); const back = await s.get('2030/ci-file'); if (!back.equals(data)) throw new Error('content differs');
+              let refused = false; try { await bad.put('2030/x', data); } catch { refused = true; } if (!refused) throw new Error('a wrong secret was accepted');
+              console.log('object storage round trip OK; wrong secret refused'); })().catch(e => { console.error(e.message); process.exit(1); });"
+          docker rm -f minio
       - name: The server refuses placeholder secrets
         env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci", JWT_SECRET: "generate-a-random-string-of-at-least-32-characters", DATA_ENC_KEY: "7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e" }
         run: "! node dist/main.js"
@@ -145,6 +159,13 @@ jobs:
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost/)" = 308          # plain HTTP is sent to HTTPS
           curl -ksS https://localhost/shop/ | grep -q shop.webmanifest
           curl -ksS https://localhost/driver/ | grep -q driver.webmanifest
+          # sign-in through the real proxy: the refresh token is only in an httpOnly cookie, and refreshing with it works
+          docker compose run --rm -e OWNER_EMAIL=owner@compose.test -e OWNER_PASSWORD=compose-owner-password-1 api node dist/db/bootstrap-cli.js
+          l="$(curl -ksS -c jar.txt -X POST https://localhost/v1/auth/login -H 'x-app: shop' -H 'content-type: application/json' -d '{"identifier":"owner@compose.test","password":"compose-owner-password-1"}')"
+          echo "$l" | grep -q accessToken; ! echo "$l" | grep -q refreshToken                       # not readable by page scripts
+          grep -q 'msb_rt_shop' jar.txt; grep 'msb_rt_shop' jar.txt | grep -q '^#HttpOnly_'           # stored as HttpOnly
+          curl -ksS -b jar.txt -c jar.txt -X POST https://localhost/v1/auth/refresh -H 'x-app: shop' -H 'content-type: application/json' -d '{}' | grep -q accessToken
+          test "$(curl -ks -b jar.txt -o /dev/null -w '%{http_code}' -X POST https://localhost/v1/auth/refresh -H 'content-type: application/json' -d '{}')" = 401   # no X-App: the cookie is not used
           test "$(curl -ks -o /dev/null -w '%{http_code}' https://localhost/.well-known/assetlinks.json)" = 404   # not configured: no app links
           # sign-in is limited to 10 tries a minute per address: a forged X-Forwarded-For must not give a fresh allowance
           last=""; for i in $(seq 1 12); do last="$(curl -ks -o /dev/null -w '%{http_code}' -X POST https://localhost/v1/auth/login -H "X-Forwarded-For: 203.0.113.$i" -H 'content-type: application/json' -d '{"identifier":"nobody@ci.test","password":"wrong-password-123"}')"; done

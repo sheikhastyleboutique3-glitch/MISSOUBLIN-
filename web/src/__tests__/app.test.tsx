@@ -10,7 +10,7 @@ import fr from '../i18n/fr.json';
 
 const mount = (path = '/') => render(<I18nProvider><AuthProvider><MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter></AuthProvider></I18nProvider>);
 /** Start already signed in: a stored refresh token is traded for a session, exactly as after a page reload. */
-const signedIn = () => sessionStorage.setItem('msb.refresh', 'ref-0');
+const signedIn = () => sessionStorage.setItem('msb.refresh', '1');
 const base = (perms: string[], extra: Record<string, any> = {}) => ({ 'POST /auth/refresh': () => ({ body: tokens }), 'GET /me/profile': () => ({ body: profile(perms) }), 'POST /auth/logout': () => ({ status: 204 }), ...extra });
 
 const DASH = { period: { from: '2026-01-01', to: '2026-01-30', timezone: 'Africa/Algiers' }, generatedAt: '2026-01-30T10:00:00Z', sections: [
@@ -44,7 +44,8 @@ describe('signing in', () => {
     expect(await screen.findByRole('heading', { name: dz['dash.title'] })).toBeInTheDocument();
     expect(api.calls.find(c => c.path === '/auth/mfa')!.body).toEqual({ mfaToken: 'mfa-tok', code: '123456' });
     expect(api.calls.find(c => c.path === '/admin/bi/dashboard')!.headers.authorization).toBe('Bearer acc-1');
-    expect(sessionStorage.getItem('msb.refresh')).toBe('ref-1');
+    expect(sessionStorage.getItem('msb.refresh')).toBe('1');                         // a marker only: the token is in an httpOnly cookie
+    expect(api.calls.find(c => c.path === '/auth/mfa')!.headers['x-app']).toBe('backoffice');
   });
   it('refuses customer accounts: this panel is for staff', async () => {
     fakeApi({ 'POST /auth/login': () => ({ body: tokens }), 'GET /me/profile': () => ({ body: profile([], { type: 'customer' }) }) });
@@ -60,7 +61,7 @@ describe('signing in', () => {
     signedIn(); mount('/approvals');
     fireEvent.click(await screen.findByRole('button', { name: dz['common.logout'] }));
     await waitFor(() => expect(screen.getByRole('button', { name: dz['login.submit'] })).toBeInTheDocument());
-    expect(api.calls.find(c => c.path === '/auth/logout')!.body).toEqual({ refreshToken: 'ref-1' });
+    const out = api.calls.find(c => c.path === '/auth/logout')!; expect(out.body).toEqual({}); expect(out.headers['x-app']).toBe('backoffice');   // the server revokes the cookie's sign-in
     expect(sessionStorage.getItem('msb.refresh')).toBe(null);
   });
 });

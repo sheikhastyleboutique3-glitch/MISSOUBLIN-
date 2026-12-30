@@ -2744,6 +2744,16 @@
           }
         }
       },
+      "OptionalRefreshDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "minLength": 10
+          }
+        }
+      },
       "PayDto": {
         "type": "object",
         "additionalProperties": false,
@@ -3331,19 +3341,6 @@
         },
         "required": [
           "points"
-        ]
-      },
-      "RefreshDto": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "refreshToken": {
-            "type": "string",
-            "minLength": 10
-          }
-        },
-        "required": [
-          "refreshToken"
         ]
       },
       "RefundPayDto": {
@@ -14401,7 +14398,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RefreshDto"
+                "$ref": "#/components/schemas/OptionalRefreshDto"
               }
             }
           }
@@ -14521,7 +14518,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RefreshDto"
+                "$ref": "#/components/schemas/OptionalRefreshDto"
               }
             }
           }
