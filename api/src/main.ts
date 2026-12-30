@@ -17,8 +17,10 @@ async function main() {
   const enc = assertStrongSecret('DATA_ENC_KEY', process.env.DATA_ENC_KEY);
   const sms = smsFromEnv(process.env);
   const llm = llmFromEnv(process.env);
+  // With MIGRATION_DATABASE_URL the tables are migrated as their OWNER, and the server then runs as a restricted role (docs/operations.md).
+  if (process.env.MIGRATION_DATABASE_URL) { const owner = PgDb.fromUrl(process.env.MIGRATION_DATABASE_URL); try { await migrate(owner); } finally { await owner.close(); } }
   const db = PgDb.fromUrl(url);
-  await migrate(db);
+  if (!process.env.MIGRATION_DATABASE_URL) await migrate(db);
   await syncPermissions(db);
   const app = configureApp(await NestFactory.create(AppModule.register(db, secret, enc, undefined, sms, undefined, undefined, llm)));
   if (process.env.TRUST_PROXY) (app.getHttpAdapter().getInstance() as any).set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : process.env.TRUST_PROXY);

@@ -8,6 +8,10 @@
     "start": "node dist/main.js",
     "migrate": "node dist/db/migrate-cli.js",
     "bootstrap": "node dist/db/bootstrap-cli.js",
+    "db:runtime-role": "node dist/db/runtime-role-cli.js",
+    "key:rotate": "node dist/db/rotate-key-cli.js",
+    "openapi": "node dist/openapi-cli.js",
+    "openapi:check": "node dist/openapi-cli.js --check",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "i18n:check": "node scripts/check-i18n.mjs"

@@ -294,6 +294,7 @@ There are four kinds of installation. Pick the one that matches who you are.
 For a first trial with a few known people, also read the [pilot guide](docs/pilot.md) (Arabic and French).
 
 - **Android APK and iOS apps:** [`docs/mobile.md`](docs/mobile.md). Built by the **Mobile apps** workflow in GitHub Actions and published under **Releases**.
+- **API description for app developers:** [`docs/openapi.json`](docs/openapi.json) (OpenAPI 3.1, generated from the code).
 - **Smart assistant and the optional AI model:** [`docs/ai-assistant.md`](docs/ai-assistant.md).
 - **Cloud instead of your own server** (Render + Neon; why not Firebase): [`docs/deploy-cloud.md`](docs/deploy-cloud.md) and [`render.yaml`](render.yaml).
 
@@ -452,7 +453,7 @@ An independent review found **no high-severity issues**. Medium findings were fi
 
 | Check | Runs |
 |---|---|
-| 489 API tests in 32 files: unit, API and multi-step business chains | Every change, on PGlite |
+| 507 API tests in 35 files: unit, API and multi-step business chains | Every change, on PGlite |
 | Mutation checks: every critical rule deliberately broken, to prove a test catches it | Each phase; listed in the PR descriptions |
 | Type check, translation completeness, production build | Every change |
 | Migrations, real server start, login, anonymous refusal, placeholder-secret refusal, pilot seed, pilot SMS refusal in production | Every change, real PostgreSQL 16 |

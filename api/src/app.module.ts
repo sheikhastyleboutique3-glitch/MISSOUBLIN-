@@ -80,6 +80,7 @@ import { AdminPromotionsController, ShopPromotionsController } from './promotion
 import { BiService } from './modules/bi/bi.service';
 import { ManagementAssistantService } from './modules/bi/management-assistant.service';
 import { AdminBiController } from './bi.controllers';
+import { useControllersForOpenApi } from './openapi-doc';
 import { AdminInsightsController, MerchantInsightsController } from './insights.controllers';
 import { InsightsService } from './modules/insights/insights.service';
 import { InsightsAskService } from './modules/insights/insights-ask.service';
@@ -93,12 +94,16 @@ import { AdminContractsController, AdminAssetsController, AdminComplianceControl
 import { AdminSettlementsController, MerchantSettlementsController, DriverEarningsController } from './settlements.controllers';
 import { ApprovalsService } from './modules/approvals/approvals.service';
 
+/** Every HTTP controller. Also used to generate the OpenAPI description (src/openapi.ts). */
+export const CONTROLLERS = [AdminInsightsController, MerchantInsightsController, FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController];
+
 @Module({})
 export class AppModule {
   static register(db: Db, jwtSecret: string, encKey: string, rates: RateConfig = DEFAULT_RATES, sms: SmsPort = new UnconfiguredSms(), assistant: AssistantPort = new RuleBasedAssistant(), files: FileStore = new DiskFileStore(process.env.FILES_DIR ?? './data/files'), llm: LanguageModel = new NoLanguageModel()): DynamicModule {
+    useControllersForOpenApi(CONTROLLERS);
     return {
       module: AppModule,
-      controllers: [AdminInsightsController, MerchantInsightsController, FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController],
+      controllers: CONTROLLERS,
       providers: [
         { provide: DB, useValue: db },
         { provide: LLM, useValue: llm },

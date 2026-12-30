@@ -22,6 +22,8 @@ jobs:
       - run: npm run i18n:check
       - run: npm test
       - run: npm run build
+      - name: docs/openapi.json matches the code
+        run: npm run openapi:check
       - name: Migrations apply on real PostgreSQL
         run: npm run migrate
         env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci" }
@@ -45,6 +47,25 @@ jobs:
           API_URL=http://127.0.0.1:3999 node ../ops/pilot-seed.mjs | grep -q 'Created: category pilot_food, merchant'
           API_URL=http://127.0.0.1:3999 node ../ops/pilot-seed.mjs | grep -q 'Created: nothing'
           kill "$(cat server.pid)" || true
+      - name: The server runs as a restricted database role that cannot take the protections apart
+        env:
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/ci
+          APP_DB_PASSWORD: ci-runtime-password-123456
+          JWT_SECRET: 3f9a1c7e5b2d4086a1e3c5f7092b4d6e8a0c1e3f5a7b9d2c4e6f8a0b1c3d5e7f
+          DATA_ENC_KEY: 7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e
+        run: |
+          npm run db:runtime-role
+          MIGRATION_DATABASE_URL=postgres://postgres:ci@localhost:5432/ci DATABASE_URL=postgres://missoublin_app:ci-runtime-password-123456@localhost:5432/ci PORT=3997 node dist/main.js > restricted.log 2>&1 &
+          echo $! > restricted.pid
+          ok=0; for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:3997/v1/readyz; then ok=1; break; fi; sleep 1; done
+          if [ "$ok" != 1 ]; then cat restricted.log; exit 1; fi
+          curl -fsS -X POST http://127.0.0.1:3997/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
+          kill "$(cat restricted.pid)" || true
+          node -e "
+            const {Pool}=require('pg'); const p=new Pool({connectionString:'postgres://missoublin_app:ci-runtime-password-123456@localhost:5432/ci'});
+            (async()=>{ for (const q of ['truncate audit_events','drop table audit_events','alter table audit_events disable trigger all','create table sneaky(x int)']) {
+              try { await p.query(q); console.error('ALLOWED: '+q); process.exit(1); } catch(e){ console.log('refused: '+q+' ('+e.message+')'); } }
+              await p.query('select count(*) from audit_events'); await p.end(); })().catch(e=>{console.error(e.message);process.exit(1);});"
       - name: The Docker image builds, starts, becomes healthy and serves requests
         run: |
           docker build -q -t missoublin-api:ci .
@@ -152,6 +173,29 @@ jobs:
           cp "$file" "$BACKUP_DIR/damaged.dump" && cp "$file.sha256" "$BACKUP_DIR/damaged.dump.sha256" && sed -i 's#missoublin-[^ ]*#damaged.dump#' "$BACKUP_DIR/damaged.dump.sha256" && printf 'x' >> "$BACKUP_DIR/damaged.dump"
           psql "$ADMIN_DATABASE_URL" -c 'create database empty_target'
           ! bash ../ops/restore.sh "$BACKUP_DIR/damaged.dump" "postgres://postgres:ci@localhost:5432/empty_target"
+      - name: Changing DATA_ENC_KEY on real PostgreSQL re-encrypts the data, and the server works with the new key (last step, it changes the key)
+        env:
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/ci
+          OLD_DATA_ENC_KEY: 7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e
+          NEW_DATA_ENC_KEY: 4b2e8f1a6c3d9e0b7a5f2c8d1e4b6a9f3c7e0d2b5a8f1c4e6b9d3a7f0c2e5b8d
+          FILES_DIR: ${{ runner.temp }}/rotate-files
+        run: |
+          mkdir -p "$FILES_DIR"
+          # an encrypted value to rotate: a two-step secret enrolled through the real server, with the old key
+          JWT_SECRET=3f9a1c7e5b2d4086a1e3c5f7092b4d6e8a0c1e3f5a7b9d2c4e6f8a0b1c3d5e7f DATA_ENC_KEY="$OLD_DATA_ENC_KEY" PORT=3996 node dist/main.js > rot1.log 2>&1 & echo $! > rot.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3996/v1/readyz && break; sleep 1; done
+          tok=$(curl -fsS -X POST http://127.0.0.1:3996/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).accessToken')
+          curl -fsS -X POST http://127.0.0.1:3996/v1/me/mfa/setup -H "authorization: Bearer $tok" > /dev/null
+          kill "$(cat rot.pid)"; sleep 1
+          npm run key:rotate | tee rot-check.log; grep -q 'Check passed' rot-check.log; grep -q 'mfa_factors.secret_enc: 1 to rotate' rot-check.log
+          npm run key:rotate -- --apply | tee rot-apply.log; grep -q DONE rot-apply.log
+          npm run key:rotate -- --apply | tee rot-again.log; grep -q 'mfa_factors.secret_enc: 0 to rotate, 1 already new' rot-again.log
+          # the old key can no longer read it: a rotation with the old key as "old" finds it unreadable and changes nothing
+          if OLD_DATA_ENC_KEY="$OLD_DATA_ENC_KEY" NEW_DATA_ENC_KEY=9f8e7d6c5b4a39281706f5e4d3c2b1a0918273645f6e7d8c9b0a1f2e3d4c5b6a npm run key:rotate > rot-bad.log 2>&1; then exit 1; fi; grep -q 'NOTHING was changed' rot-bad.log
+          JWT_SECRET=3f9a1c7e5b2d4086a1e3c5f7092b4d6e8a0c1e3f5a7b9d2c4e6f8a0b1c3d5e7f DATA_ENC_KEY="$NEW_DATA_ENC_KEY" PORT=3996 node dist/main.js > rot2.log 2>&1 & echo $! > rot.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3996/v1/readyz && break; sleep 1; done
+          curl -fsS -X POST http://127.0.0.1:3996/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
+          kill "$(cat rot.pid)" || true
   web:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: web } }

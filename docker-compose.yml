@@ -12,7 +12,10 @@ services:
     build: ./api
     depends_on: { db: { condition: service_healthy } }
     environment:
-      DATABASE_URL: postgres://missoublin:${DB_PASSWORD}@db:5432/missoublin
+      # Normal: the server connects as the table owner. Hardened (recommended before real use, docs/operations.md section 7):
+      # set APP_DATABASE_URL to the restricted role's address; the owner is then used only to migrate.
+      DATABASE_URL: ${APP_DATABASE_URL:-postgres://missoublin:${DB_PASSWORD}@db:5432/missoublin}
+      MIGRATION_DATABASE_URL: ${APP_DATABASE_URL:+postgres://missoublin:${DB_PASSWORD}@db:5432/missoublin}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ chars) in .env}
       DATA_ENC_KEY: "${DATA_ENC_KEY:?set DATA_ENC_KEY (32+ chars, keep it safe - losing it makes encrypted fields unreadable) in .env}"
       # The web container forwards the client address; trust it only from Docker's private network.

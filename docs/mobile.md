@@ -57,7 +57,7 @@ keytool -list -v -keystore missoublin.jks -alias missoublin | grep SHA256
 - إذا رفعت إلى Google Play مع «Play App Signing»، أضف أيضاً بصمة مفتاح Google (تجدها في Play Console ← App integrity)، مفصولة بفاصلة.
 - شغّل **Mobile apps** من جديد: تخرج ملفات `…-release.apk`.
 
-**Google Play** يطلب ملف AAB بدل APK. هذا غير مُعدّ بعد (الأمر هو `gradle bundleRelease`)، وأضيفه عند الحاجة.
+**Google Play** يطلب ملف AAB بدل APK. عندما يكون مفتاح التوقيع في Secrets، يبني **Mobile apps** أيضاً `missoublin-shop-1.0.0-play.aab` وأخويه، وتجدها في Releases. ارفعها في Play Console. (البناء غير الموقّع لا يُنتج AAB لأن Google Play يرفضه.) هذا لم يُجرَّب بمفتاح حقيقي بعد.
 
 ## 4. iOS
 

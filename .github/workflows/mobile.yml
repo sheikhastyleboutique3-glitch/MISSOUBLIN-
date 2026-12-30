@@ -38,6 +38,9 @@ jobs:
           gradle --no-daemon "$T" -PappUrl="$APP_URL" -PversionName="$V" -PversionCode="$C"
           mkdir -p ../../out
           for a in shop merchant driver; do f=$(find app/build/outputs/apk/$a -name '*.apk' | head -1); test -f "$f"; cp "$f" "../../out/missoublin-$a-$V-$([ "$signed" = yes ] && echo release || echo debug).apk"; done
+          # Google Play needs app bundles (.aab). Always built (so a broken bundle is caught), published only when signed with the upload key.
+          gradle --no-daemon bundleRelease -PappUrl="$APP_URL" -PversionName="$V" -PversionCode="$C"
+          for a in shop merchant driver; do f=$(find app/build/outputs/bundle/${a}Release -name '*.aab' | head -1); test -f "$f"; [ "$signed" = yes ] && cp "$f" "../../out/missoublin-$a-$V-play.aab"; done; true
           ls -l ../../out
       - name: Check each APK opens the right address and app
         run: |
@@ -48,7 +51,7 @@ jobs:
           done
           if [ "$signed" = yes ]; then keytool -printcert -jarfile out/missoublin-shop-*.apk | grep 'SHA256:'; else echo "debug build: signed with a throw-away debug key (fine for testing)"; fi
       - uses: actions/upload-artifact@v4
-        with: { name: android-apks, path: out/*.apk }
+        with: { name: android-apks, path: 'out/*.a*' }
   ios:
     runs-on: macos-latest
     steps:
