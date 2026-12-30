@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { localDate } from '../../common/zoned';
@@ -118,7 +119,7 @@ export class RisksService implements OnModuleInit {
   async list(u: AuthUser, f: { status?: string; category?: string; high?: boolean } = {}) {
     await this.authz.assertAny(u.id, 'risks.read');
     const high = await this.settings.getValue<number>(this.db, u.companyId, 'risk.high_score');
-    return (await this.db.query(`select id, risk_no, title, category, owner_id, likelihood, impact, score, status, (score >= $2) as high from risks where company_id=$1 and ($3::text is null or status=$3) and ($4::text is null or category=$4) and ($5::boolean = false or score >= $2) order by score desc, risk_no limit 500`,
+    return (await this.db.query(`select id, risk_no, title, category, owner_id, likelihood, impact, score, status, (score >= $2) as high from risks where company_id=$1 and ($3::text is null or status=$3) and ($4::text is null or category=$4) and ($5::boolean = false or score >= $2) order by score desc, risk_no ${pageSql(500)}`,
       [u.companyId, high, f.status ?? null, f.category ?? null, !!f.high])).rows;
   }
 

@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { fromCents, toCents } from '../../common/money';
@@ -206,7 +207,7 @@ export class SupplierInvoicesService implements OnModuleInit {
 
   async list(u: AuthUser, status?: string, supplierId?: string) {
     await this.authz.assert(u.id, 'procurement.read');
-    return (await this.db.query(`select id, supplier_id, po_id, invoice_no, invoice_date, due_date, net::text, tax::text, total::text, status, hold_reasons from supplier_invoices where company_id=$1 and ($2::text is null or status=$2) and ($3::uuid is null or supplier_id=$3) order by created_at desc limit 300`, [u.companyId, status ?? null, supplierId ?? null])).rows;
+    return (await this.db.query(`select id, supplier_id, po_id, invoice_no, invoice_date, due_date, net::text, tax::text, total::text, status, hold_reasons from supplier_invoices where company_id=$1 and ($2::text is null or status=$2) and ($3::uuid is null or supplier_id=$3) order by created_at desc ${pageSql(300)}`, [u.companyId, status ?? null, supplierId ?? null])).rows;
   }
   async get(u: AuthUser, id: string) {
     await this.authz.assert(u.id, 'procurement.read');

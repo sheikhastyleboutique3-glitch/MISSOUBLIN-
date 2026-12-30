@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { AuditService } from '../audit/audit.service';
@@ -201,7 +202,7 @@ export class ItTicketsService {
     const agent = await this.isAgent(u);
     const rows = (await this.db.query(
       `select ${this.cols} from it_tickets t where t.company_id=$1 and ($2::boolean or t.requester_id=$4) and ($5::text is null or t.status=$5) and ($6::boolean = false or t.assignee_id=$4)
-        order by t.created_at desc limit 300`, [u.companyId, agent, new Date(), u.id, f.status ?? null, !!f.mine && agent])).rows;
+        order by t.created_at desc ${pageSql(300)}`, [u.companyId, agent, new Date(), u.id, f.status ?? null, !!f.mine && agent])).rows;
     return f.breached ? rows.filter((r: any) => r.response_breached || r.resolve_breached) : rows;
   }
 

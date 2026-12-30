@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { fromCents, toCents } from '../../common/money';
@@ -155,7 +156,7 @@ export class MerchantSettlementsService implements OnModuleInit {
 
   async list(u: AuthUser, merchantId?: string) {
     await this.authz.assert(u.id, 'settlements.read');
-    return (await this.db.query(`select s.id, s.merchant_id, m.name as merchant_name, s.up_to, s.status, s.sales::text, s.commission::text, s.refunds::text, s.adjustments::text, s.fees::text, s.net::text, s.created_by, s.paid_at from merchant_settlements s join merchants m on m.id=s.merchant_id where s.company_id=$1 and ($2::uuid is null or s.merchant_id=$2) order by s.created_at desc limit 200`, [u.companyId, merchantId ?? null])).rows;
+    return (await this.db.query(`select s.id, s.merchant_id, m.name as merchant_name, s.up_to, s.status, s.sales::text, s.commission::text, s.refunds::text, s.adjustments::text, s.fees::text, s.net::text, s.created_by, s.paid_at from merchant_settlements s join merchants m on m.id=s.merchant_id where s.company_id=$1 and ($2::uuid is null or s.merchant_id=$2) order by s.created_at desc ${pageSql(200)}`, [u.companyId, merchantId ?? null])).rows;
   }
   private async detail(id: string, where: string, params: unknown[]) {
     const s = (await this.db.query(`select * from merchant_settlements where id=$1 and ${where}`, [id, ...params])).rows[0];

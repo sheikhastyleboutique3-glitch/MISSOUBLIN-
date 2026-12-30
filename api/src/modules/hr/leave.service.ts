@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { addDays, dayOfWeek, localDate } from '../../common/zoned';
@@ -130,7 +131,7 @@ export class LeaveService {
 
   async mine(u: AuthUser) {
     const e = await this.access.selfOrThrow(this.db, u);
-    return (await this.db.query(`select r.id, r.start_date::text, r.end_date::text, r.days::text, r.status, r.decision_note, lt.name as type from leave_requests r join leave_types lt on lt.id=r.leave_type_id where r.employee_id=$1 order by r.start_date desc limit 100`, [e.id])).rows;
+    return (await this.db.query(`select r.id, r.start_date::text, r.end_date::text, r.days::text, r.status, r.decision_note, lt.name as type from leave_requests r join leave_types lt on lt.id=r.leave_type_id where r.employee_id=$1 order by r.start_date desc ${pageSql(100)}`, [e.id])).rows;
   }
 
   /** Requests waiting for this person: their direct reports, or everyone in the branches their permission covers. */

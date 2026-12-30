@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB } from '../../db/db';
 import { Cipher } from '../../common/crypto';
@@ -51,7 +52,7 @@ export class SuppliersService {
 
   async list(u: AuthUser, status?: string) {
     await this.authz.assertAny(u.id, 'procurement.read');
-    return (await this.db.query(`select id, name, tax_id, status, created_at from suppliers where company_id=$1 and ($2::text is null or status=$2) order by name limit 500`, [u.companyId, status ?? null])).rows;
+    return (await this.db.query(`select id, name, tax_id, status, created_at from suppliers where company_id=$1 and ($2::text is null or status=$2) order by name ${pageSql(500)}`, [u.companyId, status ?? null])).rows;
   }
 
   /** Bank details are shown in full only to people who may manage suppliers, and that view is audited. */

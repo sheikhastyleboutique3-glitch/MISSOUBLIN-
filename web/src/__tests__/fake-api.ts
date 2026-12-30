@@ -11,7 +11,7 @@ export function fakeApi(routes: Record<string, Handler>) {
     const r = h ? h(body, headers) : { status: 404, body: { code: 'not_found', message: 'not found' } };
     const status = r.status ?? 200;
     if ((r as any).raw !== undefined) return new Response((r as any).raw, { status, headers: { 'content-type': (r as any).type } }); // a file: plain text keeps it portable across Node versions
-    return new Response(status === 204 ? null : JSON.stringify(r.body ?? {}), { status, headers: { 'content-type': 'application/json' } });
+    return new Response(status === 204 ? null : JSON.stringify(r.body ?? {}), { status, headers: { 'content-type': 'application/json', ...((r as any).headers ?? {}) } });
   });
   vi.stubGlobal('fetch', fetchMock);
   return { calls, fetchMock };

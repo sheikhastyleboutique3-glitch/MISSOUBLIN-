@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { toCents, fromCents } from '../../common/money';
@@ -121,7 +122,7 @@ export class TicketsService implements OnModuleInit {
   private publicView(t: T) { const { created_by, ...rest } = t; void created_by; return rest; }
 
   async listOwn(u: AuthUser) {
-    return (await this.db.query('select id, ticket_no, category, status, subject, created_at, updated_at from tickets where requester_id=$1 order by created_at desc limit 100', [u.id])).rows;
+    return (await this.db.query(`select id, ticket_no, category, status, subject, created_at, updated_at from tickets where requester_id=$1 order by created_at desc ${pageSql(100)}`, [u.id])).rows;
   }
 
   private async own(q: Queryable, u: AuthUser, id: string, lock = false) {

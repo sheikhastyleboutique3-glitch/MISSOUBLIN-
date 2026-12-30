@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { localDate } from '../../common/zoned';
@@ -155,7 +156,7 @@ export class ComplianceService {
   async list(u: AuthUser, f: { status?: string; category?: string; overdue?: boolean } = {}) {
     await this.authz.assertAny(u.id, 'compliance.read');
     const today = await this.today(this.db, u.companyId);
-    const rows = (await this.db.query(`select ${this.cols} from compliance_obligations o where o.company_id=$1 and ($3::text is null or o.status=$3) and ($4::text is null or o.category=$4) order by o.next_due_on nulls last, o.ref_no limit 500`, [u.companyId, today, f.status ?? null, f.category ?? null])).rows;
+    const rows = (await this.db.query(`select ${this.cols} from compliance_obligations o where o.company_id=$1 and ($3::text is null or o.status=$3) and ($4::text is null or o.category=$4) order by o.next_due_on nulls last, o.ref_no ${pageSql(500)}`, [u.companyId, today, f.status ?? null, f.category ?? null])).rows;
     return f.overdue ? rows.filter((r: any) => r.overdue) : rows;
   }
 

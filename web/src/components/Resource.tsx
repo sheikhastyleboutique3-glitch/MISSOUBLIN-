@@ -1,5 +1,5 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
-import { api } from '../api';
+import { api, apiPage } from '../api';
 import { useAuth } from '../auth';
 import { LOCALE, useI18n } from '../i18n';
 import { ErrorBox, Field, formatValue, Loading, Notice, Page } from './ui';
@@ -93,7 +93,9 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
   const [open, setOpen] = useState<{ id: string; kind: string } | null>(null); const [msg, setMsg] = useState<string | null>(null);
   const query = new URLSearchParams(Object.entries({ ...filters, ...(config.search && q ? { [config.search.name]: q } : {}) }).filter(([, v]) => v)).toString();
   const path = `${config.path}${query ? (config.path.includes('?') ? '&' : '?') + query : ''}`;
-  const load = useCallback(async () => { setError(null); try { const d = await api('GET', path); setRows(config.pick ? config.pick(d) : d); } catch (e) { setError(e); } }, [path, config]);
+  const [page, setPage] = useState(1); const [more, setMore] = useState(false);
+  useEffect(() => { setPage(1); }, [path]);                     // a new filter or search starts again at page 1
+  const load = useCallback(async () => { setError(null); try { const { data: d, hasMore } = await apiPage(path, page); setRows(config.pick ? config.pick(d) : d); setMore(hasMore); } catch (e) { setError(e); } }, [path, config, page]);
   useEffect(() => { load(); }, [load]);
   const done = async (m: string) => { setOpen(null); setMsg(m); await load(); };
   const allowed = (perm?: string[]) => !perm || perm.length === 0 || can(...perm); // an empty list means any signed-in staff member (the server still decides)
@@ -137,6 +139,11 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
           })}</tbody>
         </table></div>
       )}
+      {(page > 1 || more) && <nav className="row pager" aria-label={t('page.nav')}>
+        <button type="button" className="btn btn-small btn-ghost" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>{t('page.prev')}</button>
+        <span className="small">{t('page.n', { n: page })}</span>
+        <button type="button" className="btn btn-small btn-ghost" disabled={!more} onClick={() => setPage(p => p + 1)}>{t('page.next')}</button>
+      </nav>}
     </>
   );
 }

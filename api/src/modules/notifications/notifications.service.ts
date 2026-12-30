@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { Inject, Injectable } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { AuthUser } from '../identity/auth.service';
@@ -14,7 +15,7 @@ export class NotificationsService {
 
   async list(u: AuthUser, unreadOnly = false) {
     const rows = (await this.db.query(
-      `select id, kind, params, read_at, created_at from notifications where user_id=$1 and ($2::boolean = false or read_at is null) order by created_at desc limit 100`, [u.id, unreadOnly])).rows;
+      `select id, kind, params, read_at, created_at from notifications where user_id=$1 and ($2::boolean = false or read_at is null) order by created_at desc ${pageSql(100)}`, [u.id, unreadOnly])).rows;
     return rows.map((r: any) => ({ ...r, text: t(`notify.${r.kind}`, u.language, r.params) }));
   }
 

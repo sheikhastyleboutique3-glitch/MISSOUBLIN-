@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { localDate } from '../../common/zoned';
@@ -123,7 +124,7 @@ export class AssetsService implements OnModuleInit {
     return (await this.db.query(
       `select a.id, a.asset_no, a.name, a.category_id, a.serial_no, a.status, a.branch_id, a.acquisition_date, a.acquisition_cost::text,
               (select e.full_name from asset_assignments s join employees e on e.id=s.employee_id where s.asset_id=a.id and s.returned_at is null) as held_by
-         from fixed_assets a where a.company_id=$1 and ($2::text is null or a.status=$2) and ($3::uuid is null or a.category_id=$3) and ($4::uuid is null or a.branch_id=$4) order by a.asset_no limit 500`,
+         from fixed_assets a where a.company_id=$1 and ($2::text is null or a.status=$2) and ($3::uuid is null or a.category_id=$3) and ($4::uuid is null or a.branch_id=$4) order by a.asset_no ${pageSql(500)}`,
       [u.companyId, f.status ?? null, f.categoryId ?? null, f.branchId ?? null])).rows;
   }
 

@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB } from '../../db/db';
 import { AuditService } from '../audit/audit.service';
@@ -52,7 +53,7 @@ export class CrmService {
     await this.authz.assert(u.id, 'crm.read');
     const rules = await this.rules(u.companyId);
     const like = f.q ? `%${f.q.replace(/[\\%_]/g, m => '\\' + m)}%` : null;
-    const rows = (await this.db.query(`${this.statsSql} and ($3::text is null or u.full_name ilike $3 escape '\\' or u.phone ilike $3 escape '\\') order by u.created_at desc limit 1000`, [u.companyId, COMPLAINT_CATEGORIES, like])).rows;
+    const rows = (await this.db.query(`${this.statsSql} and ($3::text is null or u.full_name ilike $3 escape '\\' or u.phone ilike $3 escape '\\') order by u.created_at desc ${pageSql(1000)}`, [u.companyId, COMPLAINT_CATEGORIES, like])).rows;
     const out = rows.map((r: any) => ({ id: r.id, full_name: r.full_name, phone: r.phone, completed_orders: r.completed_orders, total_spent: r.total_spent, last_order_at: r.last_at, segments: segmentsFor(this.toStats(r), rules) }));
     return out.filter((r: any) => !f.segment || r.segments.includes(f.segment)).slice(0, Math.min(f.limit ?? 100, 200));
   }

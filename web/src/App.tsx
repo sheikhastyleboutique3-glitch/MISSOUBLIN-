@@ -17,6 +17,7 @@ import { EmployeesPage, LeavePage, RecruitmentPage } from './pages/hr';
 import { PayrollPage } from './pages/payroll';
 import { SettlementsPage, TreasuryPage } from './pages/finance';
 import { ProcurementPage } from './pages/procurement';
+import { InventoryPage } from './pages/inventory';
 import { ContractsAssetsPage, GovernancePage } from './pages/corporate';
 import { ItPage, PromotionsPage, SchedulerPage } from './pages/services';
 import { MyWorkPage } from './pages/selfservice';
@@ -57,6 +58,7 @@ export function AppRoutes() {
         <Route path="payroll" element={<Need perms={['payroll.read']}><PayrollPage /></Need>} />
         <Route path="treasury" element={<Need perms={['treasury.read', 'refunds.pay']}><TreasuryPage /></Need>} />
         <Route path="settlements" element={<Need perms={['settlements.read']}><SettlementsPage /></Need>} />
+        <Route path="inventory" element={<Need perms={['inventory.read']}><InventoryPage /></Need>} />
         <Route path="procurement" element={<Need perms={['procurement.read']}><ProcurementPage /></Need>} />
         <Route path="contracts" element={<Need perms={['contracts.read', 'assets.read']}><ContractsAssetsPage /></Need>} />
         <Route path="governance" element={<Need perms={['governance.read', 'risks.read', 'ia.read']}><GovernancePage /></Need>} />

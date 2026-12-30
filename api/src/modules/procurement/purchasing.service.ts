@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { Db, DB, Queryable } from '../../db/db';
 import { fromCents, toCents } from '../../common/money';
@@ -75,7 +76,7 @@ export class PurchasingService implements OnModuleInit {
 
   async listPr(u: AuthUser, status?: string) {
     const s = await this.authz.assertAny(u.id, 'procurement.read');
-    return (await this.db.query(`select id, pr_no, requester_id, status, total::text, needed_by, created_at from purchase_requests where company_id=$1 and ($2::text is null or status=$2) and ($3::boolean or requester_id=$4) order by created_at desc limit 300`,
+    return (await this.db.query(`select id, pr_no, requester_id, status, total::text, needed_by, created_at from purchase_requests where company_id=$1 and ($2::text is null or status=$2) and ($3::boolean or requester_id=$4) order by created_at desc ${pageSql(300)}`,
       [u.companyId, status ?? null, s.company, u.id])).rows;
   }
 
@@ -156,7 +157,7 @@ export class PurchasingService implements OnModuleInit {
 
   async listPo(u: AuthUser, status?: string) {
     await this.authz.assert(u.id, 'procurement.read');
-    return (await this.db.query(`select id, po_no, pr_id, supplier_id, status, total::text, expected_date, created_at from purchase_orders where company_id=$1 and ($2::text is null or status=$2) order by created_at desc limit 300`, [u.companyId, status ?? null])).rows;
+    return (await this.db.query(`select id, po_no, pr_id, supplier_id, status, total::text, expected_date, created_at from purchase_orders where company_id=$1 and ($2::text is null or status=$2) order by created_at desc ${pageSql(300)}`, [u.companyId, status ?? null])).rows;
   }
   async getPo(u: AuthUser, id: string) {
     await this.authz.assert(u.id, 'procurement.read');

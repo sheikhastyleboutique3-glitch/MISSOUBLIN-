@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB } from '../../db/db';
 import { hashPassword } from '../../common/password';
@@ -64,7 +65,7 @@ export class UsersService {
       `select u.id, u.company_id, u.email, u.full_name, u.preferred_language, u.status, u.created_at, u.user_type,
               coalesce((select json_agg(json_build_object('code', r.code, 'name', r.name, 'scopeType', ur.scope_type, 'scopeId', ur.scope_id) order by r.code)
                           from user_roles ur join roles r on r.id = ur.role_id where ur.user_id = u.id), '[]') as roles
-         from users u where u.company_id = $1 and ($2::text is null or u.user_type = $2) order by u.full_name limit 1000`, [actor.companyId, type ?? null])).rows;
+         from users u where u.company_id = $1 and ($2::text is null or u.user_type = $2) order by u.full_name ${pageSql(1000)}`, [actor.companyId, type ?? null])).rows;
   }
 
   async setStatus(actor: AuthUser, userId: string, status: 'active' | 'suspended', reason: string) {

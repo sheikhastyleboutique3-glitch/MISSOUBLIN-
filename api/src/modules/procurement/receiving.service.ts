@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB } from '../../db/db';
 import { fromMilli, toMilli } from '../../common/qty';
@@ -61,6 +62,6 @@ export class ReceivingService {
     await this.authz.assert(u.id, 'procurement.read');
     return (await this.db.query(`select g.id, g.grn_no, g.po_id, g.warehouse_id, g.received_by, g.created_at,
         (select coalesce(sum(qty_accepted),0)::text from goods_receipt_lines where grn_id=g.id) as accepted, (select coalesce(sum(qty_rejected),0)::text from goods_receipt_lines where grn_id=g.id) as rejected
-        from goods_receipts g where g.company_id=$1 and ($2::uuid is null or g.po_id=$2) order by g.created_at desc limit 300`, [u.companyId, poId ?? null])).rows;
+        from goods_receipts g where g.company_id=$1 and ($2::uuid is null or g.po_id=$2) order by g.created_at desc ${pageSql(300)}`, [u.companyId, poId ?? null])).rows;
   }
 }

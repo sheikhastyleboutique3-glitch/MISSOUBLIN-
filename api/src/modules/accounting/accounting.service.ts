@@ -1,3 +1,4 @@
+import { pageSql } from '../../common/paging';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Db, DB } from '../../db/db';
 import { toCents } from '../../common/money';
@@ -128,7 +129,7 @@ export class AccountingService {
     await this.authz.assert(u.id, 'accounting.read');
     return (await this.db.query(
       `select id, entry_no, entry_date, status, source_type, memo, reverses_entry_id, reversed_by_entry_id from journal_entries where company_id=$1
-         and ($2::date is null or entry_date >= $2) and ($3::date is null or entry_date <= $3) and ($4::text is null or status=$4) and ($5::text is null or source_type=$5) order by entry_date desc, created_at desc limit 500`,
+         and ($2::date is null or entry_date >= $2) and ($3::date is null or entry_date <= $3) and ($4::text is null or status=$4) and ($5::text is null or source_type=$5) order by entry_date desc, created_at desc ${pageSql(500)}`,
       [u.companyId, f.from ?? null, f.to ?? null, f.status ?? null, f.sourceType ?? null])).rows;
   }
 
