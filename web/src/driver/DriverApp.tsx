@@ -9,6 +9,7 @@ import { PartyAuthProvider, useParty } from '../shop/shopAuth';
 import { HelpScreen, useMoney, useWhen } from '../shop/ShopApp';
 import { Files } from '../components/Files';
 import { SoundSwitch, useArrivalAlert } from '../components/ArrivalAlert';
+import { OfflineNotice } from '../components/Offline';
 
 const ASG_ST = ['assigned', 'accepted', 'picked_up', 'delivered', 'failed', 'cancelled', 'declined'];
 const PARTY_ST = ['pending', 'approved', 'suspended', 'rejected'];
@@ -30,7 +31,7 @@ function Shell() {
   const tabs: [string, string, string][] = [['/', 'drv2.nav.work', '🛵'], ['/history', 'drv2.nav.history', '🗂'], ['/money', 'drv2.nav.money', '💰'], ['/documents', 'drv2.nav.docs', '📄'], ['/help', 'shop.nav.help', '💬']];
   return <div className="app-shell">
     <header className="app-top"><Link to="/" className="brand-mini"><img src="/favicon.svg" alt="" width="28" height="28" /><strong>MISSOUBLIN</strong><small>{t('drv2.app')}</small></Link>
-      <div className="row"><select aria-label={t('common.language')} value={lang} onChange={e => change(e.target.value as Lang)}>{LANGUAGES.map(l => <option key={l} value={l}>{t(`lang.${l}`)}</option>)}</select>{profile && <button className="btn btn-small btn-ghost" onClick={() => logout()}>{t('common.logout')}</button>}</div></header>
+      <div className="row"><select aria-label={t('common.language')} value={lang} onChange={e => change(e.target.value as Lang)}>{LANGUAGES.map(l => <option key={l} value={l}>{t(`lang.${l}`)}</option>)}</select>{profile && <button className="btn btn-small btn-ghost" onClick={() => logout()}>{t('common.logout')}</button>}</div></header><OfflineNotice />
     <main className="app-main"><Outlet /></main>
     {profile && <nav className="app-tabs" aria-label={t('nav.label')}>{tabs.map(([to, k, i]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'tab-link active' : 'tab-link')}><span aria-hidden="true">{i}</span>{t(k)}</NavLink>)}</nav>}
   </div>;
@@ -83,6 +84,18 @@ function Availability({ me, onChange }: { me: any; onChange: () => Promise<void>
     <button className={on ? 'btn btn-big btn-ghost' : 'btn btn-primary btn-big'} disabled={busy} onClick={toggle}>{t(on ? 'drv2.go_offline' : 'drv2.go_online')}</button>
     <p className="small muted">{t('drv2.location_hint')}</p></section>;
 }
+/**
+ * A link that opens the phone's maps app (Google Maps or the browser) with directions to a place. Exact position when known,
+ * otherwise the written address. Nothing is sent anywhere until the driver taps it; no map service is loaded inside the app.
+ */
+export function mapsLink(p: { lat?: unknown; lng?: unknown; text: (string | undefined | null)[] }): string | null {
+  const lat = Number(p.lat), lng = Number(p.lng);
+  if (p.lat !== null && p.lat !== undefined && p.lng !== null && p.lng !== undefined && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180)
+    return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  const q = p.text.map(x => String(x ?? '').trim()).filter(Boolean).join(', ');
+  return q ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q + ', Algérie')}` : null;
+}
+
 function JobCard({ a, onDone }: { a: any; onDone: (msg?: string) => Promise<void> }) {
   const { t } = useI18n(); const fmt = useFormat(); const money = useMoney();
   const [mode, setMode] = useState<'' | 'decline' | 'fail'>(''); const [why, setWhy] = useState(''); const [tn, setTn] = useState(''); const [code, setCode] = useState(''); const [err, setErr] = useState<unknown>(null); const [busy, setBusy] = useState(false);
@@ -92,10 +105,12 @@ function JobCard({ a, onDone }: { a: any; onDone: (msg?: string) => Promise<void
     catch (x) { setErr(x); } finally { setBusy(false); }
   };
   const addr = a.delivery_address ?? {};
+  const pickupMap = mapsLink({ lat: a.pickup_lat, lng: a.pickup_lng, text: [a.pickup_street, a.pickup_commune, a.pickup_wilaya] });
+  const dropMap = mapsLink({ lat: addr.lat, lng: addr.lng, text: [addr.street, addr.commune, addr.wilaya] });
   return <li className="card" data-job={a.id}>
     <div className="approval-head"><strong dir="ltr">{a.order_no}</strong><span className="badge">{fmt(a.status, enumOf('asg.', ASG_ST))}</span><span>{t('drv2.fee', { amount: money(a.driver_fee) })}</span></div>
-    <p><strong>{t('drv2.pickup_at')}:</strong> {a.pickup_name} · {a.pickup_street}, {a.pickup_commune}, {a.pickup_wilaya}</p>
-    <p><strong>{t('drv2.deliver_to')}:</strong> {addr.street}, {addr.commune}, {addr.wilaya}{addr.details ? ` · ${addr.details}` : ''}</p>
+    <p><strong>{t('drv2.pickup_at')}:</strong> {a.pickup_name} · {a.pickup_street}, {a.pickup_commune}, {a.pickup_wilaya} {pickupMap && <a className="map-link" href={pickupMap} target="_blank" rel="noopener noreferrer" data-map="pickup">🗺 {t('drv2.map')}</a>}</p>
+    <p><strong>{t('drv2.deliver_to')}:</strong> {addr.street}, {addr.commune}, {addr.wilaya}{addr.details ? ` · ${addr.details}` : ''} {dropMap && <a className="map-link" href={dropMap} target="_blank" rel="noopener noreferrer" data-map="drop">🗺 {t('drv2.map')}</a>}</p>
     <p className="small"><strong>{t('drv2.collect')}:</strong> {money(a.total)} <span className="muted">({t('drv2.cod')})</span></p>
     <ErrorBox error={err} />
     {a.status === 'assigned' && mode === '' && <div className="row"><button className="btn btn-primary" disabled={busy} onClick={() => step('accept')}>{t('drv2.accept')}</button><button className="btn btn-danger-ghost" onClick={() => setMode('decline')}>{t('drv2.decline')}</button></div>}

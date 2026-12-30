@@ -1,3 +1,4 @@
+import { ratesFromEnv } from './common/rate-limit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
@@ -22,7 +23,7 @@ async function main() {
   const db = PgDb.fromUrl(url);
   if (!process.env.MIGRATION_DATABASE_URL) await migrate(db);
   await syncPermissions(db);
-  const app = configureApp(await NestFactory.create(AppModule.register(db, secret, enc, undefined, sms, undefined, undefined, llm)));
+  const app = configureApp(await NestFactory.create(AppModule.register(db, secret, enc, ratesFromEnv(process.env), sms, undefined, undefined, llm)));
   if (process.env.TRUST_PROXY) (app.getHttpAdapter().getInstance() as any).set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : process.env.TRUST_PROXY);
   app.enableShutdownHooks();
   await app.listen(Number(process.env.PORT ?? 3000));

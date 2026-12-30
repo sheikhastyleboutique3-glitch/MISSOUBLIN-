@@ -10,6 +10,7 @@ import { HelpScreen, useMoney, useWhen } from '../shop/ShopApp';
 import { Files } from '../components/Files';
 import { SoundSwitch, useArrivalAlert } from '../components/ArrivalAlert';
 import { InsightsPanel } from '../components/InsightsPanel';
+import { OfflineNotice } from '../components/Offline';
 
 const ORDER_ST = ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'rejected', 'cancelled', 'delivery_failed'];
 const PARTY_ST = ['pending', 'approved', 'suspended', 'rejected'];
@@ -25,7 +26,7 @@ function Shell() {
   const tabs: [string, string, string][] = [['/', 'mer.nav.orders', '🧾'], ['/products', 'mer.nav.products', '🍕'], ['/branches', 'mer.nav.branches', '🏪'], ['/money', 'mer.nav.money', '💰'], ['/help', 'shop.nav.help', '💬']];
   return <div className="app-shell">
     <header className="app-top"><Link to="/" className="brand-mini"><img src="/favicon.svg" alt="" width="28" height="28" /><strong>MISSOUBLIN</strong><small>{t('mer.app')}</small></Link>
-      <div className="row"><select aria-label={t('common.language')} value={lang} onChange={e => change(e.target.value as Lang)}>{LANGUAGES.map(l => <option key={l} value={l}>{t(`lang.${l}`)}</option>)}</select>{profile && <button className="btn btn-small btn-ghost" onClick={() => logout()}>{t('common.logout')}</button>}</div></header>
+      <div className="row"><select aria-label={t('common.language')} value={lang} onChange={e => change(e.target.value as Lang)}>{LANGUAGES.map(l => <option key={l} value={l}>{t(`lang.${l}`)}</option>)}</select>{profile && <button className="btn btn-small btn-ghost" onClick={() => logout()}>{t('common.logout')}</button>}</div></header><OfflineNotice />
     <main className="app-main"><Outlet /></main>
     {profile && <nav className="app-tabs" aria-label={t('nav.label')}>{tabs.map(([to, k, i]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'tab-link active' : 'tab-link')}><span aria-hidden="true">{i}</span>{t(k)}</NavLink>)}</nav>}
   </div>;

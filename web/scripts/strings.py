@@ -1629,6 +1629,14 @@ S.update({
 'page.n': ('Page {n}', 'Page {n}', 'الصفحة {n}', 'الصفحة {n}'),
 })
 
+S.update({
+'drv2.map': ('Directions', 'Itinéraire', 'الاتجاهات', 'الطريق'),
+})
+
+S.update({
+'offline.notice': ('No connection. You can look around, but nothing can be sent until the connection is back.', 'Pas de connexion. Vous pouvez consulter, mais rien ne peut être envoyé avant le retour du réseau.', 'لا يوجد اتصال. يمكنك التصفح، لكن لا يمكن إرسال أي شيء حتى يعود الاتصال.', 'ما كاينش كونيكسيون. تقدر تشوف، بصح ما تقدر تبعث والو حتى ترجع.'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:

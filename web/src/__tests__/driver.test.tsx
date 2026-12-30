@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { configureDriver, DriverProviders, DriverRoutes } from '../driver/DriverApp';
+import { configureDriver, DriverProviders, DriverRoutes, mapsLink } from '../driver/DriverApp';
 import { fakeApi, tokens } from './fake-api';
 import dz from '../i18n/dz.json';
 
@@ -42,6 +42,7 @@ describe('driver app', () => {
     const { container } = mount('/');
     const card = await found(container, '[data-job="a1"]');
     expect(card).toHaveTextContent('Kouba'); expect(card).toHaveTextContent('Hydra');
+    expect(card.querySelector('[data-map="drop"]')!.getAttribute('href')).toContain(encodeURIComponent('Rue 1, Hydra, Alger')); expect(card.querySelector('[data-map="pickup"]')).not.toBeNull();
     expect(within(card).queryByRole('form', { name: dz['drv2.pickup'] })).toBeNull();
     fireEvent.click(btn(card, dz['drv2.decline'])!);
     const f = within(card).getByRole('form', { name: dz['drv2.decline'] }); fill(f, dz['f.reason'], 'Moto en panne'); fireEvent.submit(f);
@@ -89,5 +90,14 @@ describe('driver app', () => {
     expect(within(f).queryByLabelText(dz['shop.help.order'])).toBeNull();
     fill(f, dz['tk.category'], 'payment'); fill(f, dz['tk.subject'], 'Règlement'); fill(f, dz['shop.help.details'], 'Montant différent.'); fireEvent.submit(f);
     await waitFor(() => expect(sent(api)[0]).toMatchObject({ path: '/driver/tickets', body: { category: 'payment', subject: 'Règlement', description: 'Montant différent.' } }));
+  });
+});
+
+describe('directions', () => {
+  it('uses the exact position when known, the written address otherwise, and nothing for an empty address', () => {
+    expect(mapsLink({ lat: '36.75', lng: '3.05', text: ['x'] })).toBe('https://www.google.com/maps/dir/?api=1&destination=36.75,3.05');
+    expect(mapsLink({ lat: null, lng: null, text: ['Rue 1', 'Hydra', 'Alger'] })).toBe('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent('Rue 1, Hydra, Alger, Algérie'));
+    expect(mapsLink({ lat: '999', lng: '3', text: ['Rue 1'] })).toContain(encodeURIComponent('Rue 1'));         // an impossible position is not used
+    expect(mapsLink({ text: ['', null, undefined] })).toBeNull();
   });
 });

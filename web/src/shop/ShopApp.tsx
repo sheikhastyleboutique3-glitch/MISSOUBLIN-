@@ -7,6 +7,7 @@ import { enumOf, opts, useFormat } from '../components/Resource';
 import { ForgotPassword } from '../components/PasswordReset';
 import { PartyAuthProvider, useParty } from './shopAuth';
 import { Files } from '../components/Files';
+import { OfflineNotice } from '../components/Offline';
 
 const ORDER_ST = ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'rejected', 'cancelled', 'delivery_failed'];
 const TICKET_ST = ['new', 'assigned', 'in_progress', 'waiting_customer', 'escalated', 'resolved', 'closed'];
@@ -26,7 +27,7 @@ function Shell() {
   const tabs: [string, string, string][] = [['/', 'shop.nav.home', '🏠'], ['/cart', 'shop.nav.cart', '🛒'], ['/orders', 'shop.nav.orders', '📦'], ['/help', 'shop.nav.help', '💬'], ['/account', 'shop.nav.account', '👤']];
   return <div className="app-shell">
     <header className="app-top"><Link to="/" className="brand-mini"><img src="/favicon.svg" alt="" width="28" height="28" /><strong>MISSOUBLIN</strong></Link>
-      <select aria-label={t('common.language')} value={lang} onChange={e => change(e.target.value as Lang)}>{LANGUAGES.map(l => <option key={l} value={l}>{t(`lang.${l}`)}</option>)}</select></header>
+      <select aria-label={t('common.language')} value={lang} onChange={e => change(e.target.value as Lang)}>{LANGUAGES.map(l => <option key={l} value={l}>{t(`lang.${l}`)}</option>)}</select></header><OfflineNotice />
     <main className="app-main"><Outlet /></main>
     {profile && <nav className="app-tabs" aria-label={t('nav.label')}>{tabs.map(([to, k, i]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'tab-link active' : 'tab-link')}><span aria-hidden="true">{i}</span>{t(k)}</NavLink>)}</nav>}
   </div>;
