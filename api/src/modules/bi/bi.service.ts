@@ -6,6 +6,7 @@ import { AuthzService } from '../identity/authz.service';
 import { AuthUser } from '../identity/auth.service';
 import { SettingsService } from '../settings/settings.service';
 import { JournalService } from '../accounting/journal.service';
+import { toCsv } from '../../common/csv';
 
 export interface Metric { key: string; label: string; value: number | string | null; unit: 'count' | 'DZD' | 'percent' | 'minutes' | 'points'; definition: string;
   /** Only for figures measured over the period: the same figure over the period of equal length just before, and the change. */
@@ -74,6 +75,54 @@ export class BiService {
     return { period: { from: p.from, to: p.to, timezone: await this.settings.getValue<string>(this.db, u.companyId, 'company.timezone'), previous: { from: p.previous.from, to: p.previous.to } }, generatedAt: new Date().toISOString(), sections, note: 'Computed live from the system. A value of null means it cannot be measured (no data), not zero.' };
   }
 
+  /**
+   * One value per calendar day (company time) over the period, for charts. Days without activity are honest zeros; money totals are
+   * strings with two decimals. A series appears only for readers who may see its section on the dashboard.
+   */
+  async trend(u: AuthUser, f: { from?: string; to?: string } = {}) {
+    await this.authz.assertAny(u.id, 'bi.read');
+    const p = await this.period(u, f.from, f.to);
+    const tz = await this.settings.getValue<string>(this.db, u.companyId, 'company.timezone');
+    const days: string[] = []; for (let d = p.from; d <= p.to; d = addDays(d, 1)) days.push(d);
+    // Day boundaries computed in the company's time zone (so a day is a local day, also across clock changes); a row falls in the bucket of its day.
+    const edges = [...days, addDays(p.to, 1)].map(d => zonedInstant(d, '00:00', tz).toISOString());
+    const bucket = (col: string) => `width_bucket(${col}, $2::timestamptz[])`;
+    const series: Record<string, (number | string)[]> = {};
+    const fill = (rows: any[], keys: string[], zero: Record<string, number | string>) => {
+      for (const k of keys) series[k] = days.map(() => zero[k]);
+      for (const r of rows) { const i = Number(r.b) - 1; if (i >= 0 && i < days.length) for (const k of keys) series[k][i] = r[k]; }
+    };
+    if (await this.can(u, 'orders.read')) {
+      const rows = (await this.db.query(`select ${bucket('created_at')} as b, count(*)::int as orders_placed, count(*) filter (where status='completed')::int as orders_completed,
+          coalesce(sum(total) filter (where status='completed'),0.00)::text as gmv_completed from orders where company_id=$1 and created_at >= $3 and created_at < $4 group by 1`, [u.companyId, edges, p.fromAt, p.toAt])).rows;
+      fill(rows, ['orders_placed', 'orders_completed', 'gmv_completed'], { orders_placed: 0, orders_completed: 0, gmv_completed: '0.00' });
+    }
+    if (await this.can(u, 'dispatch.read')) {
+      const rows = (await this.db.query(`select ${bucket('a.assigned_at')} as b, count(*) filter (where a.status='delivered')::int as deliveries_delivered, count(*) filter (where a.status='failed')::int as deliveries_failed
+          from delivery_assignments a join orders o on o.id=a.order_id where o.company_id=$1 and a.assigned_at >= $3 and a.assigned_at < $4 group by 1`, [u.companyId, edges, p.fromAt, p.toAt])).rows;
+      fill(rows, ['deliveries_delivered', 'deliveries_failed'], { deliveries_delivered: 0, deliveries_failed: 0 });
+    }
+    if (await this.can(u, 'support.read')) {
+      const rows = (await this.db.query(`select ${bucket('created_at')} as b, count(*)::int as tickets_opened from tickets where company_id=$1 and created_at >= $3 and created_at < $4 group by 1`, [u.companyId, edges, p.fromAt, p.toAt])).rows;
+      fill(rows, ['tickets_opened'], { tickets_opened: 0 });
+    }
+    return { period: { from: p.from, to: p.to, timezone: tz }, days, series };
+  }
+
+  /** The dashboard as a spreadsheet: one line per figure, with the previous period and the change. Same permissions as the screen. */
+  async dashboardCsv(u: AuthUser, f: { from?: string; to?: string } = {}) {
+    const d = await this.dashboard(u, f);
+    const rows: (string | number | null)[][] = [['section', 'metric', 'label', 'value', 'unit', 'previous', 'change', 'change_kind', 'period_from', 'period_to', 'previous_from', 'previous_to']];
+    for (const s of d.sections) for (const x of s.metrics)
+      rows.push([s.key, x.key, x.label, x.value, x.unit, x.previous ?? null, x.change?.value ?? null, x.change?.kind ?? null, d.period.from, d.period.to, 'previous' in x ? d.period.previous.from : null, 'previous' in x ? d.period.previous.to : null]);
+    return toCsv(rows);
+  }
+
+  async trendCsv(u: AuthUser, f: { from?: string; to?: string } = {}) {
+    const tr = await this.trend(u, f); const keys = Object.keys(tr.series);
+    return toCsv([['date', ...keys], ...tr.days.map((day, i) => [day, ...keys.map(k => tr.series[k][i])])]);
+  }
+
   /** The same sections, reduced to the figures a director looks at first, for readers who hold bi.exec (which still does not bypass section permissions). */
   async executive(u: AuthUser, f: { from?: string; to?: string } = {}) {
     await this.authz.assert(u.id, 'bi.exec');
@@ -95,6 +144,10 @@ export class BiService {
     const completedCents = toCents(r.gmv);
     const top = (await q(`select m.id, m.name, count(*)::int as orders, sum(o.total)::text as gmv from orders o join merchants m on m.id=o.merchant_id where o.company_id=$1 and o.created_at >= $2 and o.created_at < $3 and o.status='completed' group by m.id order by sum(o.total) desc limit 5`)).rows;
     const newCust = (await q(`select count(*)::int as n from users where company_id=$1 and user_type='customer' and created_at >= $2 and created_at < $3`)).rows[0].n;
+    // Where orders were delivered to (the wilaya written in the delivery address). Orders are not linked to the company's own branches.
+    const byWilaya = (await q(`select coalesce(nullif(trim(delivery_address->>'wilaya'),''),'?') as wilaya, count(*)::int as orders, count(*) filter (where status='completed')::int as completed,
+        coalesce(sum(total) filter (where status='completed'),0.00)::text as gmv from orders where company_id=$1 and created_at >= $2 and created_at < $3
+        group by 1 order by count(*) desc, 1 limit 60`)).rows;
     return { key: 'commerce', title: 'Orders', metrics: [
       m('orders_placed', 'Orders placed', r.placed, 'count', 'Orders created in the period, any status.'),
       m('orders_completed', 'Orders completed', r.completed, 'count', 'Orders created in the period that reached the completed status.'),
@@ -103,7 +156,7 @@ export class BiService {
       m('cancellation_rate', 'Cancelled or rejected share', pct(r.cancelled, r.placed), 'percent', 'Cancelled or rejected orders divided by orders placed in the period.'),
       m('discounts_given', 'Discounts on completed orders', r.discounts, 'DZD', 'Coupon discounts on completed orders created in the period.'),
       m('new_customers', 'New customers', newCust, 'count', 'Customer accounts created in the period.'),
-    ], lists: { top_merchants: top } };
+    ], lists: { top_merchants: top, by_wilaya: byWilaya } };
   }
 
   private async logistics(u: AuthUser, p: any): Promise<Section> {

@@ -1717,6 +1717,22 @@ S.update({
 'dash.before': ('before: {v}', 'avant : {v}', 'قبل: {v}', 'قبل: {v}'),
 })
 
+S.update({
+'dash.downloads': ('Downloads', 'Téléchargements', 'التنزيلات', 'التحميلات'),
+'dash.download_csv': ('Download the figures (CSV)', 'Télécharger les chiffres (CSV)', 'تنزيل الأرقام (CSV)', 'حمّل الأرقام (CSV)'),
+'dash.download_daily': ('Download day by day (CSV)', 'Télécharger jour par jour (CSV)', 'تنزيل يوماً بيوم (CSV)', 'حمّل نهار بنهار (CSV)'),
+'dash.trend': ('Day by day', 'Jour par jour', 'يوماً بيوم', 'نهار بنهار'),
+'dash.trend_series': ('Figure', 'Chiffre', 'الرقم', 'الرقم'),
+'dash.trend_summary': ('Total {total} · highest {max} on {day}', 'Total {total} · maximum {max} le {day}', 'المجموع {total} · الأعلى {max} يوم {day}', 'المجموع {total} · الأكبر {max} نهار {day}'),
+'dash.trend_empty': ('Nothing in this period.', 'Rien sur cette période.', 'لا شيء في هذه الفترة.', 'والو في هاد الفترة.'),
+'dash.trend_table': ('Every value', 'Toutes les valeurs', 'كل القيم', 'كامل القيم'),
+'dash.date': ('Date', 'Date', 'التاريخ', 'التاريخ'),
+'dash.by_wilaya': ('Orders by delivery wilaya', 'Commandes par wilaya de livraison', 'الطلبات حسب ولاية التوصيل', 'الطلبات على حساب ولاية التوصيل'),
+'dash.wilaya': ('Wilaya', 'Wilaya', 'الولاية', 'الولاية'),
+'dash.completed': ('Completed', 'Terminées', 'المكتملة', 'لي كملو'),
+'dash.wilaya_unknown': ('Not given', 'Non indiquée', 'غير مذكورة', 'ما تكتبتش'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:
