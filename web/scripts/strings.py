@@ -1733,6 +1733,14 @@ S.update({
 'dash.wilaya_unknown': ('Not given', 'Non indiquée', 'غير مذكورة', 'ما تكتبتش'),
 })
 
+S.update({
+'pol.audience': ('Who must acknowledge', 'Qui doit en prendre connaissance', 'من يجب أن يطّلع عليها', 'شكون لازم يقراها'),
+'pol.audience_all': ('Every staff member', 'Tout le personnel', 'كل الموظفين', 'كامل الخدامين'),
+'pol.audience_change': ('Choose departments', 'Choisir les services', 'اختيار الأقسام', 'اختار الأقسام'),
+'pol.audience_hint': ('Tick none to ask every staff member. Ticked: only staff whose employee record is in one of these departments are asked and reminded.', "Ne cochez rien pour tout le personnel. Si vous cochez : seules les personnes dont la fiche employé est dans un de ces services sont sollicitées et relancées.", 'لا تختر شيئاً ليُطلب من كل الموظفين. عند الاختيار: يُطلب ويُذكَّر فقط من سجلّه الوظيفي في أحد هذه الأقسام.', 'ما تختار والو باش تطلبها من كامل الخدامين. إذا اخترت: غير لي ملفهم في واحد من هاد الأقسام يتطلب منهم ويتفكرو.'),
+'pol.no_departments': ('No department exists yet. Create them under Employees first.', "Aucun service n'existe encore. Créez-les d'abord dans Employés.", 'لا توجد أقسام بعد. أنشئها أولاً في الموظفين.', 'ما كاين حتى قسم. ديرهم الأول في الخدامين.'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:

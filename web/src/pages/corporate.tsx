@@ -2,7 +2,7 @@ import { FormEvent, ReactNode, useCallback, useEffect, useMemo, useState } from 
 import { api } from '../api';
 import { useAuth } from '../auth';
 import { useI18n } from '../i18n';
-import { ErrorBox, Loading, Notice, Page } from '../components/ui';
+import { ErrorBox, Field, Loading, Notice, Page } from '../components/ui';
 import { Tabs } from '../components/Tabs';
 import { StaffFiles } from '../components/Files';
 import { enumOf, FieldDef, FormFields, opts, Opt, ResourceConfig, ResourcePage, toBody, useFormat, useRecord } from '../components/Resource';
@@ -125,6 +125,7 @@ function PolicyDetail({ id, reload }: { id: string; reload: () => Promise<void> 
   const done = async () => { await load(); await reload(); };
   return <div>
     <ErrorBox error={err} />
+    <PolicyAudience id={id} audience={data.audience ?? []} departments={manage ? data.departments ?? null : null} onDone={done} />
     <ol className="timeline">{versions.map(v => <li key={v.version_no}>v{v.version_no} · {fmt(v.status, enumOf('pol.st.', POL_ST))}{v.published_at ? ` · ${fmt(v.published_at, 'date')}` : ''} · <span dir="auto">{v.summary}</span></li>)}</ol>
     <div className="row">
       {manage && draft && <InlineAction label="pol.edit_draft" fields={[{ name: 'summary', label: 'pol.summary', type: 'text', minLength: 3, maxLength: 500, initial: () => draft.summary }, { name: 'body', label: 'pol.body', type: 'textarea', minLength: 20, maxLength: 60000, initial: () => draft.body }]} send={b => api('POST', `/admin/governance/policies/${id}/draft`, b)} onDone={done} />}
@@ -133,6 +134,19 @@ function PolicyDetail({ id, reload }: { id: string; reload: () => Promise<void> 
       {data.current_version && <button className="btn btn-small btn-ghost" onClick={async () => { setErr(null); try { setCov(await api('GET', `/admin/governance/policies/${id}/coverage`)); } catch (x) { setErr(x); } }}>{t('pol.coverage')}</button>}
     </div>
     {cov && <div data-coverage><p>{t('pol.coverage_n', { a: cov.acknowledged, n: cov.required })}</p>{cov.missing.length > 0 && <p className="small">{t('pol.missing')}: {cov.missing.map((m: any) => m.name).join(t('common.list_sep'))}</p>}</div>}
+  </div>;
+}
+/** Who must acknowledge: everyone, or the staff of the departments named here. Changing it needs a reason; the server checks the permission. */
+function PolicyAudience({ id, audience, departments, onDone }: { id: string; audience: { id: string; name: string }[]; departments: { id: string; name: string }[] | null; onDone: () => Promise<void> }) {
+  const { t } = useI18n(); const [edit, setEdit] = useState(false); const [sel, setSel] = useState<string[]>(audience.map(a => a.id)); const [why, setWhy] = useState(''); const [err, setErr] = useState<unknown>(null);
+  const save = async (e: FormEvent) => { e.preventDefault(); setErr(null); try { await api('PUT', `/admin/governance/policies/${id}/audience`, { departmentIds: sel, reason: why.trim() }); setEdit(false); setWhy(''); await onDone(); } catch (x) { setErr(x); } };
+  return <div data-audience><p className="small"><strong>{t('pol.audience')}:</strong> {audience.length ? audience.map(a => a.name).join(t('common.list_sep')) : t('pol.audience_all')}</p>
+    {departments && !edit && <button className="btn btn-small btn-ghost" onClick={() => { setSel(audience.map(a => a.id)); setEdit(true); }}>{t('pol.audience_change')}</button>}
+    {departments && edit && <form className="subform" onSubmit={save} aria-label={t('pol.audience_change')}><ErrorBox error={err} />
+      <p className="small muted">{t('pol.audience_hint')}</p>
+      {departments.length === 0 ? <Notice kind="warn">{t('pol.no_departments')}</Notice> : departments.map(d => <label key={d.id} className="check"><input type="checkbox" checked={sel.includes(d.id)} onChange={e => setSel(o => (e.target.checked ? [...o, d.id] : o.filter(x => x !== d.id)))} /> {d.name}</label>)}
+      <Field label={t('f.reason')}><input value={why} onChange={e => setWhy(e.target.value)} required minLength={5} maxLength={300} /></Field>
+      <div className="row"><button className="btn btn-primary">{t('common.save')}</button><button type="button" className="btn btn-ghost" onClick={() => setEdit(false)}>{t('common.cancel')}</button></div></form>}
   </div>;
 }
 const policiesConfig = (people: Opt[]): ResourceConfig => ({

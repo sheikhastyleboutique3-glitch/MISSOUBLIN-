@@ -510,5 +510,6 @@
   "error.push_not_configured": "الإشعارات مازال ما تضبطوش في هاد السيرفر.",
   "error.push_endpoint_not_allowed": "خدمة الإشعارات تاع هاد المتصفح ماهيش مدعومة.",
   "error.push_keys_invalid": "المتصفح بعث مفتاح إشعار ماشي صحيح. عاود.",
-  "error.not_found": "ما كاينش."
+  "error.not_found": "ما كاينش.",
+  "error.department_invalid": "واحد من الأقسام ما كاينش في هاد الشركة."
 }

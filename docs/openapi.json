@@ -2870,6 +2870,29 @@
           "trackingNo"
         ]
       },
+      "PolicyAudienceDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "departmentIds",
+          "reason"
+        ]
+      },
       "PolicyDraftPatchDto": {
         "type": "object",
         "additionalProperties": false,
@@ -8184,6 +8207,43 @@
             }
           }
         ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/governance/policies/{id}/audience": {
+      "put": {
+        "operationId": "AdminGovernanceController.audience",
+        "tags": [
+          "admin/governance"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyAudienceDto"
+              }
+            }
+          }
+        },
         "responses": {
           "default": {
             "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."

@@ -70,6 +70,26 @@ describe('policies', () => {
     fireEvent.click(screen.getByRole('button', { name: dz['pol.coverage'] }));
     expect(await screen.findByText(dz['pol.coverage_n'].replace('{a}', '3').replace('{n}', '5'))).toBeInTheDocument();
   });
+  it('the audience is shown; a policy manager picks departments with a reason; without the permission nothing can be changed', async () => {
+    let detail: any = { ...withDraft, audience: [], departments: [{ id: 'd1', name: 'Cuisine' }, { id: 'd2', name: 'Bureau' }] };
+    const api = fakeApi(base(['governance.read', 'governance.manage'], { 'GET /admin/governance/policies': () => ({ body: [pol] }), 'GET /admin/governance/policies/p1': () => ({ body: detail }),
+      'PUT /admin/governance/policies/p1/audience': (b: any) => { detail = { ...detail, audience: [{ id: 'd1', name: 'Cuisine' }] }; return { body: { everyone: b.departmentIds.length === 0 } }; } }));
+    let m = mount('/governance');
+    fireEvent.click(btn(await found(m.container, '[data-row="p1"]'), dz['common.details'])!);
+    const box = await found(m.container, '[data-audience]');
+    expect(box).toHaveTextContent(dz['pol.audience_all']);
+    fireEvent.click(within(box).getByRole('button', { name: dz['pol.audience_change'] }));
+    const f = within(box).getByRole('form', { name: dz['pol.audience_change'] });
+    fireEvent.click(within(f).getByLabelText('Cuisine')); fill(f, dz['f.reason'], 'Hygiène alimentaire'); fireEvent.submit(f);
+    await waitFor(() => expect(sent(api).find(c => c.path === '/admin/governance/policies/p1/audience')?.body).toEqual({ departmentIds: ['d1'], reason: 'Hygiène alimentaire' }));
+    await waitFor(() => expect(m.container.querySelector('[data-audience]')).toHaveTextContent('Cuisine'));
+    m.unmount();
+    fakeApi(base(['governance.read'], { 'GET /admin/governance/policies': () => ({ body: [pol] }), 'GET /admin/governance/policies/p1': () => ({ body: { ...detail, departments: [{ id: 'd1', name: 'Cuisine' }] } }) }));
+    m = mount('/governance');
+    fireEvent.click(btn(await found(m.container, '[data-row="p1"]'), dz['common.details'])!);
+    const ro = await found(m.container, '[data-audience]'); expect(ro).toHaveTextContent('Cuisine');
+    expect(within(ro).queryByRole('button', { name: dz['pol.audience_change'] })).toBeNull();
+  });
   it('the account page lists policies to read; reading then acknowledging records it', async () => {
     let pending = [{ id: 'p1', policy_no: 'POL-1', title: 'Charte', version: 1 }];
     const api = fakeApi(base([], { 'GET /admin/governance/policies/pending-for-me': () => ({ body: pending }), 'GET /admin/hr/interviews/mine': () => ({ body: [] }), 'GET /admin/internal-audit/mine': () => ({ body: { findings: [], actions: [] } }),
