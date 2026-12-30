@@ -12,6 +12,7 @@ export const NAV: { to: string; key: string; icon: string; perms?: string[] }[] 
   { to: '/drivers', key: 'nav.drivers', icon: '🪪', perms: ['drivers.read'] },
   { to: '/merchants', key: 'nav.merchants', icon: '🏪', perms: ['merchants.read'] },
   { to: '/support', key: 'nav.support', icon: '🎧', perms: ['support.read'] },
+  { to: '/chat', key: 'nav.chat', icon: '💬', perms: ['support.read', 'dispatch.read'] },
   { to: '/customers', key: 'nav.customers', icon: '🧑‍🤝‍🧑', perms: ['crm.read'] },
   { to: '/employees', key: 'nav.employees', icon: '🧑‍💼', perms: ['hr.roster.read', 'hr.employees.read'] },
   { to: '/leave', key: 'nav.leave', icon: '🗓', perms: ['hr.leave.approve', 'hr.leave.manage', 'hr.attendance.read', 'hr.roster.read'] },

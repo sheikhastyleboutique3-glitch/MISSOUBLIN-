@@ -86,11 +86,11 @@ export class ChatService {
   }
 
   async messages(u: AuthUser, id: string, after = 0) {
-    await this.ownConv(this.db, u, id);
+    const c = await this.ownConv(this.db, u, id);
     const rows = (await this.db.query(`select id, sender_type, body, created_at from chat_messages where conversation_id=$1 and not internal and id > $2 order by id`, [id, after])).rows;
     if (rows.length) await this.db.query(`insert into chat_reads(conversation_id,reader,last_read_id) values ($1,'requester',$2) on conflict (conversation_id,reader) do update set last_read_id=greatest(chat_reads.last_read_id, excluded.last_read_id), updated_at=now()`, [id, rows[rows.length - 1].id]);
     const staffRead = (await this.db.query(`select last_read_id from chat_reads where conversation_id=$1 and reader='staff'`, [id])).rows[0]?.last_read_id ?? 0;
-    return { messages: rows, agentReadUpTo: Number(staffRead) };
+    return { messages: rows, agentReadUpTo: Number(staffRead), status: c.status as string };
   }
 
   async requestHuman(u: AuthUser, id: string) {
@@ -168,11 +168,11 @@ export class ChatService {
 
   async staffMessages(u: AuthUser, id: string, after = 0) {
     return this.db.tx(async q => {
-      await this.staffConv(q, u, id, 'read');
+      const c = await this.staffConv(q, u, id, 'read');
       const rows = (await q.query(`select id, sender_type, sender_id, internal, body, created_at from chat_messages where conversation_id=$1 and id > $2 order by id`, [id, after])).rows;
       if (rows.length) await q.query(`insert into chat_reads(conversation_id,reader,last_read_id) values ($1,'staff',$2) on conflict (conversation_id,reader) do update set last_read_id=greatest(chat_reads.last_read_id, excluded.last_read_id), updated_at=now()`, [id, rows[rows.length - 1].id]);
       const reqRead = (await q.query(`select last_read_id from chat_reads where conversation_id=$1 and reader='requester'`, [id])).rows[0]?.last_read_id ?? 0;
-      return { messages: rows, requesterReadUpTo: Number(reqRead) };
+      return { messages: rows, requesterReadUpTo: Number(reqRead), status: c.status as string, assigneeId: (c.assignee_id ?? null) as string | null, priority: c.priority as string, ticketId: (c.ticket_id ?? null) as string | null };
     });
   }
 

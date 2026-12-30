@@ -48,6 +48,7 @@
 **أهم ما فيها:**
 - **مساعد ذكي** يحلل بياناتك: مؤشر صحة النشاط، وتنبيهات قبل أن تكبر المشكلة، واقتراحات، وتقارير لحظية، وسؤال بلغتك. لا يخترع أرقاماً: كل رقم محسوب من بياناتك.
 - **طلب كامل:** من سلة الزبون إلى قبول التاجر، وإسناد السائق، والتسليم برمز من 4 أرقام، والدفع عند الاستلام، ثم القيود المحاسبية وتسوية التاجر والسائق.
+- **محادثة مباشرة:** الزبون والتاجر والسائق يكتبون من شاشة المساعدة (المساعد الآلي يجيب الزبون أولاً)، والموظفون يردّون من شاشة «المحادثة المباشرة» في لوحة الإدارة.
 - **إشعارات على الهاتف**، وصوت عند طلب جديد، وفتح التطبيق بدون إنترنت، وطريق السائق على الخريطة.
 - **إدارة الشركة:** الموظفون والعقود والحضور والعطل والرواتب، والمحاسبة بالقيد المزدوج، والمشتريات، والمخزون، والعقود والأصول، والمخاطر والتدقيق، والدعم التقني.
 - **أمان:** كل صلاحية تُفحص في الخادم، والموافقات تحتاج شخصاً آخر، والسجلات المالية لا تُحذف ولا تُعدَّل، والبيانات الحساسة مشفّرة.
@@ -109,6 +110,7 @@ The latest work, newest first. Every item is merged into `main` with CI green.
 
 | | Change | Pull request |
 |---|---|---|
+| 💬 | **Live chat screens**: customers, merchants and drivers chat from Help (the customer's assistant answers first); the back office has a chat console with claim, internal notes, escalation, transfer, ticket and close. | #69 |
 | 🍪 | **Sign-in tokens in httpOnly cookies**: page scripts can never read the refresh token; one cookie per app. | #67 |
 | 🪣 | **Files in S3-compatible storage** (AWS S3, R2, B2, Scaleway, OVH, MinIO), checked against a real server in CI. | #67 |
 | 📈 | **Monitoring**: Prometheus metrics with its own token, and an optional Uptime Kuma for up/down alerts. | #66 |
