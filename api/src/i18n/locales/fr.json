@@ -509,5 +509,6 @@
   "notify.order_delivery_failed": "La livraison de votre commande {order} n’a pas abouti. Nous vous contacterons.",
   "error.push_not_configured": "Les notifications push ne sont pas encore configurées sur ce serveur.",
   "error.push_endpoint_not_allowed": "Le service de notification de ce navigateur n’est pas pris en charge.",
-  "error.push_keys_invalid": "Le navigateur a envoyé une clé de notification invalide. Réessayez."
+  "error.push_keys_invalid": "Le navigateur a envoyé une clé de notification invalide. Réessayez.",
+  "error.not_found": "Introuvable."
 }

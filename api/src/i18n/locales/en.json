@@ -509,5 +509,6 @@
   "notify.order_delivery_failed": "Delivery of your order {order} did not succeed. We will contact you.",
   "error.push_not_configured": "Push notifications are not set up on this server yet.",
   "error.push_endpoint_not_allowed": "This browser's notification service is not supported.",
-  "error.push_keys_invalid": "The browser sent an invalid notification key. Try again."
+  "error.push_keys_invalid": "The browser sent an invalid notification key. Try again.",
+  "error.not_found": "Not found."
 }

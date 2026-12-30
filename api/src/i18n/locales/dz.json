@@ -509,5 +509,6 @@
   "notify.order_delivery_failed": "التوصيل تاع الطلب {order} ما نجحش. غادي نعيطولك.",
   "error.push_not_configured": "الإشعارات مازال ما تضبطوش في هاد السيرفر.",
   "error.push_endpoint_not_allowed": "خدمة الإشعارات تاع هاد المتصفح ماهيش مدعومة.",
-  "error.push_keys_invalid": "المتصفح بعث مفتاح إشعار ماشي صحيح. عاود."
+  "error.push_keys_invalid": "المتصفح بعث مفتاح إشعار ماشي صحيح. عاود.",
+  "error.not_found": "ما كاينش."
 }

@@ -51,6 +51,7 @@ describe('every route is protected', () => {
     // Adding a public route must be a conscious decision: update this list in the same change, after a security review.
     expect(open.sort()).toEqual([
       'GET /v1/healthz', 'GET /v1/readyz',
+      'GET /v1/metrics', // monitoring: answers 404 unless the separate METRICS_TOKEN is sent
       'GET /v1/track/' + UUID,
       'POST /v1/auth/login', 'POST /v1/auth/logout', 'POST /v1/auth/mfa', 'POST /v1/auth/refresh',
       'POST /v1/auth/password/forgot', 'POST /v1/auth/password/reset', 'POST /v1/auth/password/reset-link', // password reset: rate-limited, same answer for unknown numbers

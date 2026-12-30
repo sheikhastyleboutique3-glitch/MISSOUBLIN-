@@ -127,6 +127,19 @@ Use any copy tool you trust, such as `rclone`, `rsync` or `aws s3 cp`. **A backu
 
 What a nightly dump does **not** give you: recovery to a moment between two backups. For that you need continuous WAL archiving (point-in-time recovery), which is not set up (see `docs/gaps.md`).
 
+### 5.4 Point-in-time recovery (lose minutes, not a day)
+
+A nightly dump loses everything since the night before. With archiving, every change is copied as it happens (at the latest every 5 minutes), and you can restore the database **as it was at any moment**, for example one minute before a mistake.
+
+```bash
+echo "PG_ARCHIVE_MODE=on" >> .env && docker compose up -d db          # 1. switch archiving on (restarts the database briefly)
+docker compose exec -T -u postgres db bash -s < ops/base-backup.sh               # 2. a base backup now, then daily or weekly (cron)
+```
+- The archive and base backups are in the `wal` volume: **copy it off the server** like the dumps (`docker run --rm -v missoublin-_wal:/wal -v "$PWD":/out alpine tar czf /out/wal-$(date +%F).tgz /wal`). Delete base backups older than your retention, and the archive files older than the oldest base backup you keep.
+- **Restore to a moment** (into a new, empty folder; the running database is not touched): `BASE=/wal/base/<date> WAL_DIR=/wal/archive TARGET_TIME='2030-01-01 10:30:00+01' TARGET_DIR=/restore ops/pitr-restore.sh`, then start PostgreSQL 16 on that folder, check the data, and point the API at it.
+- **Practise:** `bash ops/pitr-drill.sh` runs the whole thing with throw-away containers and checks the result. CI runs it on every change.
+- If archiving fails (full disk, permissions), PostgreSQL keeps the changes and retries; watch the disk. Hosted databases (Neon, managed PostgreSQL) offer point-in-time restore themselves: use theirs.
+
 ## 6. Restoring, and the restore drill
 
 `ops/restore.sh` only restores into an **empty** database. It refuses a target that already has tables, and it refuses a file whose checksum no longer matches.
@@ -192,6 +205,12 @@ docker compose up -d
 - Interrupted? Run step 3 again: what is already on the new key is left alone.
 - Backups taken **before** the change still need the **old** key. Keep the old key until those backups expire.
 - If you switched on the restricted role (7.1), add `-e DATABASE_URL=postgres://missoublin:$DB_PASSWORD@db:5432/missoublin` to both commands: the change needs the owner.
+
+### 7.3 Monitoring and alerts
+
+- **Is it up?** `docker compose --profile monitoring up -d` starts Uptime Kuma on the server (port 3001, this machine only; reach it with `ssh -L 3001:127.0.0.1:3001 server`). Add a check of `https://<DOMAIN>/v1/readyz` every minute and an alert channel (Telegram, e-mail, …). Or use any outside service on the same address.
+- **How is it doing?** Set `METRICS_TOKEN` and point Prometheus (or Grafana Agent) at `/v1/metrics` with `Authorization: Bearer <token>`: requests by route and status, response times, server errors, memory, database up, accounting events blocked or waiting, failing jobs, orders waiting for a merchant, unsent push. Suggested alerts: `msb_db_up == 0`, a rise in `msb_http_server_errors_total`, `msb_orders_waiting_merchant > 0` for 15 minutes, `msb_jobs_failing > 0`.
+- **What went wrong?** Errors are written to the API log with their stack trace (`docker compose logs api`). Failing scheduled jobs already notify the job managers in the app.
 
 ## 8. Without Docker
 

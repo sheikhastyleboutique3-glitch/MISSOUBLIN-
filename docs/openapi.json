@@ -16450,6 +16450,20 @@
         }
       }
     },
+    "/v1/metrics": {
+      "get": {
+        "operationId": "MetricsController.metrics",
+        "tags": [
+          "core"
+        ],
+        "security": [],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
     "/v1/notifications": {
       "get": {
         "operationId": "NotificationsController.list",

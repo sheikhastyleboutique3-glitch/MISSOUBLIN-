@@ -1,3 +1,4 @@
+import { metricsMiddleware } from './common/metrics';
 import { pagingMiddleware, PagingInterceptor } from './common/paging';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -19,6 +20,7 @@ export function securityHeaders(_req: any, res: any, next: () => void) {
 }
 export function configureApp(app: INestApplication) {
   (app.getHttpAdapter().getInstance() as any).disable?.('x-powered-by');
+  app.use(metricsMiddleware);
   app.use(securityHeaders);
   app.use(pagingMiddleware);
   app.useGlobalInterceptors(new PagingInterceptor());

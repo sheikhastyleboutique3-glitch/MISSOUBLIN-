@@ -116,6 +116,9 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3995/v1/readyz && break; sleep 1; done
           API_URL=http://127.0.0.1:3995 OWNER_EMAIL=owner@ci.test OWNER_PASSWORD=ci-owner-password-123 USERS=20 SECONDS=20 MAX_P95_MS=1500 MAX_ERROR_PCT=1 node ../ops/load-test.mjs | tee load-result.txt
           kill "$(cat load.pid)" || true
+      - name: Point-in-time recovery drill (base backup + archived WAL, restored to a moment between two writes)
+        working-directory: .
+        run: bash ops/pitr-drill.sh
       - name: The server refuses placeholder secrets
         env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci", JWT_SECRET: "generate-a-random-string-of-at-least-32-characters", DATA_ENC_KEY: "7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e" }
         run: "! node dist/main.js"
