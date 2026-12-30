@@ -27,6 +27,10 @@ services:
       PILOT_ACK: ${PILOT_ACK:-}
       # Smart assistant: "none" = rules and statistics only. A language model is optional (docs/ai-assistant.md).
       LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      # "postgres" when more than one API server runs (shared counters); "memory" for one server.
+      RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-memory}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
+      RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-10}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}

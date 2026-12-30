@@ -151,3 +151,5 @@ details > summary { cursor: pointer; }
 .ai-text { white-space: pre-line; margin: 0 0 .4rem; }
 .ai-how { margin-top: .7rem; } .ai-how summary { cursor: pointer; color: #d8e3dc; }
 .ai-foot { color: #9fb1a7; margin: .7rem 0 0; }
+
+.offline { margin: 0; padding: .45rem 1rem; background: #fbf3e3; color: #7a5510; font-size: .9rem; text-align: center; }

@@ -39,6 +39,8 @@ Remove the empty lines that came from the example. The server **refuses to start
 | `DOMAIN` | Your domain, for the bundled HTTPS proxy (`--profile https`). | Not a secret. |
 | `WEB_PORT` | Where the plain-HTTP site is published. Default `8080` (every address); with HTTPS use `127.0.0.1:8080`. | Not a secret. |
 | `EDGE_NET` | First three parts of the small private network between the proxy and the web container. Default `172.31.250`; change it only if Docker says the range overlaps. | Not a secret. |
+| `RATE_LIMIT_STORE` | `memory` (one API server, the default) or `postgres` (several servers share the counters in the database). | Not a secret. |
+| `RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_AUTH_PER_MINUTE` | Requests per minute per client address (300) and sign-in/sign-up attempts (10). Raise the first only on a staging copy for a load test (`ops/load-test.mjs`). | Not a secret. |
 | `SMS_MODE`, `PILOT_PHONES`, `PILOT_ACK` | Pilot only, see `docs/pilot.md`. Leave unset in normal use. | The server log then holds phone numbers and codes: protect it. |
 
 ## 3. First installation

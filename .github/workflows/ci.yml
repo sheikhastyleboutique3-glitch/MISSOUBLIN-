@@ -98,10 +98,24 @@ jobs:
           echo "$d" | grep -qi 'permissions-policy: .*geolocation=(self)'; echo "$h" | grep -qi 'permissions-policy: .*geolocation=()'   # only the driver page may ask for the position
           ! curl -fsS http://127.0.0.1:8098/drivers | grep -q 'driver.webmanifest'
           curl -fsS http://127.0.0.1:8098/v1/readyz | grep -q ready                          # API reached through the web container
+          w="$(curl -fsS -D - -o sw.txt http://127.0.0.1:8098/sw.js)"; echo "$w" | grep -qi 'cache-control: no-cache'; echo "$w" | grep -qi 'content-type: application/javascript'; grep -q "msb-shell" sw.txt   # offline shell, always re-checked
           a="$(curl -fsS -D - http://127.0.0.1:8098/.well-known/assetlinks.json)"; echo "$a" | grep -qi 'content-type: application/json'; echo "$a" | grep -q '"package_name":"dz.missoublin.driver"'   # Android app links
           curl -fsS -X POST http://127.0.0.1:8098/v1/auth/login -H 'content-type: application/json' -d '{"identifier":"owner@ci.test","password":"ci-owner-password-123"}' | grep -q accessToken
           docker rm -f web-ci
           docker rm -f api-ci
+      - name: A short load test against the real server on PostgreSQL 16 (20 users, 20 seconds; fails above 1% errors or a p95 over 1500 ms)
+        env:
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/ci
+          JWT_SECRET: 3f9a1c7e5b2d4086a1e3c5f7092b4d6e8a0c1e3f5a7b9d2c4e6f8a0b1c3d5e7f
+          DATA_ENC_KEY: 7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e
+          RATE_LIMIT_PER_MINUTE: "1000000"
+          RATE_LIMIT_STORE: postgres
+          PORT: "3995"
+        run: |
+          node dist/main.js > load.log 2>&1 & echo $! > load.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3995/v1/readyz && break; sleep 1; done
+          API_URL=http://127.0.0.1:3995 OWNER_EMAIL=owner@ci.test OWNER_PASSWORD=ci-owner-password-123 USERS=20 SECONDS=20 MAX_P95_MS=1500 MAX_ERROR_PCT=1 node ../ops/load-test.mjs | tee load-result.txt
+          kill "$(cat load.pid)" || true
       - name: The server refuses placeholder secrets
         env: { DATABASE_URL: "postgres://postgres:ci@localhost:5432/ci", JWT_SECRET: "generate-a-random-string-of-at-least-32-characters", DATA_ENC_KEY: "7d1f3b5a9c0e2468b1d3f5a79c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e" }
         run: "! node dist/main.js"

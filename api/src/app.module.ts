@@ -16,7 +16,7 @@ import { Cipher } from './common/crypto';
 import { DiskFileStore, FILE_STORE, FileStore } from './modules/files/file-store';
 import { FilesService } from './modules/files/files.service';
 import { FilesController } from './files.controllers';
-import { DEFAULT_RATES, RateConfig, RateLimitGuard } from './common/rate-limit';
+import { DEFAULT_RATES, RATE_STORE, RateConfig, RateLimitGuard, rateStoreFromEnv } from './common/rate-limit';
 import { I18nExceptionFilter } from './common/i18n.filter';
 import { CustomersService } from './modules/customers/customers.service';
 import { MerchantsService } from './modules/merchants/merchants.service';
@@ -113,6 +113,7 @@ export class AppModule {
         { provide: 'CIPHER', useValue: new Cipher(encKey) },
         { provide: FILE_STORE, useValue: files }, FilesService,
         { provide: 'RATE_CONFIG', useValue: rates },
+        { provide: RATE_STORE, useValue: rateStoreFromEnv(process.env, db) },
         { provide: APP_GUARD, useClass: RateLimitGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
