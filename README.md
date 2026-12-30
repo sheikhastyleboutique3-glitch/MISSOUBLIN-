@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
   <img src="https://img.shields.io/badge/Android%20%C2%B7%20iOS%20%C2%B7%20PWA-apps-006233" alt="Android, iOS, PWA">
   <img src="https://img.shields.io/badge/languages-dz%20%C2%B7%20ar%20%C2%B7%20fr%20%C2%B7%20en-D49B2A" alt="4 languages">
-  <img src="https://img.shields.io/badge/tests-546%20API%20%2B%20174%20UI-3ddc84" alt="tests">
+  <img src="https://img.shields.io/badge/tests-562%20API%20%2B%20186%20UI-3ddc84" alt="tests">
   <img src="https://img.shields.io/badge/status-ready%20for%20a%20pilot-D21034" alt="Status: ready for a pilot">
 </p>
 
@@ -110,6 +110,9 @@ The latest work, newest first. Every item is merged into `main` with CI green.
 
 | | Change | Pull request |
 |---|---|---|
+| 📊 | **Dashboard compared with the period before**: each period figure shows its previous value and the change (percent, or points for rates); nothing invented from zero. | #72 |
+| 🌐 | **One language downloaded at a time**: about 30 KB instead of about 125 KB of words on a phone. | #71 |
+| 🔌 | **Database pool settings** and pool use on the monitoring page; a request no longer waits forever for a connection. | #70 |
 | 💬 | **Live chat screens**: customers, merchants and drivers chat from Help (the customer's assistant answers first); the back office has a chat console with claim, internal notes, escalation, transfer, ticket and close. | #69 |
 | 🍪 | **Sign-in tokens in httpOnly cookies**: page scripts can never read the refresh token; one cookie per app. | #67 |
 | 🪣 | **Files in S3-compatible storage** (AWS S3, R2, B2, Scaleway, OVH, MinIO), checked against a real server in CI. | #67 |
@@ -297,7 +300,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   PRq[Pull request] --> CI{CI}
-  CI --> T1[546 API tests · 174 UI tests · types · 4 languages · OpenAPI up to date · npm audit]
+  CI --> T1[562 API tests · 186 UI tests · types · 4 languages · OpenAPI up to date · npm audit]
   CI --> T2[Real PostgreSQL 16: migrations · server · restricted role · key change · load test · backups · point-in-time drill]
   CI --> T3[Docker images · whole stack with HTTPS · cookies · object storage]
   CI --> T4[Android APK + AAB · iOS build]
@@ -544,9 +547,9 @@ Migrations only go forward. A failing migration is undone completely and the API
 
 | Check | When |
 |---|---|
-| **546 API tests** (43 files) and **174 interface tests** (19 files) | every change |
+| **562 API tests** (44 files) and **186 interface tests** (21 files) | every change |
 | Mutation checks: each critical rule broken on purpose to prove a test catches it | every feature |
-| Types, translations complete in 4 languages (512 API + 2,178 UI texts), OpenAPI up to date, `npm audit` | every change |
+| Types, translations complete in 4 languages (512 API + 2,246 UI texts), OpenAPI up to date, `npm audit` | every change |
 | Real PostgreSQL 16: migrations, server start, restricted role, key change, 20-user load test, backups, point-in-time drill | every change |
 | Docker images; the whole stack with HTTPS, cookies, rate limits; object storage against a real S3 server | every change |
 | Android APK and AAB, iOS build | every change to `mobile/` |
@@ -597,10 +600,10 @@ The complete prioritised list: [docs/gaps.md](docs/gaps.md).
 ├── api/                     NestJS API · 27 modules · 29 migrations · tests on PGlite
 │   ├── src/modules/         commerce, logistics, finance, people, procurement, corporate, insights, notifications…
 │   ├── scripts/             demo-server.mjs (made-up data, for screenshots and trying the screens)
-│   └── test/                546 tests
+│   └── test/                562 tests
 ├── web/                     back office + customer, merchant and driver apps (React + Vite, nginx)
 │   ├── public/sw.js         offline shell and push notifications
-│   └── src/__tests__/       174 interface tests
+│   └── src/__tests__/       186 interface tests
 ├── mobile/                  Android (Trusted Web Activity) and iOS (WKWebView) apps
 ├── caddy/                   HTTPS proxy configuration
 ├── ops/                     backups, restore, point-in-time recovery, pilot seed, load test

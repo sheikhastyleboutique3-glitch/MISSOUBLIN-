@@ -4,9 +4,9 @@ import { LOCALE, useI18n } from '../i18n';
 import { ErrorBox, Field, formatValue, Loading, Notice, Page } from '../components/ui';
 import { InsightsPanel } from '../components/InsightsPanel';
 
-interface Metric { key: string; label: string; value: number | string | null; unit: string; definition: string }
+interface Metric { key: string; label: string; value: number | string | null; unit: string; definition: string; previous?: number | string | null; change?: { kind: 'percent' | 'points'; value: number } | null }
 interface Section { key: string; title: string; metrics: Metric[]; lists?: Record<string, any[]> }
-interface Dashboard { period: { from: string; to: string; timezone: string }; generatedAt: string; sections: Section[] }
+interface Dashboard { period: { from: string; to: string; timezone: string; previous?: { from: string; to: string } }; generatedAt: string; sections: Section[] }
 
 /** Every figure comes from the server as computed at that moment. The UI only formats it; it never estimates or fills a gap. */
 export function DashboardPage() {
@@ -34,6 +34,7 @@ export function DashboardPage() {
       {!data && !error && <Loading />}
       {data && <>
         <p className="muted small">{t('dash.period', { from: data.period.from, to: data.period.to, tz: data.period.timezone })} · {t('dash.generated', { at: new Date(data.generatedAt).toLocaleString(LOCALE[lang]) })}</p>
+        {data.period.previous && <p className="muted small" data-previous>{t('dash.compared_with', { from: data.period.previous.from, to: data.period.previous.to })}</p>}
         <Notice>{t('dash.null_note')}</Notice>
         {data.sections.length === 0 && <Notice kind="warn">{t('dash.no_sections')}</Notice>}
         {data.sections.map(s => (
@@ -44,6 +45,7 @@ export function DashboardPage() {
                 <article key={m.key} className={`metric${m.value === null ? ' metric-null' : ''}`} data-key={m.key}>
                   <div className="metric-label">{label(m)}</div>
                   <div className="metric-value">{formatValue(m.value, m.unit, LOCALE[lang], t)}</div>
+                  {'previous' in m && <Compare m={m} />}
                   <details><summary>{t('dash.definition')}</summary>{has(`bi.d.${m.key}`) ? <p dir="auto">{t(`bi.d.${m.key}`)}</p> : <p dir="ltr" lang="en">{m.definition}</p>}</details>
                 </article>
               ))}
@@ -59,4 +61,16 @@ export function DashboardPage() {
       </>}
     </Page>
   );
+}
+
+/** The same figure over the period just before, and the change as the server computed it. No colour for good or bad: a rise in
+ *  cancellations is not good news, so the arrow only says the direction. */
+function Compare({ m }: { m: Metric }) {
+  const { t, lang } = useI18n();
+  const before = formatValue(m.previous ?? null, m.unit, LOCALE[lang], t);
+  const c = m.change; const n = c ? new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(c.value) : '';
+  return <div className="metric-compare small muted" data-compare>
+    {c ? <span data-change={c.kind}>{c.value > 0 ? '▲' : c.value < 0 ? '▼' : '='} {t(c.kind === 'points' ? 'dash.change_pts' : 'dash.change_pct', { v: n })}</span> : <span data-change="none">{t('dash.change_none')}</span>}
+    {' · '}{t('dash.before', { v: before })}
+  </div>;
 }

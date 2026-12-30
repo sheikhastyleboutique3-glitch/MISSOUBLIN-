@@ -7,11 +7,25 @@ import { AuthUser } from '../identity/auth.service';
 import { SettingsService } from '../settings/settings.service';
 import { JournalService } from '../accounting/journal.service';
 
-export interface Metric { key: string; label: string; value: number | string | null; unit: 'count' | 'DZD' | 'percent' | 'minutes' | 'points'; definition: string }
+export interface Metric { key: string; label: string; value: number | string | null; unit: 'count' | 'DZD' | 'percent' | 'minutes' | 'points'; definition: string;
+  /** Only for figures measured over the period: the same figure over the period of equal length just before, and the change. */
+  previous?: number | string | null; change?: Change | null }
+/** percent: relative change of the value, in %. points: difference between two percentages, in percentage points. null when it cannot be computed. */
+export interface Change { kind: 'percent' | 'points'; value: number }
 interface Section { key: string; title: string; metrics: Metric[]; lists?: Record<string, unknown[]> }
 const m = (key: string, label: string, value: number | string | null, unit: Metric['unit'], definition: string): Metric => ({ key, label, value, unit, definition });
 /** A ratio is "no data" (null) when there is nothing to divide by, never zero: zero would claim a measurement that was not made. */
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 1000) / 10 : null);
+/** Figures that are measured over the chosen period. Everything else is a picture of now (open tickets, balances...) and has no "before". */
+export const PERIOD_METRICS = new Set(['orders_placed', 'orders_completed', 'gmv_completed', 'average_order_value', 'cancellation_rate', 'discounts_given', 'new_customers',
+  'deliveries_delivered', 'deliveries_failed', 'delivery_success_rate', 'avg_delivery_minutes', 'tickets_opened', 'coupons_used', 'discount_given', 'points_earned', 'points_redeemed']);
+/** The change from the previous period. A rate compares in points; anything else in percent of the previous value, and only when that value is above zero. */
+export function changeOf(unit: Metric['unit'], now: number | string | null, before: number | string | null): Change | null {
+  if (now === null || before === null) return null;
+  const a = Number(now), b = Number(before); if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  if (unit === 'percent') return { kind: 'points', value: Math.round((a - b) * 10) / 10 };
+  return b > 0 ? { kind: 'percent', value: Math.round(((a - b) / b) * 1000) / 10 } : null;
+}
 
 /**
  * Read-only dashboard. Every number is computed from the live tables at the moment of the request: nothing is stored, estimated, forecast or rounded for effect.
@@ -31,7 +45,10 @@ export class BiService {
     const end = to ?? today, start = from ?? addDays(end, -29);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{4}-\d{2}-\d{2}$/.test(end)) throw new BadRequestException({ code: 'period_invalid' });
     if (start > end || (Date.parse(end) - Date.parse(start)) / 86400000 > 365) throw new BadRequestException({ code: 'period_invalid' });
-    return { from: start, to: end, fromAt: zonedInstant(start, '00:00', tz), toAt: zonedInstant(addDays(end, 1), '00:00', tz), today };
+    const days = Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1;
+    const prevTo = addDays(start, -1), prevFrom = addDays(prevTo, -(days - 1));
+    return { from: start, to: end, fromAt: zonedInstant(start, '00:00', tz), toAt: zonedInstant(addDays(end, 1), '00:00', tz), today,
+      previous: { from: prevFrom, to: prevTo, fromAt: zonedInstant(prevFrom, '00:00', tz), toAt: zonedInstant(start, '00:00', tz) } };
   }
 
   async dashboard(u: AuthUser, f: { from?: string; to?: string } = {}) {
@@ -43,7 +60,18 @@ export class BiService {
     await add('inventory.read', () => this.inventory(u)); await add('hr.employees.read', () => this.people(u)); await add('accounting.read', () => this.finance(u, p));
     await add('promotions.read', () => this.promotions(u, p)); await add('compliance.read', () => this.compliance(u)); await add('risks.read', () => this.risks(u));
     await add('ia.read', () => this.audit(u)); await add('it.read', () => this.it(u));
-    return { period: { from: p.from, to: p.to, timezone: await this.settings.getValue<string>(this.db, u.companyId, 'company.timezone') }, generatedAt: new Date().toISOString(), sections, note: 'Computed live from the system. A value of null means it cannot be measured (no data), not zero.' };
+    // The same sections over the period just before, for the figures measured over a period (same permissions: only sections already shown).
+    const before: Record<string, (q: any) => Promise<Section>> = { commerce: q => this.commerce(u, q), logistics: q => this.logistics(u, q), support: q => this.support(u, q), promotions: q => this.promotions(u, q) };
+    for (const s of sections) {
+      const build = before[s.key]; if (!build) continue;
+      const old = await build(p.previous);
+      for (const x of s.metrics) {
+        if (!PERIOD_METRICS.has(x.key)) continue;
+        const prev = old.metrics.find(o => o.key === x.key)?.value ?? null;
+        x.previous = prev; x.change = changeOf(x.unit, x.value, prev);
+      }
+    }
+    return { period: { from: p.from, to: p.to, timezone: await this.settings.getValue<string>(this.db, u.companyId, 'company.timezone'), previous: { from: p.previous.from, to: p.previous.to } }, generatedAt: new Date().toISOString(), sections, note: 'Computed live from the system. A value of null means it cannot be measured (no data), not zero.' };
   }
 
   /** The same sections, reduced to the figures a director looks at first, for readers who hold bi.exec (which still does not bypass section permissions). */
@@ -62,7 +90,7 @@ export class BiService {
     const q = (sql: string, extra: unknown[] = []) => this.db.query(sql, [u.companyId, p.fromAt, p.toAt, ...extra]);
     const r = (await q(`select count(*)::int as placed,
         count(*) filter (where status='completed')::int as completed, count(*) filter (where status in ('cancelled','rejected'))::int as cancelled,
-        coalesce(sum(total) filter (where status='completed'),0)::text as gmv, coalesce(sum(discount_total) filter (where status='completed'),0)::text as discounts
+        coalesce(sum(total) filter (where status='completed'),0.00)::text as gmv, coalesce(sum(discount_total) filter (where status='completed'),0.00)::text as discounts
       from orders where company_id=$1 and created_at >= $2 and created_at < $3`)).rows[0];
     const completedCents = toCents(r.gmv);
     const top = (await q(`select m.id, m.name, count(*)::int as orders, sum(o.total)::text as gmv from orders o join merchants m on m.id=o.merchant_id where o.company_id=$1 and o.created_at >= $2 and o.created_at < $3 and o.status='completed' group by m.id order by sum(o.total) desc limit 5`)).rows;
@@ -125,7 +153,7 @@ export class BiService {
       return fromCents(creditPositive ? -c : c);
     };
     const ob = (await this.db.query(`select count(*) filter (where status='pending')::int as pending, count(*) filter (where status='blocked')::int as blocked from finance_outbox where company_id=$1`, [u.companyId])).rows[0];
-    const ap = (await this.db.query(`select coalesce(sum(total),0)::text as t, count(*)::int as n from supplier_invoices where company_id=$1 and status='approved'`, [u.companyId])).rows[0];
+    const ap = (await this.db.query(`select coalesce(sum(total),0.00)::text as t, count(*)::int as n from supplier_invoices where company_id=$1 and status='approved'`, [u.companyId])).rows[0];
     void p;
     return { key: 'finance', title: 'Finance (from the ledger)', metrics: [
       m('merchant_payable_owed', 'Owed to merchants', await bal('merchant_payable', true), 'DZD', 'Credit balance of the account mapped to merchant payable, from posted entries. null if the account is not mapped yet.'),
@@ -138,7 +166,7 @@ export class BiService {
   }
 
   private async promotions(u: AuthUser, p: any): Promise<Section> {
-    const r = (await this.db.query(`select count(*)::int as n, coalesce(sum(r.discount),0)::text as d from promotion_redemptions r join promotions x on x.id=r.promotion_id where x.company_id=$1 and r.created_at >= $2 and r.created_at < $3 and not exists (select 1 from promotion_redemption_releases z where z.redemption_id=r.id)`, [u.companyId, p.fromAt, p.toAt])).rows[0];
+    const r = (await this.db.query(`select count(*)::int as n, coalesce(sum(r.discount),0.00)::text as d from promotion_redemptions r join promotions x on x.id=r.promotion_id where x.company_id=$1 and r.created_at >= $2 and r.created_at < $3 and not exists (select 1 from promotion_redemption_releases z where z.redemption_id=r.id)`, [u.companyId, p.fromAt, p.toAt])).rows[0];
     const pts = (await this.db.query(`select coalesce(sum(points) filter (where kind='earn'),0)::int as earned, coalesce(-sum(points) filter (where kind='redeem'),0)::int as redeemed from loyalty_ledger where company_id=$1 and created_at >= $2 and created_at < $3`, [u.companyId, p.fromAt, p.toAt])).rows[0];
     return { key: 'promotions', title: 'Coupons and loyalty', metrics: [
       m('coupons_used', 'Coupon uses', r.n, 'count', 'Coupons and vouchers applied to orders in the period. Orders later cancelled or refused are not counted: their coupon was given back.'),
