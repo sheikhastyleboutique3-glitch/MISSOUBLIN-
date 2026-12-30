@@ -211,7 +211,9 @@ describe('agents working conversations', () => {
     const staff = (await as(agent1).get(`${CH}/${id}/messages`)).body;
     expect(staff.messages.some((m: any) => m.internal)).toBe(true);
     expect(staff.requesterReadUpTo).toBeGreaterThan(0);
+    expect(staff).toMatchObject({ status: 'with_agent', assigneeId: expect.any(String), priority: expect.any(String) }); // the screens follow the state from here
     const again = (await as(user.tok).get(`${chatBase('shop')}/${id}/messages`)).body; expect(again.agentReadUpTo).toBeGreaterThan(0);
+    expect(again.status).toBe('with_agent'); expect(again.assigneeId).toBeUndefined(); // the customer is not told who the agent is
     const last = visible.messages.at(-1).id;
     expect((await as(user.tok).get(`${chatBase('shop')}/${id}/messages?after=${last}`)).body.messages).toEqual([]);
     await expect(t_.db.query(`update chat_messages set body='edited'`)).rejects.toThrow(/append-only/);
@@ -242,7 +244,8 @@ describe('agents working conversations', () => {
     expect((await as(sup).post(`${CH}/${id}/close`, { outcome: 'resolved', note: 'Courier contacted' })).body.status).toBe('closed');
     expect((await as(user.tok).post(`${chatBase('shop')}/${id}/messages`, { body: 'one more thing' })).body.code).toBe('chat_closed');
     expect((await as(agent2).post(`${CH}/${id}/messages`, { body: 'x' })).body.code).toBe('chat_closed');
-    expect((await as(user.tok).get(`${chatBase('shop')}/${id}/messages`)).body.messages.at(-1).body).toBe(t('chat.closed', 'fr'));
+    const afterClose = (await as(user.tok).get(`${chatBase('shop')}/${id}/messages`)).body;
+    expect(afterClose.messages.at(-1).body).toBe(t('chat.closed', 'fr')); expect(afterClose.status).toBe('closed'); // the app switches to the rating form
     expect((await as(user.tok).post(`${chatBase('shop')}/${id}/rating`, { rating: 5 })).status).toBe(201);
     expect((await as(user.tok).post(`${chatBase('shop')}/${id}/rating`, { rating: 4 })).body.code).toBe('already_rated');
     const fresh = await startChat(user.tok); expect(fresh).not.toBe(id); // a new conversation can start

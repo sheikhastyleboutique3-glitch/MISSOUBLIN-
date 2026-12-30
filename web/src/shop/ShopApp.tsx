@@ -9,6 +9,7 @@ import { PartyAuthProvider, useParty } from './shopAuth';
 import { Files } from '../components/Files';
 import { OfflineNotice } from '../components/Offline';
 import { PushSwitch } from '../components/PushSwitch';
+import { ChatBox } from '../components/Chat';
 
 const ORDER_ST = ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'rejected', 'cancelled', 'delivery_failed'];
 const TICKET_ST = ['new', 'assigned', 'in_progress', 'waiting_customer', 'escalated', 'resolved', 'closed'];
@@ -234,6 +235,7 @@ export function HelpScreen({ base = '/shop', ordersPath = '/shop/orders' }: { ba
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV(o => ({ ...o, [k]: e.target.value }));
   const send = async (e: FormEvent) => { e.preventDefault(); setErr(null); setOk(false); try { await api('POST', `${base}/tickets`, { category: v.category, subject: v.subject.trim(), description: v.description.trim(), ...(v.orderId ? { orderId: v.orderId } : {}) }); setV({ category: '', subject: '', description: '', orderId: '' }); setOk(true); await load(); } catch (x) { setErr(x); } };
   return <div><h1>{t('shop.nav.help')}</h1>
+    <ChatBox base={base as '/shop' | '/merchant' | '/driver'} />
     <form className="card" onSubmit={send} aria-label={t('shop.help.new')}><h2>{t('shop.help.new')}</h2><ErrorBox error={err} />{ok && <Notice kind="ok">{t('shop.help.sent')}</Notice>}
       <Field label={t('tk.category')}><select value={v.category} onChange={set('category')} required><option value="">—</option>{opts('tk.cat.', TICKET_CAT).map(o => <option key={o.value} value={o.value}>{t(o.l)}</option>)}</select></Field>
       {ordersPath && <Field label={t('shop.help.order')}><select value={v.orderId} onChange={set('orderId')}><option value="">{t('shop.help.no_order')}</option>{orders.map(o => <option key={o.id} value={o.id}>{o.order_no}</option>)}</select></Field>}

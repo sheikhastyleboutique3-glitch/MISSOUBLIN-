@@ -22,6 +22,7 @@ import { ContractsAssetsPage, GovernancePage } from './pages/corporate';
 import { ItPage, PromotionsPage, SchedulerPage } from './pages/services';
 import { MyWorkPage } from './pages/selfservice';
 import { CustomersPage, DispatchPage, DriversPage, MerchantsPage, OrdersPage, TicketsPage } from './pages/ops';
+import { ChatPage } from './pages/chat';
 
 function Signed({ children }: { children: ReactNode }) {
   const { profile, ready } = useAuth();
@@ -51,6 +52,7 @@ export function AppRoutes() {
         <Route path="drivers" element={<Need perms={['drivers.read']}><DriversPage /></Need>} />
         <Route path="merchants" element={<Need perms={['merchants.read']}><MerchantsPage /></Need>} />
         <Route path="support" element={<Need perms={['support.read']}><TicketsPage /></Need>} />
+        <Route path="chat" element={<Need perms={['support.read', 'dispatch.read']}><ChatPage /></Need>} />
         <Route path="customers" element={<Need perms={['crm.read']}><CustomersPage /></Need>} />
         <Route path="employees" element={<Need perms={['hr.roster.read', 'hr.employees.read']}><EmployeesPage /></Need>} />
         <Route path="leave" element={<Need perms={['hr.leave.approve', 'hr.leave.manage', 'hr.attendance.read', 'hr.roster.read']}><LeavePage /></Need>} />
