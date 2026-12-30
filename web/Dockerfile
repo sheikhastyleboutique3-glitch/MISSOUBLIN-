@@ -1,4 +1,4 @@
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ COPY public ./public
 COPY src ./src
 RUN npm run build
 
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 # REAL_IP_FROM: address of the HTTPS proxy allowed to pass the client address. The default, 192.0.2.1, is a reserved documentation address (RFC 5737) that no real proxy has, so nobody is trusted.
 ENV NGINX_PORT=8080 API_UPSTREAM=api:3000 REAL_IP_FROM=192.0.2.1
 COPY default.conf.template /etc/nginx/templates/default.conf.template

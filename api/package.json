@@ -17,11 +17,11 @@
     "i18n:check": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
-    "@nestjs/common": "^11.1.0",
-    "@nestjs/core": "^11.1.0",
-    "@nestjs/platform-express": "^11.1.0",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
     "class-transformer": "^0.5.1",
-    "class-validator": "^0.14.0",
+    "class-validator": "^0.15.1",
     "jsonwebtoken": "^9.0.0",
     "pg": "^8.0.0",
     "reflect-metadata": "^0.2.0",
@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
-    "@nestjs/testing": "^11.2.15",
+    "@nestjs/testing": "^12.7.6",
     "@swc/core": "^1.16.32",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
