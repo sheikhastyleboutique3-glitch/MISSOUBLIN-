@@ -52,6 +52,33 @@ describe('contracts and assets', () => {
   });
 });
 
+describe('clause library', () => {
+  it('approved wording is added to a draft contract and shown as its own copy; nothing can be changed once the contract is not a draft', async () => {
+    const k = { id: 'c1', contract_no: 'CT-1', title: 'Cartons', kind: 'supplier', counterparty: 'Cartons SARL', effective_status: 'draft', status: 'draft' };
+    let inContract: any[] = [];
+    const api = fakeApi(base(['contracts.read', 'contracts.manage'], { 'GET /admin/contracts': () => ({ body: [k] }), 'GET /admin/contracts/c1': () => ({ body: { ...k, versions: [], amendments: [] } }),
+      'GET /admin/contracts/c1/clauses': () => ({ body: inContract }), 'GET /admin/contract-clauses': () => ({ body: [{ id: 'k1', code: 'payment_30', title: 'Paiement 30 jours', language: 'fr', approved_version: 2 }] }),
+      'POST /admin/contracts/c1/clauses': () => { inContract = [{ clause_id: 'k1', code: 'payment_30', title: 'Paiement 30 jours', version_no: 2, position: 1, body: 'Le paiement est dû à 30 jours.' }]; return { status: 201, body: {} }; },
+      'GET /files?purpose=contract_document&entityId=c1': () => ({ body: [] }) }));
+    let m = mount('/contracts');
+    fireEvent.click(btn(await found(m.container, '[data-row="c1"]'), dz['common.details'])!);
+    const box = await found(m.container, '[data-clauses]');
+    const f = await waitFor(() => within(box).getByRole('form', { name: dz['cl.add'] }));
+    await within(f).findByRole('option', { name: 'Paiement 30 jours (fr, v2)' });
+    fill(f, dz['cl.add'], 'k1'); fireEvent.submit(f);
+    await waitFor(() => expect(sent(api).find(c => c.path === '/admin/contracts/c1/clauses')?.body).toEqual({ clauseId: 'k1' }));
+    expect(await within(box).findByText('Le paiement est dû à 30 jours.')).toBeInTheDocument();
+    m.unmount();
+    fakeApi(base(['contracts.read', 'contracts.manage'], { 'GET /admin/contracts': () => ({ body: [{ ...k, status: 'active', effective_status: 'active' }] }), 'GET /admin/contracts/c1': () => ({ body: { ...k, status: 'active', versions: [], amendments: [] } }),
+      'GET /admin/contracts/c1/clauses': () => ({ body: inContract }), 'GET /files?purpose=contract_document&entityId=c1': () => ({ body: [] }) }));
+    m = mount('/contracts');
+    fireEvent.click(btn(await found(m.container, '[data-row="c1"]'), dz['common.details'])!);
+    const ro = await found(m.container, '[data-clauses]');
+    expect(await within(ro).findByText(dz['cl.frozen_contract'])).toBeInTheDocument();
+    expect(within(ro).queryByRole('form', { name: dz['cl.add'] })).toBeNull(); expect(within(ro).queryByRole('button', { name: dz['cl.remove'] })).toBeNull();
+  });
+});
+
 describe('policies', () => {
   const pol = { id: 'p1', policy_no: 'POL-1', title: 'Charte', category: 'conduct', mandatory: true, current_version: 1 };
   const withDraft = { ...pol, versions: [{ version_no: 1, status: 'published', summary: 'v1' }, { version_no: 2, status: 'draft', summary: 'Mise à jour', body: 'Texte complet de la version deux de la charte.' }] };

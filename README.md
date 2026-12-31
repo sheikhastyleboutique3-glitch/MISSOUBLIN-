@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
   <img src="https://img.shields.io/badge/Android%20%C2%B7%20iOS%20%C2%B7%20PWA-apps-006233" alt="Android, iOS, PWA">
   <img src="https://img.shields.io/badge/languages-dz%20%C2%B7%20ar%20%C2%B7%20fr%20%C2%B7%20en-D49B2A" alt="4 languages">
-  <img src="https://img.shields.io/badge/tests-584%20API%20%2B%20194%20UI-3ddc84" alt="tests">
+  <img src="https://img.shields.io/badge/tests-589%20API%20%2B%20195%20UI-3ddc84" alt="tests">
   <img src="https://img.shields.io/badge/status-ready%20for%20a%20pilot-D21034" alt="Status: ready for a pilot">
 </p>
 
@@ -110,6 +110,7 @@ The latest work, newest first. Every item is merged into `main` with CI green.
 
 | | Change | Pull request |
 |---|---|---|
+| 📚 | **Contract clause library**: approved standard wording copied into draft contracts; later changes never touch signed ones. | #77 |
 | 🧩 | **IT problem management**: one problem behind repeated incidents, a workaround shown on each incident, the root cause sent to every open one. | #76 |
 | 🇩🇿 | **Algeria pack**: sourced proposals (VAT 19 %, Friday–Saturday rest, fixed holidays, draft CNAS + IRG payroll with abatement, exemption and smoothing), applied only item by item with a reason. Still to be confirmed by an accountant. | #75 |
 | 📜 | **Policies for chosen departments**: only their staff are asked, counted and reminded. | #74 |
@@ -304,7 +305,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   PRq[Pull request] --> CI{CI}
-  CI --> T1[584 API tests · 194 UI tests · types · 4 languages · OpenAPI up to date · npm audit]
+  CI --> T1[589 API tests · 195 UI tests · types · 4 languages · OpenAPI up to date · npm audit]
   CI --> T2[Real PostgreSQL 16: migrations · server · restricted role · key change · load test · backups · point-in-time drill]
   CI --> T3[Docker images · whole stack with HTTPS · cookies · object storage]
   CI --> T4[Android APK + AAB · iOS build]
@@ -551,9 +552,9 @@ Migrations only go forward. A failing migration is undone completely and the API
 
 | Check | When |
 |---|---|
-| **584 API tests** (46 files) and **194 interface tests** (23 files) | every change |
+| **589 API tests** (47 files) and **195 interface tests** (23 files) | every change |
 | Mutation checks: each critical rule broken on purpose to prove a test catches it | every feature |
-| Types, translations complete in 4 languages (522 API + 2,326 UI texts), OpenAPI up to date, `npm audit` | every change |
+| Types, translations complete in 4 languages (526 API + 2,362 UI texts), OpenAPI up to date, `npm audit` | every change |
 | Real PostgreSQL 16: migrations, server start, restricted role, key change, 20-user load test, backups, point-in-time drill | every change |
 | Docker images; the whole stack with HTTPS, cookies, rate limits; object storage against a real S3 server | every change |
 | Android APK and AAB, iOS build | every change to `mobile/` |
@@ -601,13 +602,13 @@ The complete prioritised list: [docs/gaps.md](docs/gaps.md).
 
 ```
 .
-├── api/                     NestJS API · 27 modules · 32 migrations · tests on PGlite
+├── api/                     NestJS API · 27 modules · 33 migrations · tests on PGlite
 │   ├── src/modules/         commerce, logistics, finance, people, procurement, corporate, insights, notifications…
 │   ├── scripts/             demo-server.mjs (made-up data, for screenshots and trying the screens)
-│   └── test/                584 tests
+│   └── test/                589 tests
 ├── web/                     back office + customer, merchant and driver apps (React + Vite, nginx)
 │   ├── public/sw.js         offline shell and push notifications
-│   └── src/__tests__/       194 interface tests
+│   └── src/__tests__/       195 interface tests
 ├── mobile/                  Android (Trusted Web Activity) and iOS (WKWebView) apps
 ├── caddy/                   HTTPS proxy configuration
 ├── ops/                     backups, restore, point-in-time recovery, pilot seed, load test

@@ -52,9 +52,54 @@ function ContractDetail({ id }: { id: string }) {
     <div><h3>{t('ct.versions')}</h3><ol className="timeline">{(data.versions ?? []).map((v: any) => <li key={v.version_no}>v{v.version_no} · {fmt(v.created_at, 'date')} · <span dir="auto">{v.summary}</span>{v.end_date ? ` · ${t('ct.end')} ${fmt(v.end_date, 'date')}` : ''}{v.value ? ` · ${fmt(v.value, 'money')}` : ''}{v.document_ref ? ` · ${v.document_ref}` : ''}</li>)}</ol></div>
     <div><h3>{t('ct.amendments')}</h3>{(data.amendments ?? []).length === 0 ? <p className="muted small">{t('ct.no_amendments')}</p> : <ol className="timeline">{data.amendments.map((a: any) => <li key={a.id}>{fmt(a.created_at, 'date')} · {fmt(a.status, enumOf('ct.am.', AM_ST))} · <span dir="auto">{a.summary}</span></li>)}</ol>}
       {data.terminated_reason && <p className="small"><strong>{t('ct.terminated_reason')}:</strong> {data.terminated_reason}</p>}</div>
+    <div className="wide"><ContractClauses id={id} draft={data.status === 'draft'} /></div>
     <div className="wide"><StaffFiles purpose="contract_document" entityId={id} writePerm="contracts.manage" title="files.contract_docs" /></div>
   </div>;
 }
+/** The clauses copied into this contract, in order. Approved library wording can be added or removed while the contract is a draft. */
+function ContractClauses({ id, draft }: { id: string; draft: boolean }) {
+  const { t } = useI18n(); const { can } = useAuth();
+  const [rows, setRows] = useState<any[] | null>(null); const [lib, setLib] = useState<any[]>([]); const [pick, setPick] = useState(''); const [err, setErr] = useState<unknown>(null);
+  const edit = draft && can('contracts.manage');
+  const load = useCallback(async () => { try { setRows(await api('GET', `/admin/contracts/${id}/clauses`)); } catch (x) { setErr(x); } }, [id]);
+  useEffect(() => { load(); if (edit) api<any[]>('GET', '/admin/contract-clauses?approved=true').then(setLib).catch(() => setLib([])); }, [load, edit]);
+  const run = async (fn: () => Promise<unknown>) => { setErr(null); try { await fn(); setPick(''); await load(); } catch (x) { setErr(x); } };
+  const offered = lib.filter(c => !(rows ?? []).some(r => r.clause_id === c.id));
+  return <section data-clauses><h3>{t('cl.in_contract')}</h3><ErrorBox error={err} />
+    {!rows ? <Loading /> : rows.length === 0 ? <p className="muted small">{t('cl.none_in_contract')}</p> : <ol className="list">{rows.map(r => <li key={r.clause_id} data-clause={r.clause_id}>
+      <strong>{r.title}</strong> <span className="muted small" dir="ltr">{r.code} · v{r.version_no}</span>
+      <div className="policy-body small" dir="auto" style={{ whiteSpace: 'pre-wrap' }}>{r.body}</div>
+      {edit && <button className="btn btn-small btn-ghost" onClick={() => run(() => api('POST', `/admin/contracts/${id}/clauses/${r.clause_id}/remove`))}>{t('cl.remove')}</button>}</li>)}</ol>}
+    {edit && <form className="row" onSubmit={e => { e.preventDefault(); run(() => api('POST', `/admin/contracts/${id}/clauses`, { clauseId: pick })); }} aria-label={t('cl.add')}>
+      <Field label={t('cl.add')}><select value={pick} onChange={e => setPick(e.target.value)} required><option value="">—</option>{offered.map(c => <option key={c.id} value={c.id}>{`${c.title} (${c.language}, v${c.approved_version})`}</option>)}</select></Field>
+      <button className="btn btn-small">{t('cl.add')}</button></form>}
+    {!draft && <p className="small muted">{t('cl.frozen_contract')}</p>}
+  </section>;
+}
+const CL_CAT = ['payment', 'liability', 'confidentiality', 'termination', 'data_protection', 'dispute', 'delivery', 'other'];
+function ClauseDetail({ id }: { id: string }) {
+  const fmt = useFormat(); const { data, error } = useRecord(`/admin/contract-clauses/${id}`);
+  if (error) return <ErrorBox error={error} />; if (!data) return <Loading />;
+  return <ol className="list">{(data.versions ?? []).map((v: any) => <li key={v.version_no} data-version={v.version_no}><strong>v{v.version_no}</strong> · {fmt(v.status, enumOf('cl.st.', ['draft', 'approved', 'superseded']))}{v.approved_at ? ` · ${fmt(v.approved_at, 'date')}` : ''}
+    <div className="policy-body small" dir="auto" style={{ whiteSpace: 'pre-wrap' }}>{v.body}</div></li>)}</ol>;
+}
+const clausesConfig: ResourceConfig = {
+  title: 'cl.title', intro: 'cl.intro', path: '/admin/contract-clauses', rowKey: 'id', empty: 'cl.empty', embedded: true,
+  filters: [{ name: 'language', label: 'common.language', options: ['dz', 'ar', 'fr', 'en'].map(l => ({ value: l, l: `lang.${l}` })) }],
+  columns: [{ key: 'code', label: 'cl.code', ltr: true }, { key: 'title', label: 'ct.title_f' }, { key: 'category', label: 'cl.category', fmt: enumOf('cl.cat.', CL_CAT) }, { key: 'language', label: 'common.language', fmt: enumOf('lang.', ['dz', 'ar', 'fr', 'en']) },
+    { key: 'approved_version', label: 'cl.approved_version', get: r => (r.approved_version ? `v${r.approved_version}` : null) }, { key: 'draft_version', label: 'cl.draft_version', get: r => (r.draft_version ? `v${r.draft_version}` : null) }, { key: 'active', label: 'cl.active', fmt: 'bool' }],
+  detail: row => <ClauseDetail id={row.id} />,
+  create: { label: 'cl.create', perm: ['contracts.manage'], path: '/admin/contract-clauses', done: 'cl.created',
+    fields: [{ name: 'code', label: 'cl.code', type: 'text', required: true, minLength: 2, maxLength: 41, ltr: true, hint: 'cl.code_hint' }, { name: 'title', label: 'ct.title_f', type: 'text', required: true, minLength: 3, maxLength: 150 },
+      { name: 'category', label: 'cl.category', type: 'select', required: true, options: opts('cl.cat.', CL_CAT) }, { name: 'language', label: 'common.language', type: 'select', required: true, options: ['dz', 'ar', 'fr', 'en'].map(l => ({ value: l, l: `lang.${l}` })) },
+      { name: 'body', label: 'cl.body', type: 'textarea', required: true, minLength: 20, maxLength: 20000 }] },
+  actions: [
+    { key: 'draft', label: 'cl.new_wording', perm: ['contracts.manage'], method: 'POST', path: r => `/admin/contract-clauses/${r.id}/draft`, done: 'cl.drafted', fields: [{ name: 'body', label: 'cl.body', type: 'textarea', required: true, minLength: 20, maxLength: 20000, initial: r => r.approved_body ?? '' }] },
+    { key: 'approve', label: 'cl.approve', perm: ['contracts.approve'], when: r => !!r.draft_version, method: 'POST', path: r => `/admin/contract-clauses/${r.id}/approve`, done: 'cl.approved' },
+    { key: 'retire', label: 'cl.retire', perm: ['contracts.manage'], when: r => r.active, method: 'POST', path: r => `/admin/contract-clauses/${r.id}/active`, body: () => ({ active: false }), done: 'cl.retired' },
+    { key: 'restore', label: 'cl.restore', perm: ['contracts.manage'], when: r => !r.active, method: 'POST', path: r => `/admin/contract-clauses/${r.id}/active`, body: () => ({ active: true }), done: 'cl.restored' },
+  ],
+};
 const contractColumns = (people: Opt[]) => [{ key: 'contract_no', label: 'ct.no', ltr: true }, { key: 'title', label: 'ct.title_f' }, { key: 'kind', label: 'ct.kind', fmt: enumOf('ct.kind.', CT_KIND) }, { key: 'counterparty', label: 'ct.counterparty' }, { key: 'owner', label: 'cor.owner', get: (r: any) => nameIn(people, r.owner_id) },
   { key: 'end_date', label: 'ct.end', fmt: 'date' as const }, { key: 'value', label: 'ct.value', fmt: 'money' as const }, { key: 'effective_status', label: 'f.status', fmt: enumOf('ct.st.', CT_ST) }, { key: 'renewal_notice_due', label: 'ct.notice_due', fmt: 'bool' as const }];
 const contractsConfig = (people: Opt[]): ResourceConfig => ({
@@ -111,7 +156,7 @@ export function ContractsAssetsPage() {
   useEffect(() => { if (can('assets.read')) api<any[]>('GET', '/admin/assets/categories').then(r => setCats(r.map(c => raw(c.id, c.name)))).catch(() => setCats([])); if (can('assets.manage')) api<any[]>('GET', '/admin/assets/holders').then(r => setHolders(r.map(h => raw(h.id, `${h.full_name} (${h.employee_no})`)))).catch(() => setHolders([])); }, [can]);
   const c = useMemo(() => ({ contracts: contractsConfig(people), expiring: expiringContracts(people), assets: assetsConfig(cats, holders) }), [people, cats, holders]);
   const tabs: { key: string; title: string; body: () => ReactNode }[] = [];
-  if (can('contracts.read')) tabs.push({ key: 'contracts', title: t('ct.title'), body: () => <ResourcePage config={c.contracts} /> }, { key: 'expiring', title: t('ct.expiring'), body: () => <ResourcePage config={c.expiring} /> });
+  if (can('contracts.read')) tabs.push({ key: 'contracts', title: t('ct.title'), body: () => <ResourcePage config={c.contracts} /> }, { key: 'expiring', title: t('ct.expiring'), body: () => <ResourcePage config={c.expiring} /> }, { key: 'clauses', title: t('cl.title'), body: () => <ResourcePage config={clausesConfig} /> });
   if (can('assets.read')) tabs.push({ key: 'assets', title: t('as.title'), body: () => <ResourcePage config={c.assets} /> }, { key: 'due', title: t('as.due'), body: () => <ResourcePage config={maintenanceDue} /> }, { key: 'categories', title: t('as.categories'), body: () => <ResourcePage config={categoriesConfig} /> });
   return <Page title={t('ca.title')} intro={t('ca.intro')}><Tabs label={t('ca.title')} tabs={tabs} /></Page>;
 }

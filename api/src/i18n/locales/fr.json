@@ -520,5 +520,9 @@
   "error.already_linked": "Déjà lié.",
   "error.problem_closed": "Ce problème est clôturé.",
   "error.problem_status": "Cette étape est impossible dans le statut actuel.",
-  "notify.it_problem_resolved": "La cause de votre ticket {ref} a été trouvée ({problem}). Voir la note du ticket."
+  "notify.it_problem_resolved": "La cause de votre ticket {ref} a été trouvée ({problem}). Voir la note du ticket.",
+  "error.clause_not_found": "Clause introuvable.",
+  "error.clause_exists": "Une clause avec ce code existe déjà dans cette langue.",
+  "error.clause_not_approved": "Cette clause n'a pas encore de texte approuvé.",
+  "error.clause_inactive": "Cette clause n'est plus proposée."
 }

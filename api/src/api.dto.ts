@@ -332,3 +332,7 @@ export class ItProblemDto { @IsString() @MinLength(5) @MaxLength(200) title: str
 export class ItProblemLinkDto { @IsUUID() ticketId: string }
 export class ItWorkaroundDto { @IsString() @MinLength(10) @MaxLength(4000) workaround: string }
 export class ItRootCauseDto { @IsString() @MinLength(10) @MaxLength(4000) rootCause: string; @IsOptional() @IsUUID() changeId?: string }
+export class ClauseDto { @Matches(/^[a-z][a-z0-9_]{1,40}$/) code: string; @IsString() @MinLength(3) @MaxLength(150) title: string; @IsIn(['payment', 'liability', 'confidentiality', 'termination', 'data_protection', 'dispute', 'delivery', 'other']) category: string; @IsIn(['dz', 'ar', 'fr', 'en']) language: string; @IsString() @MinLength(20) @MaxLength(20000) body: string }
+export class ClauseBodyDto { @IsString() @MinLength(20) @MaxLength(20000) body: string }
+export class ClauseActiveDto { @IsBoolean() active: boolean }
+export class ContractClauseDto { @IsUUID() clauseId: string }
