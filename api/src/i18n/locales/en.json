@@ -511,5 +511,7 @@
   "error.push_endpoint_not_allowed": "This browser's notification service is not supported.",
   "error.push_keys_invalid": "The browser sent an invalid notification key. Try again.",
   "error.not_found": "Not found.",
-  "error.department_invalid": "One of the departments does not exist in this company."
+  "error.department_invalid": "One of the departments does not exist in this company.",
+  "error.pack_item_invalid": "Choose at least one item of the pack.",
+  "error.pack_item_info_only": "This item is information only: enter it by hand after checking."
 }

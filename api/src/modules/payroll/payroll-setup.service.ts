@@ -5,7 +5,7 @@ import { AuditService } from '../audit/audit.service';
 import { AuthzService } from '../identity/authz.service';
 import { AuthUser } from '../identity/auth.service';
 import { HrAccess } from '../hr/hr-access';
-import { validateRuleDef } from './rules.engine';
+import { validateRuleDef, Adjust } from './rules.engine';
 
 export const RULE_SET = 'payroll_rule_set', ADJUSTMENT = 'payroll_adjustment', ADVANCE = 'employee_advance';
 const isFirstOfMonth = (d: string) => /^\d{4}-\d{2}-01$/.test(d);
@@ -47,18 +47,18 @@ export class PayrollSetupService implements OnModuleInit {
     return s;
   }
 
-  async addRule(u: AuthUser, setId: string, d: { code: string; label: string; kind: string; calc: string; value?: number; brackets?: { upTo: number | null; rate: number }[]; baseFrom?: 'gross' | 'base_salary'; subtract?: string[]; min?: number; max?: number; statutory?: boolean; legalReference?: string }) {
+  async addRule(u: AuthUser, setId: string, d: { code: string; label: string; kind: string; calc: string; value?: number; brackets?: { upTo: number | null; rate: number }[]; baseFrom?: 'gross' | 'base_salary'; subtract?: string[]; min?: number; max?: number; statutory?: boolean; legalReference?: string; adjust?: Adjust }) {
     await this.authz.assert(u.id, 'payroll.rules.manage');
     return this.db.tx(async q => {
       await this.draftSet(q, u, setId);
       const earlier = (await q.query('select code from payroll_rules where rule_set_id=$1', [setId])).rows.map((r: any) => r.code as string);
-      const def = { code: d.code, calc: d.calc as any, value: d.value ?? null, brackets: d.brackets ?? null, base: { from: d.baseFrom ?? 'gross', subtract: d.subtract ?? [] }, statutory: !!d.statutory, legalReference: d.legalReference ?? null, min: d.min ?? null, max: d.max ?? null };
+      const def = { code: d.code, calc: d.calc as any, value: d.value ?? null, brackets: d.brackets ?? null, base: { from: d.baseFrom ?? 'gross', subtract: d.subtract ?? [] }, statutory: !!d.statutory, legalReference: d.legalReference ?? null, min: d.min ?? null, max: d.max ?? null, adjust: d.adjust ?? null };
       const err = validateRuleDef(def, earlier); if (err) throw new BadRequestException({ code: err });
       const seq = (await q.query('select coalesce(max(seq),0)+1 as n from payroll_rules where rule_set_id=$1', [setId])).rows[0].n;
       try {
         return (await q.query(
-          `insert into payroll_rules(rule_set_id,seq,code,label,kind,calc,base,value,brackets,min_amount,max_amount,statutory,legal_reference) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`,
-          [setId, seq, d.code, d.label, d.kind, d.calc, JSON.stringify(def.base), def.value, def.brackets ? JSON.stringify(def.brackets) : null, def.min, def.max, def.statutory, def.legalReference])).rows[0];
+          `insert into payroll_rules(rule_set_id,seq,code,label,kind,calc,base,value,brackets,min_amount,max_amount,statutory,legal_reference,adjust) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning *`,
+          [setId, seq, d.code, d.label, d.kind, d.calc, JSON.stringify(def.base), def.value, def.brackets ? JSON.stringify(def.brackets) : null, def.min, def.max, def.statutory, def.legalReference, def.adjust ? JSON.stringify(def.adjust) : null])).rows[0];
       } catch (e: any) { if (e.code === '23505' || String(e.message).includes('unique')) throw new ConflictException({ code: 'duplicate_rule_code' }); throw e; }
     });
   }
@@ -89,7 +89,7 @@ export class PayrollSetupService implements OnModuleInit {
   async listRuleSets(u: AuthUser) {
     await this.authz.assert(u.id, 'payroll.read');
     const sets = (await this.db.query('select id, name, effective_from, status, legal_note, activated_at from payroll_rule_sets where company_id=$1 order by effective_from desc', [u.companyId])).rows;
-    for (const s of sets) s.rules = (await this.db.query('select seq, code, label, kind, calc, base, value, brackets, min_amount, max_amount, statutory, legal_reference from payroll_rules where rule_set_id=$1 order by seq', [s.id])).rows;
+    for (const s of sets) s.rules = (await this.db.query('select seq, code, label, kind, calc, base, value, brackets, min_amount, max_amount, statutory, legal_reference, adjust from payroll_rules where rule_set_id=$1 order by seq', [s.id])).rows;
     return sets;
   }
 

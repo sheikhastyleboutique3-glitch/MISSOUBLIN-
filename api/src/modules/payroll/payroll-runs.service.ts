@@ -21,6 +21,12 @@ const lastDay = (periodStart: string) => { const [y, m] = periodStart.split('-')
 const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
 const mx = (...d: string[]) => d.reduce((a, b) => (a > b ? a : b)); const mn = (...d: string[]) => d.reduce((a, b) => (a < b ? a : b));
 
+/** A stored payroll rule as the engine reads it (numbers from numeric columns, the optional bracket adjustments). */
+export function ruleFromRow(r: any): RuleDef {
+  return { seq: r.seq, code: r.code, label: r.label, kind: r.kind, calc: r.calc, base: r.base, value: r.value === null ? null : Number(r.value), brackets: r.brackets,
+    min: r.min_amount === null ? null : Number(r.min_amount), max: r.max_amount === null ? null : Number(r.max_amount), statutory: r.statutory, legalReference: r.legal_reference, adjust: r.adjust ?? null };
+}
+
 @Injectable()
 export class PayrollRunsService implements OnModuleInit {
   constructor(@Inject(DB) private readonly db: Db, @Inject('CIPHER') private readonly cipher: Cipher, private readonly authz: AuthzService, private readonly audit: AuditService,
@@ -82,9 +88,7 @@ export class PayrollRunsService implements OnModuleInit {
       if (!['draft', 'calculated'].includes(run.status)) throw new ConflictException({ code: 'run_locked' });
       const rs = (await q.query(`select id from payroll_rule_sets where company_id=$1 and status='active' and effective_from <= $2 order by effective_from desc limit 1`, [u.companyId, run.period_start])).rows[0];
       if (!rs) throw new ConflictException({ code: 'no_active_rule_set' }); // never silently run without an approved rule set
-      const rules: RuleDef[] = (await q.query('select * from payroll_rules where rule_set_id=$1 order by seq', [rs.id])).rows.map((r: any) => ({
-        seq: r.seq, code: r.code, label: r.label, kind: r.kind, calc: r.calc, base: r.base, value: r.value === null ? null : Number(r.value), brackets: r.brackets,
-        min: r.min_amount === null ? null : Number(r.min_amount), max: r.max_amount === null ? null : Number(r.max_amount), statutory: r.statutory, legalReference: r.legal_reference }));
+      const rules: RuleDef[] = (await q.query('select * from payroll_rules where rule_set_id=$1 order by seq', [rs.id])).rows.map(ruleFromRow);
       const cfg = {
         dayDiv: await this.settings.getValue<number>(q, u.companyId, 'hr.absence_day_divisor'),
         otMult: await this.settings.getValue<number>(q, u.companyId, 'hr.overtime_multiplier'),

@@ -198,12 +198,19 @@ export class HireDecisionDto { @IsIn(['hire', 'reject']) decision: 'hire' | 'rej
 // ---- payroll ----
 export class RuleSetDto { @IsString() @MinLength(3) @MaxLength(120) name: string; @Matches(DATE) effectiveFrom: string; @IsOptional() @IsString() @MaxLength(1000) legalNote?: string }
 export class BracketDto { @IsOptional() @IsNumber() @Min(0) upTo: number | null; @IsNumber() @Min(0) @Max(100) rate: number }
+export class AbatementDto { @IsNumber() @Min(0) @Max(100) pct: number; @IsNumber() @Min(0) min: number; @IsNumber() @Min(0) max: number }
+export class SmoothingDto { @IsNumber() @Min(0) from: number; @IsNumber() @Min(0) to: number; @IsNumber() @Min(0) @Max(100) multiplier: number; @IsNumber() @Min(0) minus: number }
+export class AdjustDto {
+  @IsOptional() @IsNumber() @Min(0.01) roundBaseDownTo?: number; @IsOptional() @IsNumber() @Min(0) exemptUpTo?: number;
+  @IsOptional() @ValidateNested() @Type(() => AbatementDto) abatement?: AbatementDto; @IsOptional() @ValidateNested() @Type(() => SmoothingDto) smoothing?: SmoothingDto;
+}
 export class RuleDto {
   @IsString() @Matches(/^[a-z][a-z0-9_]{1,40}$/) code: string; @IsString() @MinLength(2) @MaxLength(100) label: string;
   @IsIn(['earning', 'deduction', 'employer_cost']) kind: string; @IsIn(['percent', 'fixed', 'brackets']) calc: string;
   @IsOptional() @IsNumber() @Min(0) value?: number; @IsOptional() @ValidateNested({ each: true }) @Type(() => BracketDto) brackets?: BracketDto[];
   @IsOptional() @IsIn(['gross', 'base_salary']) baseFrom?: 'gross' | 'base_salary'; @IsOptional() @IsString({ each: true }) subtract?: string[];
   @IsOptional() @IsNumber() @Min(0) min?: number; @IsOptional() @IsNumber() @Min(0) max?: number; @IsOptional() @IsBoolean() statutory?: boolean; @IsOptional() @IsString() @MaxLength(300) legalReference?: string;
+  @IsOptional() @ValidateNested() @Type(() => AdjustDto) adjust?: AdjustDto;
 }
 export class PayrollAdjustmentDto { @IsUUID() employeeId: string; @Matches(DATE) periodStart: string; @IsIn(['bonus', 'commission', 'deduction', 'reimbursement']) kind: string; @IsString() @MinLength(3) @MaxLength(150) label: string; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @Max(1e9) amount: number }
 export class AdvanceDto2 { @IsUUID() employeeId: string; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) @Max(1e9) amount: number; @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01) installment: number; @IsString() @MinLength(5) @MaxLength(300) reason: string }
@@ -319,3 +326,5 @@ export class AskDto { @IsString() @MinLength(3) @MaxLength(300) question: string
 
 // ---- hardening (Phase 9) ----
 export class ChangePasswordDto { @IsString() @MinLength(1) @MaxLength(200) currentPassword: string; @IsString() @MinLength(8) @MaxLength(200) newPassword: string }
+
+export class CountryPackApplyDto { @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) items: string[]; @IsOptional() @IsInt() @Min(2020) @Max(2100) year?: number; @IsString() @MinLength(5) @MaxLength(300) reason: string }

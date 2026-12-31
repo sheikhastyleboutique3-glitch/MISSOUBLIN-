@@ -1741,6 +1741,43 @@ S.update({
 'pol.no_departments': ('No department exists yet. Create them under Employees first.', "Aucun service n'existe encore. Créez-les d'abord dans Employés.", 'لا توجد أقسام بعد. أنشئها أولاً في الموظفين.', 'ما كاين حتى قسم. ديرهم الأول في الخدامين.'),
 })
 
+S.update({
+'pack.title': ('Algeria pack: proposed legal values', 'Pack Algérie : valeurs légales proposées', 'حزمة الجزائر: قيم قانونية مقترحة', 'حزمة الجزائر: قيم قانونية مقترحة'),
+'pack.warning': ('Proposals checked against public sources, NOT reviewed by an accountant or a lawyer. Nothing changes until you tick items and give a reason. Have every value confirmed before real customers or payslips.', "Propositions vérifiées sur des sources publiques, NON relues par un comptable ou un juriste. Rien ne change tant que vous ne cochez pas et ne donnez pas de motif. Faites confirmer chaque valeur avant les vrais clients ou bulletins.", 'مقترحات تم التحقق منها من مصادر عامة، ولم يراجعها محاسب أو قانوني. لا يتغير شيء حتى تختار العناصر وتكتب السبب. اطلب تأكيد كل قيمة قبل الزبائن الحقيقيين أو كشوف الرواتب.', 'مقترحات تشافت من مصادر عامة، بصح حتى محاسب ولا قانوني ما راجعها. ما يتبدل والو حتى تختار وتكتب السبب. خلي المختص يأكد كل قيمة قبل الزبائن والرواتب الحقيقيين.'),
+'pack.checked_on': ('Sources checked on {date}.', 'Sources vérifiées le {date}.', 'تم التحقق من المصادر في {date}.', 'المصادر تشافت في {date}.'),
+'pack.results': ('Result', 'Résultat', 'النتيجة', 'النتيجة'),
+'pack.done': ('Done', 'Fait', 'تم', 'تدار'),
+'pack.holidays_added': ('{n} added, {kept} already there', '{n} ajoutés, {kept} déjà présents', 'أُضيف {n}، و{kept} موجودة مسبقاً', 'تزادو {n}، و{kept} كانو من قبل'),
+'pack.draft_made': ('Draft rule set created: review it in Payroll, then submit it for approval.', 'Brouillon créé : relisez-le dans Paie puis envoyez-le pour approbation.', 'أُنشئت مسودة القواعد: راجعها في الرواتب ثم أرسلها للموافقة.', 'تدارت مسودة القواعد: راجعها في الرواتب ومن بعد ابعثها للموافقة.'),
+'pack.info_only': ('Information only', 'Information seulement', 'للمعلومة فقط', 'غير معلومة'),
+'pack.now': ('now', 'actuel', 'الحالي', 'دروك'),
+'pack.proposed': ('proposed', 'proposé', 'المقترح', 'المقترح'),
+'pack.days': ('{n} day(s)', '{n} jour(s)', '{n} يوم', '{n} يوم'),
+'pack.snmg': ('Guaranteed minimum wage: {amount} DZD per month since {since}.', 'SNMG : {amount} DA par mois depuis {since}.', 'الأجر الوطني الأدنى المضمون: {amount} دج شهرياً منذ {since}.', 'الأجر الأدنى المضمون: {amount} دج في الشهر من {since}.'),
+'pack.sources': ('Sources', 'Sources', 'المصادر', 'المصادر'),
+'pack.year': ('Year for holidays and payroll draft', 'Année des fêtes et du brouillon de paie', 'سنة الأعياد ومسودة الرواتب', 'العام تاع الأعياد ومسودة الرواتب'),
+'pack.year_hint': ('Holidays are added for this year; the draft rules start on 1 January of it.', "Les fêtes sont ajoutées pour cette année ; le brouillon commence le 1er janvier.", 'تُضاف الأعياد لهذه السنة، وتبدأ مسودة القواعد في 1 جانفي منها.', 'الأعياد تتزاد لهاد العام، والمسودة تبدا في 1 جانفي.'),
+'pack.apply': ('Apply the {n} chosen item(s)', 'Appliquer les {n} élément(s) choisis', 'تطبيق العناصر المختارة ({n})', 'طبّق لي اخترت ({n})'),
+'pack.item.vat_standard': ('VAT standard rate on orders', 'Taux normal de TVA sur les commandes', 'النسبة العادية للرسم على القيمة المضافة في الطلبات', 'نسبة TVA العادية على الطلبات'),
+'pack.item.weekend': ('Weekly rest: Friday and Saturday', 'Repos hebdomadaire : vendredi et samedi', 'الراحة الأسبوعية: الجمعة والسبت', 'الراحة تاع السمانة: الجمعة والسبت'),
+'pack.item.holidays_fixed': ('Fixed-date public holidays', 'Fêtes légales à date fixe', 'الأعياد الرسمية ذات التاريخ الثابت', 'الأعياد لي تاريخها ثابت'),
+'pack.item.holidays_religious': ('Religious holidays (Hijri calendar)', 'Fêtes religieuses (calendrier hégirien)', 'الأعياد الدينية (التقويم الهجري)', 'الأعياد الدينية (التقويم الهجري)'),
+'pack.item.snmg': ('Guaranteed minimum wage (SNMG)', 'Salaire national minimum garanti (SNMG)', 'الأجر الوطني الأدنى المضمون', 'الأجر الأدنى المضمون'),
+'pack.item.payroll_draft': ('Payroll draft: CNAS and IRG', 'Brouillon de paie : CNAS et IRG', 'مسودة الرواتب: الضمان الاجتماعي والضريبة على الدخل', 'مسودة الرواتب: CNAS و IRG'),
+'pack.caution.vat_standard': ('One rate is applied to the whole order. The reduced 9 % rate (closed list) and who invoices VAT (platform, merchant, or both for delivery) must be decided by the accountant.', "Un seul taux s'applique à toute la commande. Le taux réduit de 9 % (liste fermée) et qui facture la TVA (plateforme, commerçant, ou les deux pour la livraison) doivent être décidés par le comptable.", 'تُطبَّق نسبة واحدة على الطلب كله. النسبة المخفضة 9٪ (قائمة محددة) ومن يفوتر الرسم (المنصة أو التاجر أو كلاهما للتوصيل) يقررها المحاسب.', 'نسبة وحدة تتطبق على الطلب كامل. نسبة 9٪ (ليستة محددة) وشكون يفوتر TVA (المنصة، التاجر، ولا جوج على التوصيل) يقررها المحاسب.'),
+'pack.caution.weekend': ('Already the default. Companies working continuously may have other rest days by agreement.', "Déjà la valeur par défaut. Les entreprises à travail continu peuvent avoir d'autres jours de repos par accord.", 'هي القيمة الافتراضية أصلاً. الشركات ذات العمل المستمر قد تعتمد أيام راحة أخرى باتفاق.', 'هي أصلاً القيمة الافتراضية. الشركات لي تخدم بلا توقف تقدر تدير أيام راحة أخرى باتفاق.'),
+'pack.caution.holidays_fixed': ('Adds the five fixed-date holidays of the chosen year to the calendar (used for leave and attendance). Holidays already there are kept.', "Ajoute les 5 fêtes à date fixe de l'année choisie au calendrier (congés et présences). Les fêtes déjà présentes sont gardées.", 'يضيف الأعياد الخمسة ذات التاريخ الثابت للسنة المختارة إلى الرزنامة (العطل والحضور). الموجودة مسبقاً تبقى.', 'يزيد الأعياد الخمسة لي تاريخها ثابت تاع العام لي اخترت للرزنامة (العطل والحضور). لي كانو يبقاو.'),
+'pack.caution.holidays_religious': ('These follow the Hijri calendar and are announced officially each year. Add them under Leave > Holidays after the announcement. The system does not guess them.', "Elles suivent le calendrier hégirien et sont annoncées officiellement chaque année. Ajoutez-les dans Congés > Jours fériés après l'annonce. Le système ne les devine pas.", 'تتبع التقويم الهجري ويُعلن عنها رسمياً كل سنة. أضفها في العطل > الأعياد بعد الإعلان. النظام لا يخمّنها.', 'تتبع التقويم الهجري وتتعلن رسمياً كل عام. زيدها في العطل > الأعياد من بعد الإعلان. النظام ما يخمنهاش.'),
+'pack.caution.snmg': ('For information: no contract should have a base salary below it. The system does not check it yet.', "Pour information : aucun contrat ne doit avoir un salaire de base inférieur. Le système ne le vérifie pas encore.", 'للمعلومة: لا يجوز أن يقل الأجر القاعدي لأي عقد عنه. النظام لا يتحقق من ذلك بعد.', 'للمعلومة: حتى عقد ما لازم يكون أجره القاعدي تحتو. النظام ما يتحققش منها حتى لدروك.'),
+'pack.caution.payroll_draft': ('Creates a DRAFT payroll rule set (CNAS 9 %, IRG with abatement, exemption and smoothing, employer CNAS). Nothing is used before review, submission and approval by two people. Sources disagree on the employer share (25 % or 26 %).', "Crée un BROUILLON de règles de paie (CNAS 9 %, IRG avec abattement, exonération et lissage, CNAS employeur). Rien n'est utilisé avant relecture, envoi et approbation par deux personnes. Les sources divergent sur la part patronale (25 % ou 26 %).", 'ينشئ مسودة لقواعد الرواتب (الضمان 9٪، الضريبة على الدخل مع التخفيض والإعفاء والتلطيف، حصة صاحب العمل). لا يُستعمل شيء قبل المراجعة والإرسال وموافقة شخصين. المصادر تختلف في حصة صاحب العمل (25٪ أو 26٪).', 'يدير مسودة قواعد الرواتب (CNAS 9٪، IRG مع التخفيض والإعفاء والتلطيف، حصة المستخدم). حتى حاجة ما تتستعمل قبل المراجعة والبعث وموافقة جوج أشخاص. المصادر ما متفقينش على حصة المستخدم (25٪ ولا 26٪).'),
+})
+
+S.update({
+'pack.err.permission_denied': ('Not done: your account lacks the permission for this part', 'Non fait : votre compte n’a pas la permission pour cette partie', 'لم يُنفَّذ: حسابك لا يملك صلاحية هذا الجزء', 'ما تدارتش: الحساب تاعك ما عندوش الصلاحية لهاد الجزء'),
+'pack.err.pack_item_info_only': ('Information only: enter it by hand', 'Information seulement : à saisir à la main', 'للمعلومة فقط: أدخلها يدوياً', 'غير معلومة: دخّلها بيدك'),
+'pack.err.failed': ('Not done', 'Non fait', 'لم يُنفَّذ', 'ما تدارتش'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:
