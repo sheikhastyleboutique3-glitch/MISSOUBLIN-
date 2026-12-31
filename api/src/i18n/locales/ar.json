@@ -513,5 +513,12 @@
   "error.not_found": "غير موجود.",
   "error.department_invalid": "أحد الأقسام غير موجود في هذه الشركة.",
   "error.pack_item_invalid": "اختر عنصراً واحداً على الأقل من الحزمة.",
-  "error.pack_item_info_only": "هذا العنصر للمعلومة فقط: أدخله يدوياً بعد التحقق."
+  "error.pack_item_info_only": "هذا العنصر للمعلومة فقط: أدخله يدوياً بعد التحقق.",
+  "error.problem_not_found": "المشكلة غير موجودة.",
+  "error.problem_needs_incident": "تُربط الحوادث فقط بالمشكلة، لا الطلبات.",
+  "error.incident_has_problem": "هذه الحادثة مربوطة بمشكلة أخرى.",
+  "error.already_linked": "مربوطة مسبقاً.",
+  "error.problem_closed": "هذه المشكلة مغلقة.",
+  "error.problem_status": "هذه الخطوة غير ممكنة في الحالة الحالية.",
+  "notify.it_problem_resolved": "تم إيجاد سبب التذكرة {ref} ({problem}). راجع الملاحظة في التذكرة."
 }

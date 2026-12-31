@@ -328,3 +328,7 @@ export class AskDto { @IsString() @MinLength(3) @MaxLength(300) question: string
 export class ChangePasswordDto { @IsString() @MinLength(1) @MaxLength(200) currentPassword: string; @IsString() @MinLength(8) @MaxLength(200) newPassword: string }
 
 export class CountryPackApplyDto { @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) items: string[]; @IsOptional() @IsInt() @Min(2020) @Max(2100) year?: number; @IsString() @MinLength(5) @MaxLength(300) reason: string }
+export class ItProblemDto { @IsString() @MinLength(5) @MaxLength(200) title: string; @IsString() @MinLength(10) @MaxLength(4000) description: string; @IsIn(['critical', 'high', 'medium', 'low']) priority: string; @IsOptional() @IsUUID() ownerId?: string; @IsOptional() @IsArray() @ArrayMaxSize(100) @IsUUID('all', { each: true }) ticketIds?: string[] }
+export class ItProblemLinkDto { @IsUUID() ticketId: string }
+export class ItWorkaroundDto { @IsString() @MinLength(10) @MaxLength(4000) workaround: string }
+export class ItRootCauseDto { @IsString() @MinLength(10) @MaxLength(4000) rootCause: string; @IsOptional() @IsUUID() changeId?: string }

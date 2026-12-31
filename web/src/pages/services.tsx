@@ -12,6 +12,8 @@ const IT_PRI = ['critical', 'high', 'medium', 'low'];
 const IT_ST = ['new', 'assigned', 'in_progress', 'pending_requester', 'resolved', 'closed', 'cancelled'];
 const IT_EV = ['created', 'comment', 'internal_note', 'status', 'assigned', 'priority', 'linked'];
 const CH_KIND = ['standard', 'normal', 'emergency'];
+const PRB_ST = ['open', 'known_error', 'resolved', 'closed'];
+const PRB_EV = ['created', 'status', 'linked', 'workaround', 'root_cause', 'owner', 'note'];
 const CH_RISK = ['low', 'medium', 'high'];
 const CH_ST = ['draft', 'pending_approval', 'approved', 'rejected', 'implementing', 'completed', 'failed', 'cancelled'];
 const PROMO_KIND = ['percent', 'fixed'];
@@ -25,11 +27,13 @@ const raw = (value: string, l: string): Opt => ({ value, l, raw: true });
 // ---------------- IT service desk ----------------
 function TicketDetail({ id, reload }: { id: string; reload: () => Promise<void> }) {
   const { t } = useI18n(); const fmt = useFormat(); const { can } = useAuth(); const { data, error, load } = useRecord(`/admin/it/tickets/${id}`);
-  const [body, setBody] = useState(''); const [internal, setInternal] = useState(false); const [err, setErr] = useState<unknown>(null);
+  const [body, setBody] = useState(''); const [internal, setInternal] = useState(false); const [err, setErr] = useState<unknown>(null); const [problem, setProblem] = useState<any>(null);
+  useEffect(() => { if (can('it.read')) api('GET', `/admin/it/tickets/${id}/problem`).then(setProblem).catch(() => setProblem(null)); }, [id, can]);
   if (error) return <ErrorBox error={error} />; if (!data) return <Loading />;
   const send = async (e: FormEvent) => { e.preventDefault(); setErr(null); try { await api('POST', `/admin/it/tickets/${id}/comments`, { body: body.trim(), ...(internal ? { internal: true } : {}) }); setBody(''); setInternal(false); await load(); await reload(); } catch (x) { setErr(x); } };
   return <div className="columns-2">
-    <div><p dir="auto">{data.description}</p>{data.resolution && <p><strong>{t('it.resolution')}:</strong> <span dir="auto">{data.resolution}</span></p>}
+    <div>{problem && <Notice kind={problem.workaround ? 'warn' : 'info'}><span data-problem><strong dir="ltr">{problem.problem_no}</strong> · {problem.title} · {fmt(problem.status, enumOf('prb.st.', PRB_ST))}{problem.workaround ? <><br /><strong>{t('prb.workaround')}:</strong> <span dir="auto">{problem.workaround}</span></> : null}</span></Notice>}
+      <p dir="auto">{data.description}</p>{data.resolution && <p><strong>{t('it.resolution')}:</strong> <span dir="auto">{data.resolution}</span></p>}
       <Facts items={[['it.response_due', fmt(data.response_due, 'datetime')], ['it.resolve_due', fmt(data.resolve_due, 'datetime')], ['it.first_response', fmt(data.first_response_at, 'datetime')]]} />
       {!FINAL.has(data.status) && <form className="subform" onSubmit={send} aria-label={t('it.reply')}><ErrorBox error={err} />
         <Field label={t('it.reply')}><textarea value={body} onChange={e => setBody(e.target.value)} required minLength={2} maxLength={4000} rows={3} /></Field>
@@ -74,6 +78,33 @@ function ItSummary() {
       <button className="btn btn-primary">{t('it.set_target')}</button></form>}
   </div>;
 }
+function ProblemDetail({ id }: { id: string }) {
+  const { t } = useI18n(); const fmt = useFormat(); const { data, error } = useRecord(`/admin/it/problems/${id}`);
+  if (error) return <ErrorBox error={error} />; if (!data) return <Loading />;
+  return <div className="columns-2">
+    <div><p dir="auto">{data.description}</p>
+      {data.workaround && <p><strong>{t('prb.workaround')}:</strong> <span dir="auto">{data.workaround}</span></p>}
+      {data.root_cause && <p><strong>{t('prb.root_cause')}:</strong> <span dir="auto">{data.root_cause}</span></p>}
+      <h3>{t('prb.incidents')}</h3>{(data.incidents ?? []).length === 0 ? <p className="muted small">{t('prb.no_incidents')}</p> :
+        <ul className="list">{data.incidents.map((i: any) => <li key={i.id} data-incident={i.id}><span dir="ltr">{i.ticket_no}</span> · {i.title} · {fmt(i.status, enumOf('it.st.', IT_ST))}</li>)}</ul>}</div>
+    <div><h3>{t('ord.history')}</h3><ol className="timeline">{(data.events ?? []).map((e: any, n: number) => <li key={n}>{fmt(e.created_at, 'datetime')} · {fmt(e.kind, enumOf('prb.ev.', PRB_EV))}{e.body ? <span dir="auto"> · {e.body}</span> : null}</li>)}</ol></div>
+  </div>;
+}
+export const problemsConfig = (incidents: Opt[]): ResourceConfig => ({
+  title: 'prb.title', intro: 'prb.intro', path: '/admin/it/problems', rowKey: 'id', empty: 'prb.empty', embedded: true,
+  filters: [{ name: 'status', label: 'f.status', options: opts('prb.st.', PRB_ST) }],
+  columns: [{ key: 'problem_no', label: 'tk.no', ltr: true }, { key: 'title', label: 'tk.subject' }, { key: 'priority', label: 'tk.priority', fmt: enumOf('it.pri.', IT_PRI) }, { key: 'status', label: 'f.status', fmt: enumOf('prb.st.', PRB_ST) }, { key: 'incidents', label: 'prb.incidents' }, { key: 'open_incidents', label: 'prb.open_incidents' }],
+  detail: row => <ProblemDetail id={row.id} />,
+  create: { label: 'prb.create', perm: ['it.agent'], path: '/admin/it/problems', done: 'prb.created',
+    fields: [{ name: 'title', label: 'tk.subject', type: 'text', required: true, minLength: 5, maxLength: 200 }, { name: 'priority', label: 'tk.priority', type: 'select', required: true, options: opts('it.pri.', IT_PRI) }, { name: 'description', label: 'it.description', type: 'textarea', required: true, minLength: 10, maxLength: 4000 }] },
+  actions: [
+    { key: 'link', label: 'prb.link', perm: ['it.agent'], when: r => r.status !== 'closed', method: 'POST', path: r => `/admin/it/problems/${r.id}/link`, done: 'prb.linked', fields: [{ name: 'ticketId', label: 'prb.incident', type: 'select', required: true, options: incidents }] },
+    { key: 'known', label: 'prb.known_error', perm: ['it.agent'], when: r => ['open', 'known_error'].includes(r.status), method: 'POST', path: r => `/admin/it/problems/${r.id}/known-error`, done: 'prb.known_saved', fields: [{ name: 'workaround', label: 'prb.workaround', type: 'textarea', required: true, minLength: 10, maxLength: 4000 }] },
+    { key: 'resolve', label: 'prb.resolve', perm: ['it.agent'], when: r => ['open', 'known_error'].includes(r.status), method: 'POST', path: r => `/admin/it/problems/${r.id}/resolve`, done: 'prb.resolved', fields: [{ name: 'rootCause', label: 'prb.root_cause', type: 'textarea', required: true, minLength: 10, maxLength: 4000, hint: 'prb.root_cause_hint' }] },
+    { key: 'close', label: 'prb.close', perm: ['it.agent'], when: r => r.status === 'resolved', method: 'POST', path: r => `/admin/it/problems/${r.id}/close`, done: 'prb.closed' },
+  ],
+});
+
 const changesConfig: ResourceConfig = {
   title: 'ch.title', intro: 'ch.intro', path: '/admin/it/changes', rowKey: 'id', empty: 'ch.empty', embedded: true,
   filters: [{ name: 'status', label: 'f.status', options: opts('ch.st.', CH_ST) }],
@@ -94,8 +125,11 @@ export function ItPage() {
   const { t } = useI18n(); const { can } = useAuth(); const [people, setPeople] = useState<Opt[]>([]);
   useEffect(() => { api<any[]>('GET', '/staff/directory').then(r => setPeople(r.map(p => raw(p.id, p.full_name)))).catch(() => setPeople([])); }, []);
   const agent = can('it.agent'); const tickets = useMemo(() => ticketsConfig(people, agent), [people, agent]);
+  const [incidents, setIncidents] = useState<Opt[]>([]);
+  useEffect(() => { if (agent) api<any[]>('GET', '/admin/it/tickets').then(r => setIncidents(r.filter(x => x.kind === 'incident').map(x => raw(x.id, `${x.ticket_no} · ${x.title}`)))).catch(() => setIncidents([])); }, [agent]);
+  const problems = useMemo(() => problemsConfig(incidents), [incidents]);
   const tabs: { key: string; title: string; body: () => ReactNode }[] = [{ key: 'tickets', title: t('it.tickets'), body: () => <ResourcePage config={tickets} /> }];
-  if (can('it.read')) tabs.push({ key: 'summary', title: t('it.summary'), body: () => <ItSummary /> }, { key: 'changes', title: t('ch.title'), body: () => <ResourcePage config={changesConfig} /> });
+  if (can('it.read')) tabs.push({ key: 'summary', title: t('it.summary'), body: () => <ItSummary /> }, { key: 'problems', title: t('prb.title'), body: () => <ResourcePage config={problems} /> }, { key: 'changes', title: t('ch.title'), body: () => <ResourcePage config={changesConfig} /> });
   return <Page title={t('it.title')} intro={t('it.intro')}><Tabs label={t('it.title')} tabs={tabs} /></Page>;
 }
 

@@ -54,6 +54,26 @@ describe('IT service desk', () => {
     const f = screen.getByRole('form', { name: dz['it.assign'] }); fill(f, dz['it.assignee'], 'u9'); fireEvent.submit(f);
     await waitFor(() => expect(sent(api)[0]?.body).toEqual({ assigneeId: 'u9' }));
   });
+  it('problems: an agent links only incidents, writes a workaround and the root cause; the incident shows the workaround', async () => {
+    const prb = { id: 'p1', problem_no: 'PRB-00001', title: 'Imprimantes', priority: 'high', status: 'open', incidents: 1, open_incidents: 1 };
+    const api = fakeApi(base(['it.read', 'it.agent'], { 'GET /admin/it/tickets': () => ({ body: tickets }), 'GET /admin/it/problems': () => ({ body: [prb] }),
+      'POST /admin/it/problems/p1/link': () => ({ body: {} }), 'POST /admin/it/problems/p1/known-error': () => ({ body: {} }), 'POST /admin/it/problems/p1/resolve': () => ({ body: {} }),
+      'GET /admin/it/tickets/t3': () => ({ body: { ...tickets[2], description: 'Coupures', events: [] } }), 'GET /admin/it/tickets/t3/problem': () => ({ body: { id: 'p1', problem_no: 'PRB-00001', title: 'Imprimantes', status: 'known_error', workaround: 'Redémarrer le switch.' } }) }));
+    const { container } = mount('/it');
+    fireEvent.click(btn(await found(container, '[data-row="t3"]'), dz['common.details'])!);
+    expect(await found(container, '[data-problem]')).toHaveTextContent('Redémarrer le switch.');
+    await tab(dz['prb.title']);
+    const row = await found(container, '[data-row="p1"]');
+    fireEvent.click(btn(row, dz['prb.link'])!);
+    const lf = screen.getByRole('form', { name: dz['prb.link'] });
+    const options = within(lf).getAllByRole('option').map(o => o.textContent);
+    expect(options.some(o => o?.includes('IT-1'))).toBe(true); expect(options.some(o => o?.includes('IT-2'))).toBe(false);   // requests are not offered
+    fill(lf, dz['prb.incident'], 't1'); fireEvent.submit(lf);
+    await waitFor(() => expect(sent(api).find(c => c.path === '/admin/it/problems/p1/link')?.body).toEqual({ ticketId: 't1' }));
+    fireEvent.click(btn(await found(container, '[data-row="p1"]'), dz['prb.resolve'])!);
+    const rf = screen.getByRole('form', { name: dz['prb.resolve'] }); fill(rf, dz['prb.root_cause'], 'Firmware du switch qui redémarre la nuit.'); fireEvent.submit(rf);
+    await waitFor(() => expect(sent(api).find(c => c.path === '/admin/it/problems/p1/resolve')?.body).toEqual({ rootCause: 'Firmware du switch qui redémarre la nuit.' }));
+  });
   it('the overview says when an average cannot be measured and when no target is set', async () => {
     fakeApi(base(['it.read'], { 'GET /admin/it/tickets': () => ({ body: [] }), 'GET /admin/it/tickets/summary': () => ({ body: { open: 0, unassigned_new: 0, open_past_resolve_due: 0, open_without_response_past_due: 0, without_target: 0, avg_resolve_minutes_elapsed: null } }), 'GET /admin/it/targets': () => ({ body: [] }) }));
     mount('/it'); await tab(dz['it.summary']);

@@ -5,6 +5,7 @@ import { LegalContractsService } from './modules/corporate/contracts.service';
 import { AssetsService } from './modules/corporate/assets.service';
 import { ComplianceService } from './modules/corporate/compliance.service';
 import { PoliciesService } from './modules/corporate/policies.service';
+import { ItProblemsService } from './modules/corporate/it-problems.service';
 import { RisksService } from './modules/corporate/risks.service';
 import { InternalAuditService } from './modules/corporate/internal-audit.service';
 import { ItTicketsService } from './modules/corporate/it-tickets.service';
@@ -116,7 +117,15 @@ export class AdminInternalAuditController {
 @Controller('v1/admin/it')
 @UserTypes('staff')
 export class AdminItController {
-  constructor(private t: ItTicketsService, private c: ItChangesService) {}
+  constructor(private t: ItTicketsService, private c: ItChangesService, private p: ItProblemsService) {}
+  @Post('problems') createProblem(@CurrentUser() u: AuthUser, @Body() b: D.ItProblemDto) { return this.p.create(u, b); }
+  @Get('problems') problems(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.p.list(u, status); }
+  @Get('problems/:id') problem(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.get(u, id); }
+  @Post('problems/:id/link') @HttpCode(200) linkProblem(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ItProblemLinkDto) { return this.p.link(u, id, b.ticketId); }
+  @Post('problems/:id/known-error') @HttpCode(200) knownError(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ItWorkaroundDto) { return this.p.knownError(u, id, b.workaround); }
+  @Post('problems/:id/resolve') @HttpCode(200) resolveProblem(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ItRootCauseDto) { return this.p.resolve(u, id, b); }
+  @Post('problems/:id/close') @HttpCode(200) closeProblem(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.close(u, id); }
+  @Get('tickets/:id/problem') ticketProblem(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.p.forTicket(u, id); }
   @Post('tickets') create(@CurrentUser() u: AuthUser, @Body() b: D.ItTicketDto) { return this.t.create(u, b); }
   @Get('tickets') list(@CurrentUser() u: AuthUser, @Query('status') status?: string, @Query('mine') mine?: string, @Query('breached') breached?: string) { return this.t.list(u, { status, mine: mine === 'true', breached: breached === 'true' }); }
   @Get('tickets/summary') summary(@CurrentUser() u: AuthUser) { return this.t.summary(u); }

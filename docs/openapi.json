@@ -2100,6 +2100,60 @@
           "reason"
         ]
       },
+      "ItProblemDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "priority": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "description",
+          "priority",
+          "title"
+        ]
+      },
+      "ItProblemLinkDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ticketId"
+        ]
+      },
       "ItQuestionDto": {
         "type": "object",
         "additionalProperties": false,
@@ -2126,6 +2180,24 @@
         },
         "required": [
           "resolution"
+        ]
+      },
+      "ItRootCauseDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rootCause": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "changeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "rootCause"
         ]
       },
       "ItTargetDto": {
@@ -2205,6 +2277,20 @@
           "description",
           "kind",
           "title"
+        ]
+      },
+      "ItWorkaroundDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workaround": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "workaround"
         ]
       },
       "ItemDto": {
@@ -11093,6 +11179,221 @@
         }
       }
     },
+    "/v1/admin/it/problems": {
+      "post": {
+        "operationId": "AdminItController.createProblem",
+        "tags": [
+          "admin/it"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItProblemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      },
+      "get": {
+        "operationId": "AdminItController.problems",
+        "tags": [
+          "admin/it"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/it/problems/{id}": {
+      "get": {
+        "operationId": "AdminItController.problem",
+        "tags": [
+          "admin/it"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/it/problems/{id}/close": {
+      "post": {
+        "operationId": "AdminItController.closeProblem",
+        "tags": [
+          "admin/it"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/it/problems/{id}/known-error": {
+      "post": {
+        "operationId": "AdminItController.knownError",
+        "tags": [
+          "admin/it"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItWorkaroundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/it/problems/{id}/link": {
+      "post": {
+        "operationId": "AdminItController.linkProblem",
+        "tags": [
+          "admin/it"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItProblemLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/it/problems/{id}/resolve": {
+      "post": {
+        "operationId": "AdminItController.resolveProblem",
+        "tags": [
+          "admin/it"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItRootCauseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
     "/v1/admin/it/targets": {
       "post": {
         "operationId": "AdminItController.setTarget",
@@ -11484,6 +11785,33 @@
             }
           }
         },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/it/tickets/{id}/problem": {
+      "get": {
+        "operationId": "AdminItController.ticketProblem",
+        "tags": [
+          "admin/it"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."

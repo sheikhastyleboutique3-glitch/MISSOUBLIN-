@@ -1778,6 +1778,40 @@ S.update({
 'pack.err.failed': ('Not done', 'Non fait', 'لم يُنفَّذ', 'ما تدارتش'),
 })
 
+S.update({
+'prb.title': ('Problems', 'Problèmes', 'المشكلات', 'المشاكل'),
+'prb.intro': ('The cause behind repeated incidents. A known error has a workaround agents can apply now; resolving needs the root cause, and every open linked incident gets a note.', "La cause d'incidents répétés. Une erreur connue a un contournement applicable tout de suite ; la résolution exige la cause racine, et chaque incident ouvert lié reçoit une note.", 'السبب وراء الحوادث المتكررة. الخطأ المعروف له حل مؤقت يطبّقه الموظفون فوراً؛ والحل النهائي يتطلب السبب الجذري، وتُضاف ملاحظة لكل حادثة مفتوحة مرتبطة.', 'السبب لي ورا الأعطال لي تتعاود. الغلطة المعروفة عندها حل مؤقت يطبقوه دركا؛ والحل النهائي يحتاج السبب الأصلي، وكل عطل محلول مربوط تتزادلو ملاحظة.'),
+'prb.empty': ('No problem recorded.', 'Aucun problème enregistré.', 'لا توجد مشكلات مسجّلة.', 'ما كاين حتى مشكل مسجل.'),
+'prb.create': ('Record a problem', 'Enregistrer un problème', 'تسجيل مشكلة', 'سجّل مشكل'),
+'prb.created': ('Problem recorded.', 'Problème enregistré.', 'سُجّلت المشكلة.', 'المشكل تسجل.'),
+'prb.incidents': ('Incidents', 'Incidents', 'الحوادث', 'الأعطال'),
+'prb.open_incidents': ('Still open', 'Encore ouverts', 'ما زالت مفتوحة', 'مازالو محلولين'),
+'prb.no_incidents': ('No incident linked yet.', 'Aucun incident lié.', 'لا توجد حوادث مرتبطة بعد.', 'حتى عطل ما تربط.'),
+'prb.incident': ('Incident', 'Incident', 'الحادثة', 'العطل'),
+'prb.link': ('Link an incident', 'Lier un incident', 'ربط حادثة', 'اربط عطل'),
+'prb.linked': ('Incident linked.', 'Incident lié.', 'رُبطت الحادثة.', 'العطل تربط.'),
+'prb.known_error': ('Known error: write the workaround', 'Erreur connue : écrire le contournement', 'خطأ معروف: اكتب الحل المؤقت', 'غلطة معروفة: اكتب الحل المؤقت'),
+'prb.known_saved': ('Workaround saved.', 'Contournement enregistré.', 'حُفظ الحل المؤقت.', 'الحل المؤقت تسجل.'),
+'prb.workaround': ('Workaround', 'Contournement', 'الحل المؤقت', 'الحل المؤقت'),
+'prb.resolve': ('Resolve: root cause found', 'Résoudre : cause trouvée', 'حلّ: وُجد السبب', 'حل: لقينا السبب'),
+'prb.root_cause': ('Root cause', 'Cause racine', 'السبب الجذري', 'السبب الأصلي'),
+'prb.root_cause_hint': ('Each open linked incident gets this text as a note, and its assignee is told.', 'Chaque incident ouvert lié reçoit ce texte en note, et son responsable est prévenu.', 'تتلقى كل حادثة مفتوحة مرتبطة هذا النص كملاحظة ويُبلَّغ المكلَّف بها.', 'كل عطل محلول مربوط يوصلو هاد النص كملاحظة والمكلف بيه يتخبّر.'),
+'prb.resolved': ('Problem resolved. Linked incidents were told.', 'Problème résolu. Les incidents liés ont été prévenus.', 'حُلّت المشكلة وأُبلغت الحوادث المرتبطة.', 'المشكل تحل والأعطال المربوطة تخبرو.'),
+'prb.close': ('Close', 'Clôturer', 'إغلاق', 'سكّر'),
+'prb.closed': ('Problem closed.', 'Problème clôturé.', 'أُغلقت المشكلة.', 'المشكل تسكّر.'),
+'prb.st.open': ('Open', 'Ouvert', 'مفتوحة', 'محلول'),
+'prb.st.known_error': ('Known error', 'Erreur connue', 'خطأ معروف', 'غلطة معروفة'),
+'prb.st.resolved': ('Resolved', 'Résolu', 'محلولة', 'تحل'),
+'prb.st.closed': ('Closed', 'Clôturé', 'مغلقة', 'مسكّر'),
+'prb.ev.created': ('Recorded', 'Enregistré', 'سُجّلت', 'تسجل'),
+'prb.ev.status': ('Status', 'Statut', 'الحالة', 'الحالة'),
+'prb.ev.linked': ('Incident linked', 'Incident lié', 'رُبطت حادثة', 'تربط عطل'),
+'prb.ev.workaround': ('Workaround', 'Contournement', 'حل مؤقت', 'حل مؤقت'),
+'prb.ev.root_cause': ('Root cause', 'Cause racine', 'السبب الجذري', 'السبب الأصلي'),
+'prb.ev.owner': ('Owner', 'Responsable', 'المسؤول', 'المسؤول'),
+'prb.ev.note': ('Note', 'Note', 'ملاحظة', 'ملاحظة'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:
