@@ -520,5 +520,9 @@
   "error.already_linked": "مربوط من قبل.",
   "error.problem_closed": "هاد المشكل مسكّر.",
   "error.problem_status": "هاد الخطوة ما تنجمش في الحالة هادي.",
-  "notify.it_problem_resolved": "لقاو السبب تاع التيكي {ref} ({problem}). شوف الملاحظة في التيكي."
+  "notify.it_problem_resolved": "لقاو السبب تاع التيكي {ref} ({problem}). شوف الملاحظة في التيكي.",
+  "error.clause_not_found": "البند ما كاينش.",
+  "error.clause_exists": "كاين بند بهاد الرمز في هاد اللغة.",
+  "error.clause_not_approved": "هاد البند ما عندوش نص موافق عليه حتى لدروك.",
+  "error.clause_inactive": "هاد البند ما بقاش متوفر."
 }

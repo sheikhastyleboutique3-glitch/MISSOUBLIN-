@@ -1812,6 +1812,45 @@ S.update({
 'prb.ev.note': ('Note', 'Note', 'ملاحظة', 'ملاحظة'),
 })
 
+S.update({
+'cl.title': ('Clause library', 'Bibliothèque de clauses', 'مكتبة البنود', 'مكتبة البنود'),
+'cl.intro': ('Standard wording written by your lawyer. A person other than the author approves each version; only approved wording can be put into a draft contract, which keeps its own copy. The system supplies no legal text.', "Textes types rédigés par votre juriste. Une autre personne que l'auteur approuve chaque version ; seul un texte approuvé peut entrer dans un contrat en brouillon, qui en garde sa propre copie. Le système ne fournit aucun texte juridique.", 'صيغ نموذجية يكتبها محاميكم. يعتمد كل نسخة شخص غير كاتبها؛ ولا يدخل العقدَ المسودة إلا نص معتمد يحتفظ العقد بنسخته الخاصة منه. النظام لا يقدّم أي نص قانوني.', 'نصوص نموذجية يكتبها المحامي تاعكم. كل نسخة يوافق عليها واحد آخر ماشي لي كتبها؛ وغير النص الموافق عليه يدخل للعقد المسودة، والعقد يحتفظ بنسخة تاعو. النظام ما يعطيش حتى نص قانوني.'),
+'cl.empty': ('No clause yet.', 'Aucune clause.', 'لا توجد بنود بعد.', 'ما كاين حتى بند.'),
+'cl.create': ('Write a clause', 'Rédiger une clause', 'كتابة بند', 'اكتب بند'),
+'cl.created': ('Clause saved as a draft.', 'Clause enregistrée en brouillon.', 'حُفظ البند كمسودة.', 'البند تسجل مسودة.'),
+'cl.code': ('Code', 'Code', 'الرمز', 'الرمز'),
+'cl.code_hint': ('Lowercase letters, digits and _ ; the same code can exist once per language.', 'Minuscules, chiffres et _ ; un même code peut exister une fois par langue.', 'حروف صغيرة وأرقام و_ ؛ يمكن أن يتكرر الرمز مرة لكل لغة.', 'حروف صغار وأرقام و_ ؛ نفس الرمز مرة وحدة لكل لغة.'),
+'cl.category': ('Category', 'Catégorie', 'الفئة', 'النوع'),
+'cl.body': ('Wording', 'Texte', 'النص', 'النص'),
+'cl.approved_version': ('Approved', 'Approuvée', 'المعتمدة', 'الموافق عليها'),
+'cl.draft_version': ('Draft', 'Brouillon', 'المسودة', 'المسودة'),
+'cl.active': ('Offered', 'Proposée', 'متاح', 'متوفر'),
+'cl.new_wording': ('New wording', 'Nouveau texte', 'نص جديد', 'نص جديد'),
+'cl.drafted': ('Draft wording saved. Another person must approve it.', 'Texte en brouillon enregistré. Une autre personne doit l’approuver.', 'حُفظت المسودة. يجب أن يعتمدها شخص آخر.', 'المسودة تسجلت. لازم واحد آخر يوافق عليها.'),
+'cl.approve': ('Approve the draft', 'Approuver le brouillon', 'اعتماد المسودة', 'وافق على المسودة'),
+'cl.approved': ('Wording approved.', 'Texte approuvé.', 'اعتُمد النص.', 'النص توافق عليه.'),
+'cl.retire': ('Stop offering', 'Ne plus proposer', 'إيقاف الإتاحة', 'وقّفو'),
+'cl.retired': ('No longer offered.', 'Plus proposée.', 'لم يعد متاحاً.', 'ما بقاش متوفر.'),
+'cl.restore': ('Offer again', 'Proposer à nouveau', 'إتاحة من جديد', 'رجّعو'),
+'cl.restored': ('Offered again.', 'Proposée à nouveau.', 'أصبح متاحاً من جديد.', 'رجع متوفر.'),
+'cl.in_contract': ('Clauses in this contract', 'Clauses du contrat', 'بنود هذا العقد', 'البنود تاع هاد العقد'),
+'cl.none_in_contract': ('No library clause in this contract.', 'Aucune clause de la bibliothèque dans ce contrat.', 'لا يوجد بند من المكتبة في هذا العقد.', 'ما كاين حتى بند من المكتبة في هاد العقد.'),
+'cl.add': ('Add an approved clause', 'Ajouter une clause approuvée', 'إضافة بند معتمد', 'زيد بند موافق عليه'),
+'cl.remove': ('Remove', 'Retirer', 'إزالة', 'نحّي'),
+'cl.frozen_contract': ('The contract is no longer a draft: its clauses are fixed.', "Le contrat n'est plus un brouillon : ses clauses sont figées.", 'العقد لم يعد مسودة: بنوده ثابتة.', 'العقد ما بقاش مسودة: البنود تاعو ثابتين.'),
+'cl.st.draft': ('Draft', 'Brouillon', 'مسودة', 'مسودة'),
+'cl.st.approved': ('Approved', 'Approuvée', 'معتمدة', 'موافق عليها'),
+'cl.st.superseded': ('Replaced', 'Remplacée', 'مستبدلة', 'تبدلت'),
+'cl.cat.payment': ('Payment', 'Paiement', 'الدفع', 'الخلاص'),
+'cl.cat.liability': ('Liability', 'Responsabilité', 'المسؤولية', 'المسؤولية'),
+'cl.cat.confidentiality': ('Confidentiality', 'Confidentialité', 'السرية', 'السرية'),
+'cl.cat.termination': ('Termination', 'Résiliation', 'الفسخ', 'الفسخ'),
+'cl.cat.data_protection': ('Personal data', 'Données personnelles', 'المعطيات الشخصية', 'المعطيات الشخصية'),
+'cl.cat.dispute': ('Disputes', 'Litiges', 'النزاعات', 'النزاعات'),
+'cl.cat.delivery': ('Delivery', 'Livraison', 'التوصيل', 'التوصيل'),
+'cl.cat.other': ('Other', 'Autre', 'أخرى', 'حاجة أخرى'),
+})
+
 here = os.path.dirname(os.path.abspath(__file__))
 for i, lang in enumerate(['en', 'fr', 'ar', 'dz']):
     with open(os.path.join(here, '..', 'src', 'i18n', f'{lang}.json'), 'w', encoding='utf-8') as f:

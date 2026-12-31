@@ -520,5 +520,9 @@
   "error.already_linked": "Already linked.",
   "error.problem_closed": "This problem is closed.",
   "error.problem_status": "This step is not possible in the current status.",
-  "notify.it_problem_resolved": "The cause of your ticket {ref} was found ({problem}). See the note in the ticket."
+  "notify.it_problem_resolved": "The cause of your ticket {ref} was found ({problem}). See the note in the ticket.",
+  "error.clause_not_found": "Clause not found.",
+  "error.clause_exists": "A clause with this code already exists in this language.",
+  "error.clause_not_approved": "This clause has no approved wording yet.",
+  "error.clause_inactive": "This clause is no longer offered."
 }

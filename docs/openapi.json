@@ -885,6 +885,79 @@
           "paymentMethod"
         ]
       },
+      "ClauseActiveDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active"
+        ]
+      },
+      "ClauseBodyDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "ClauseDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,40}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "category": {
+            "enum": [
+              "payment",
+              "liability",
+              "confidentiality",
+              "termination",
+              "data_protection",
+              "dispute",
+              "delivery",
+              "other"
+            ]
+          },
+          "language": {
+            "enum": [
+              "dz",
+              "ar",
+              "fr",
+              "en"
+            ]
+          },
+          "body": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "body",
+          "category",
+          "code",
+          "language",
+          "title"
+        ]
+      },
       "CloseChatDto": {
         "type": "object",
         "additionalProperties": false,
@@ -1177,6 +1250,19 @@
         },
         "required": [
           "consent"
+        ]
+      },
+      "ContractClauseDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "clauseId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "clauseId"
         ]
       },
       "ContractDto": {
@@ -6072,6 +6158,192 @@
         }
       }
     },
+    "/v1/admin/contract-clauses": {
+      "post": {
+        "operationId": "AdminClausesController.create",
+        "tags": [
+          "admin/contract-clauses"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClauseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      },
+      "get": {
+        "operationId": "AdminClausesController.list",
+        "tags": [
+          "admin/contract-clauses"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "approved",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/contract-clauses/{id}": {
+      "get": {
+        "operationId": "AdminClausesController.get",
+        "tags": [
+          "admin/contract-clauses"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/contract-clauses/{id}/active": {
+      "post": {
+        "operationId": "AdminClausesController.active",
+        "tags": [
+          "admin/contract-clauses"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClauseActiveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/contract-clauses/{id}/approve": {
+      "post": {
+        "operationId": "AdminClausesController.approve",
+        "tags": [
+          "admin/contract-clauses"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/contract-clauses/{id}/draft": {
+      "post": {
+        "operationId": "AdminClausesController.draft",
+        "tags": [
+          "admin/contract-clauses"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClauseBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
     "/v1/admin/contracts": {
       "post": {
         "operationId": "AdminContractsController.create",
@@ -6229,6 +6501,104 @@
             }
           }
         },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/contracts/{id}/clauses": {
+      "post": {
+        "operationId": "AdminContractsController.addClause",
+        "tags": [
+          "admin/contracts"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractClauseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      },
+      "get": {
+        "operationId": "AdminContractsController.clauses",
+        "tags": [
+          "admin/contracts"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/admin/contracts/{id}/clauses/{clauseId}/remove": {
+      "post": {
+        "operationId": "AdminContractsController.removeClause",
+        "tags": [
+          "admin/contracts"
+        ],
+        "x-account-types": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "clauseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."

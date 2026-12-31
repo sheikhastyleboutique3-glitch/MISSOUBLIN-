@@ -13,6 +13,7 @@ import { MfaService } from './modules/identity/mfa.service';
 import { PasswordResetService } from './modules/identity/password-reset.service';
 import { SettingsService } from './modules/settings/settings.service';
 import { ItProblemsService } from './modules/corporate/it-problems.service';
+import { ClausesService } from './modules/corporate/clauses.service';
 import { CountryPackService } from './modules/settings/country-pack.service';
 import { Cipher } from './common/crypto';
 import { DiskFileStore, FILE_STORE, FileStore } from './modules/files/file-store';
@@ -95,12 +96,12 @@ import { RemindersService } from './modules/workflow/reminders.service';
 import { AdminWorkflowController } from './workflow.controllers';
 import { ItTicketsService } from './modules/corporate/it-tickets.service';
 import { ItChangesService } from './modules/corporate/it-changes.service';
-import { AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController } from './corporate.controllers';
+import { AdminContractsController, AdminClausesController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController } from './corporate.controllers';
 import { AdminSettlementsController, MerchantSettlementsController, DriverEarningsController } from './settlements.controllers';
 import { ApprovalsService } from './modules/approvals/approvals.service';
 
 /** Every HTTP controller. Also used to generate the OpenAPI description (src/openapi.ts). */
-export const CONTROLLERS = [MetricsController, PushController, AdminInsightsController, MerchantInsightsController, FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController];
+export const CONTROLLERS = [MetricsController, PushController, AdminInsightsController, MerchantInsightsController, FilesController, ApiController, ShopController, MerchantPortalController, AdminCommerceController, DriverController, TrackingController, AdminLogisticsController, InventoryController, ShopSupportController, MerchantSupportController, DriverSupportController, AdminSupportController, AdminCrmController, NotificationsController, ShopChatController, MerchantChatController, DriverChatController, HelpController, AdminChatController, AdminKbCallsController, AdminHrController, SelfHrController, AdminPayrollController, SelfPayslipController, AdminFinanceController, AdminSettlementsController, MerchantSettlementsController, DriverEarningsController, AdminProcurementController, AdminContractsController, AdminClausesController, AdminAssetsController, AdminComplianceController, AdminGovernanceController, AdminRisksController, AdminInternalAuditController, AdminItController, AdminWorkflowController, AdminPromotionsController, ShopPromotionsController, AdminBiController];
 
 @Module({})
 export class AppModule {
@@ -124,7 +125,7 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: I18nExceptionFilter },
         AuditService, AuthzService, AuthService, UsersService, RolesService, OrgService, ApprovalsService, MfaService, PasswordResetService, SettingsService, CountryPackService,
-        NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, MerchantSettlementsService, DriverSettlementsService, SuppliersService, LegalContractsService, AssetsService, ComplianceService, PoliciesService, RisksService, InternalAuditService, ItTicketsService, ItChangesService, ItProblemsService, JobsService, RemindersService, InsightsService, InsightsAskService, PushService, PromotionsService, BiService, ManagementAssistantService, PurchasingService, ReceivingService, SupplierInvoicesService, ProcurementReportsService, JournalService, AccountingService, FinanceOutboxService, TreasuryService, RefundPayoutService, PayrollSetupService, PayrollRunsService, HrAccess, EmployeesService, ContractsService, AttendanceService, LeaveService, RecruitmentService, StockEngine, InventoryService, AdjustmentsService,
+        NotificationsService, TicketsService, CrmService, KbService, ChatService, CallsService, MerchantSettlementsService, DriverSettlementsService, SuppliersService, LegalContractsService, AssetsService, ComplianceService, PoliciesService, RisksService, InternalAuditService, ItTicketsService, ItChangesService, ItProblemsService, ClausesService, JobsService, RemindersService, InsightsService, InsightsAskService, PushService, PromotionsService, BiService, ManagementAssistantService, PurchasingService, ReceivingService, SupplierInvoicesService, ProcurementReportsService, JournalService, AccountingService, FinanceOutboxService, TreasuryService, RefundPayoutService, PayrollSetupService, PayrollRunsService, HrAccess, EmployeesService, ContractsService, AttendanceService, LeaveService, RecruitmentService, StockEngine, InventoryService, AdjustmentsService,
         OrderStatusService, DriversService, DispatchService, DeliveryService, TrackingService, FleetService,
         CustomersService, MerchantsService, CatalogService, CartService, OrdersService,
       ],

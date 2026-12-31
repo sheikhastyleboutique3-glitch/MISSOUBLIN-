@@ -520,5 +520,9 @@
   "error.already_linked": "مربوطة مسبقاً.",
   "error.problem_closed": "هذه المشكلة مغلقة.",
   "error.problem_status": "هذه الخطوة غير ممكنة في الحالة الحالية.",
-  "notify.it_problem_resolved": "تم إيجاد سبب التذكرة {ref} ({problem}). راجع الملاحظة في التذكرة."
+  "notify.it_problem_resolved": "تم إيجاد سبب التذكرة {ref} ({problem}). راجع الملاحظة في التذكرة.",
+  "error.clause_not_found": "البند غير موجود.",
+  "error.clause_exists": "يوجد بند بهذا الرمز في هذه اللغة.",
+  "error.clause_not_approved": "هذا البند ليس له نص معتمد بعد.",
+  "error.clause_inactive": "لم يعد هذا البند متاحاً."
 }

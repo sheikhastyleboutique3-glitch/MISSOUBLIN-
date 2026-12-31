@@ -5,6 +5,7 @@ import { LegalContractsService } from './modules/corporate/contracts.service';
 import { AssetsService } from './modules/corporate/assets.service';
 import { ComplianceService } from './modules/corporate/compliance.service';
 import { PoliciesService } from './modules/corporate/policies.service';
+import { ClausesService } from './modules/corporate/clauses.service';
 import { ItProblemsService } from './modules/corporate/it-problems.service';
 import { RisksService } from './modules/corporate/risks.service';
 import { InternalAuditService } from './modules/corporate/internal-audit.service';
@@ -12,14 +13,29 @@ import { ItTicketsService } from './modules/corporate/it-tickets.service';
 import { ItChangesService } from './modules/corporate/it-changes.service';
 import * as D from './api.dto';
 
+@Controller('v1/admin/contract-clauses')
+@UserTypes('staff')
+export class AdminClausesController {
+  constructor(private c: ClausesService) {}
+  @Post() create(@CurrentUser() u: AuthUser, @Body() b: D.ClauseDto) { return this.c.create(u, b); }
+  @Get() list(@CurrentUser() u: AuthUser, @Query('language') language?: string, @Query('approved') approved?: string) { return this.c.list(u, { language, approvedOnly: approved === 'true' }); }
+  @Get(':id') get(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.c.get(u, id); }
+  @Post(':id/draft') @HttpCode(200) draft(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ClauseBodyDto) { return this.c.draft(u, id, b.body); }
+  @Post(':id/approve') @HttpCode(200) approve(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.c.approve(u, id); }
+  @Post(':id/active') @HttpCode(200) active(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ClauseActiveDto) { return this.c.setActive(u, id, b.active); }
+}
+
 @Controller('v1/admin/contracts')
 @UserTypes('staff')
 export class AdminContractsController {
-  constructor(private c: LegalContractsService) {}
+  constructor(private c: LegalContractsService, private k: ClausesService) {}
   @Post() create(@CurrentUser() u: AuthUser, @Body() b: D.LegalContractDto) { return this.c.create(u, b); }
   @Get() list(@CurrentUser() u: AuthUser, @Query('status') status?: string, @Query('kind') kind?: string) { return this.c.list(u, { status, kind }); }
   @Get('expiring') expiring(@CurrentUser() u: AuthUser, @Query('days', new ParseIntPipe({ optional: true })) days?: number) { return this.c.expiring(u, days); }
   @Post('expiry-check') @HttpCode(200) check(@CurrentUser() u: AuthUser) { return this.c.runExpiryCheck(u); }
+  @Get(':id/clauses') clauses(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.k.ofContract(u, id); }
+  @Post(':id/clauses') addClause(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ContractClauseDto) { return this.k.addToContract(u, id, b.clauseId); }
+  @Post(':id/clauses/:clauseId/remove') @HttpCode(200) removeClause(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Param('clauseId', ParseUUIDPipe) c: string) { return this.k.removeFromContract(u, id, c); }
   @Get(':id') get(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.c.get(u, id); }
   @Post(':id/submit') @HttpCode(200) submit(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.c.submit(u, id); }
   @Post(':id/amendments') amend(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.LegalContractAmendmentDto) { return this.c.requestAmendment(u, id, b); }
