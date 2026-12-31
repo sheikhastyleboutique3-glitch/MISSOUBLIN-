@@ -513,5 +513,12 @@
   "error.not_found": "Not found.",
   "error.department_invalid": "One of the departments does not exist in this company.",
   "error.pack_item_invalid": "Choose at least one item of the pack.",
-  "error.pack_item_info_only": "This item is information only: enter it by hand after checking."
+  "error.pack_item_info_only": "This item is information only: enter it by hand after checking.",
+  "error.problem_not_found": "Problem not found.",
+  "error.problem_needs_incident": "Only incidents can be linked to a problem, not requests.",
+  "error.incident_has_problem": "This incident is already linked to another problem.",
+  "error.already_linked": "Already linked.",
+  "error.problem_closed": "This problem is closed.",
+  "error.problem_status": "This step is not possible in the current status.",
+  "notify.it_problem_resolved": "The cause of your ticket {ref} was found ({problem}). See the note in the ticket."
 }

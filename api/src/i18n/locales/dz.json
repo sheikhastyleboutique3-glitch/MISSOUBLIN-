@@ -513,5 +513,12 @@
   "error.not_found": "ما كاينش.",
   "error.department_invalid": "واحد من الأقسام ما كاينش في هاد الشركة.",
   "error.pack_item_invalid": "اختار حاجة وحدة على الأقل من الحزمة.",
-  "error.pack_item_info_only": "هادي غير معلومة: دخّلها بيدك من بعد ما تتأكد."
+  "error.pack_item_info_only": "هادي غير معلومة: دخّلها بيدك من بعد ما تتأكد.",
+  "error.problem_not_found": "المشكل ما كاينش.",
+  "error.problem_needs_incident": "غير الأعطال يتربطو بالمشكل، ماشي الطلبات.",
+  "error.incident_has_problem": "هاد العطل مربوط بمشكل آخر.",
+  "error.already_linked": "مربوط من قبل.",
+  "error.problem_closed": "هاد المشكل مسكّر.",
+  "error.problem_status": "هاد الخطوة ما تنجمش في الحالة هادي.",
+  "notify.it_problem_resolved": "لقاو السبب تاع التيكي {ref} ({problem}). شوف الملاحظة في التيكي."
 }
