@@ -3,6 +3,7 @@ import { api } from '../api';
 import { useAuth } from '../auth';
 import { useI18n } from '../i18n';
 import { ErrorBox, Field, Loading, Notice, Page } from '../components/ui';
+import { CountryPack } from '../components/CountryPack';
 
 type Value = unknown;
 const show = (v: Value) => (typeof v === 'boolean' ? (v ? '✔' : '✘') : typeof v === 'object' ? JSON.stringify(v) : String(v));
@@ -39,6 +40,7 @@ export function SettingsPage() {
       {!manage && all && <Notice>{t('set.read_only')}</Notice>}
       {saved && <Notice kind="ok">{t('set.saved', { key: label(saved) })}</Notice>}
       {!all && !error && <Loading />}
+      {all && <CountryPack onApplied={load} />}
       {all && (
         <table className="table settings">
           <thead><tr><th>{t('set.setting')}</th><th>{t('set.value')}</th>{manage && <th />}</tr></thead>

@@ -24,6 +24,30 @@
       }
     },
     "schemas": {
+      "AbatementDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "max",
+          "min",
+          "pct"
+        ]
+      },
       "AcceptingDto": {
         "type": "object",
         "additionalProperties": false,
@@ -129,6 +153,26 @@
           "street",
           "wilaya"
         ]
+      },
+      "AdjustDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roundBaseDownTo": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "exemptUpTo": {
+            "type": "number",
+            "minimum": 0
+          },
+          "abatement": {
+            "$ref": "#/components/schemas/AbatementDto"
+          },
+          "smoothing": {
+            "$ref": "#/components/schemas/SmoothingDto"
+          }
+        }
       },
       "AdjustPointsDto": {
         "type": "object",
@@ -1224,6 +1268,33 @@
         },
         "required": [
           "lines"
+        ]
+      },
+      "CountryPackApplyDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2020,
+            "maximum": 2100
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "items",
+          "reason"
         ]
       },
       "CouponCheckDto": {
@@ -3853,6 +3924,9 @@
           "legalReference": {
             "type": "string",
             "maxLength": 300
+          },
+          "adjust": {
+            "$ref": "#/components/schemas/AdjustDto"
           }
         },
         "required": [
@@ -3985,6 +4059,35 @@
           "endTime",
           "name",
           "startTime"
+        ]
+      },
+      "SmoothingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "number",
+            "minimum": 0
+          },
+          "to": {
+            "type": "number",
+            "minimum": 0
+          },
+          "multiplier": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "minus": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "from",
+          "minus",
+          "multiplier",
+          "to"
         ]
       },
       "StaffCommentDto": {
@@ -16818,6 +16921,42 @@
         "tags": [
           "core"
         ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/settings/country-pack/dz": {
+      "get": {
+        "operationId": "ApiController.countryPack",
+        "tags": [
+          "core"
+        ],
+        "responses": {
+          "default": {
+            "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."
+          }
+        }
+      }
+    },
+    "/v1/settings/country-pack/dz/apply": {
+      "post": {
+        "operationId": "ApiController.applyCountryPack",
+        "tags": [
+          "core"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountryPackApplyDto"
+              }
+            }
+          }
+        },
         "responses": {
           "default": {
             "description": "JSON. Errors are { statusCode, code, message } with the message in the reader's language."

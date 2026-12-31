@@ -12,6 +12,7 @@ import { AuditService } from './modules/audit/audit.service';
 import { MfaService } from './modules/identity/mfa.service';
 import { PasswordResetService } from './modules/identity/password-reset.service';
 import { SettingsService } from './modules/settings/settings.service';
+import { CountryPackService } from './modules/settings/country-pack.service';
 import { RateLimit } from './common/rate-limit';
 import { DB, Db } from './db/db';
 import * as D from './api.dto';
@@ -20,7 +21,7 @@ import * as D from './api.dto';
 export class ApiController {
   constructor(private auth: AuthService, private users: UsersService, private roles: RolesService, private org: OrgService,
     private approvals: ApprovalsService, private audit: AuditService, private authz: AuthzService,
-    private mfa: MfaService, private settings: SettingsService, @Inject(DB) private db: Db, private pw: PasswordResetService) {}
+    private mfa: MfaService, private settings: SettingsService, private pack: CountryPackService, @Inject(DB) private db: Db, private pw: PasswordResetService) {}
 
   @Public() @Get('/healthz') health() { return { status: 'ok' }; }
   /** Ready = the database answers. Load balancers and orchestrators should use this, not /healthz. */
@@ -74,6 +75,8 @@ export class ApiController {
   async mfaReset(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: D.ReasonDto) { await this.mfa.adminReset(u, id, b.reason); }
 
   @Get('settings') getSettings(@CurrentUser() u: AuthUser) { return this.settings.getAll(u); }
+  @Get('settings/country-pack/dz') countryPack(@CurrentUser() u: AuthUser) { return this.pack.show(u); }
+  @Post('settings/country-pack/dz/apply') @HttpCode(200) applyCountryPack(@CurrentUser() u: AuthUser, @Body() b: D.CountryPackApplyDto) { return this.pack.apply(u, b); }
   @Patch('settings/:key') setSetting(@CurrentUser() u: AuthUser, @Param('key') key: string, @Body() b: D.SettingDto) { return this.settings.set(u, key, b.value, b.reason); }
 
   @Get('branches') branches(@CurrentUser() u: AuthUser) { return this.org.listBranches(u); }

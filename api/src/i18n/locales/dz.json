@@ -511,5 +511,7 @@
   "error.push_endpoint_not_allowed": "خدمة الإشعارات تاع هاد المتصفح ماهيش مدعومة.",
   "error.push_keys_invalid": "المتصفح بعث مفتاح إشعار ماشي صحيح. عاود.",
   "error.not_found": "ما كاينش.",
-  "error.department_invalid": "واحد من الأقسام ما كاينش في هاد الشركة."
+  "error.department_invalid": "واحد من الأقسام ما كاينش في هاد الشركة.",
+  "error.pack_item_invalid": "اختار حاجة وحدة على الأقل من الحزمة.",
+  "error.pack_item_info_only": "هادي غير معلومة: دخّلها بيدك من بعد ما تتأكد."
 }
